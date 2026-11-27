@@ -16,3 +16,4 @@ One sentence per decision not covered by CLAUDE.md.
 - PixiJS, Jotai and Playwright are added in M1, where the city screen and the first end-to-end flow need them.
 - `pnpm assets` only reports missing assets until M6, when generation through the Ludo CLI is wired up.
 - ESLint forbids `Date.now()`, `new Date()`, `Math.random()` and I/O imports inside `packages/rules/src` to enforce architecture rule 4.
+- Docker Postgres is published on host port 5433, so it does not collide with a locally installed Postgres on 5432.
