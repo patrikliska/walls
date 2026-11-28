@@ -1,20 +1,46 @@
 import { buildApp } from "./app.ts";
+import { Accounts } from "./auth/accounts.ts";
 import { systemClock } from "./clock.ts";
 import { loadConfig } from "./config.ts";
 import { createDb } from "./db/client.ts";
 import { EventScheduler } from "./events/queue.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
-import { ensureDevPlayer } from "./game/setup.ts";
+import { ensureCurrentWorld } from "./game/setup.ts";
+import { LiveHub } from "./live/hub.ts";
 
 const config = loadConfig();
 const db = createDb(config.databaseUrl);
 const clock = systemClock;
+const hub = new LiveHub();
 
-const player = await ensureDevPlayer(db, clock.now());
-const scheduler = new EventScheduler(db, clock, gameEventHandlers, (error) => console.error(error));
-const service = new GameService(db, clock, (dueAt) => scheduler.notify(dueAt));
+const worldId = await ensureCurrentWorld(db, clock.now());
+const scheduler = new EventScheduler(
+  db,
+  clock,
+  gameEventHandlers,
+  (error) => console.error(error),
+  (change) => hub.publish(change),
+);
+const service = new GameService(
+  db,
+  clock,
+  (change) => hub.publish(change),
+  (dueAt) => scheduler.notify(dueAt),
+);
+const accounts = new Accounts(db);
 
-const app = await buildApp({ game: { service, player, catchUp: () => scheduler.run() } });
+const app = await buildApp({
+  game: {
+    db,
+    clock,
+    service,
+    accounts,
+    hub,
+    worldId,
+    catchUp: () => scheduler.run(),
+    secureCookies: process.env.NODE_ENV === "production",
+  },
+});
 await scheduler.start();
 
 const shutdown = async () => {

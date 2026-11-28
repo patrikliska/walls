@@ -1,5 +1,5 @@
 import type { BuildingState, BuildingType, HouseState, ResourceAmounts } from "../src/index.ts";
-import { withResources } from "../src/index.ts";
+import { emptyResources, withResources } from "../src/index.ts";
 
 export const HOUR = 3_600_000;
 
@@ -19,6 +19,6 @@ export function building(type: BuildingType, level = 1, extra: Partial<BuildingS
   };
 }
 
-export function house(buildings: BuildingState[], resources: ResourceAmounts = {}, retinue = 0): HouseState {
-  return { resources: withResources(resources), settledAt: 0, retinue, buildings };
+export function house(buildings: BuildingState[], resources: ResourceAmounts = {}, retinue = 0, taxRate = 0): HouseState {
+  return { resources: withResources(resources), settledAt: 0, retinue, buildings, taxRate, taxOwed: emptyResources() };
 }

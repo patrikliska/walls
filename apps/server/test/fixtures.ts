@@ -1,9 +1,14 @@
+import type { MeView } from "@hradby/shared";
+import type { InjectOptions, LightMyRequestResponse } from "fastify";
+import { expect } from "vitest";
 import { buildApp } from "../src/app.ts";
+import { Accounts } from "../src/auth/accounts.ts";
 import type { Clock } from "../src/clock.ts";
 import { createDb, type Db } from "../src/db/client.ts";
 import { processDueEvents } from "../src/events/queue.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
-import { createCity, createHouse, createWorld } from "../src/game/setup.ts";
+import { createCity, createWorld } from "../src/game/setup.ts";
+import { LiveHub, type Change } from "../src/live/hub.ts";
 import { testDatabaseUrl } from "./db-url.ts";
 
 export class TestClock implements Clock {
@@ -16,29 +21,64 @@ export class TestClock implements Clock {
   }
 }
 
+let counter = 0;
+
 /** Each test gets its own world, so tests never see each other's rows (every row has a world_id). */
 export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   const db: Db = createDb(testDatabaseUrl());
   const clock = new TestClock(start);
   const worldId = await createWorld(db, "Test", clock.now());
   const cityId = await createCity(db, worldId, "Testov");
-  const houseId = await createHouse(db, cityId, "Rod Testů", clock.now());
 
-  const service = new GameService(db, clock);
+  const hub = new LiveHub();
+  const published: Change[] = [];
+  const publish = (change: Change) => {
+    published.push(change);
+    hub.publish(change);
+  };
+  const service = new GameService(db, clock, publish);
   // The test clock does not move on its own, so catch up on each request instead of arming timers.
   const catchUp = async () => {
-    await processDueEvents(db, clock, gameEventHandlers);
+    await processDueEvents(db, clock, gameEventHandlers, publish);
   };
-  const app = await buildApp({ logger: false, game: { service, player: { houseId, cityId }, catchUp } });
+  const app = await buildApp({
+    logger: false,
+    game: { db, clock, service, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
+  });
+
+  /** Registers a fresh user, joins the world and returns a client that sends its session cookie. */
+  async function player(houseName = `Rod ${++counter}`) {
+    const username = `hrac_${Date.now().toString(36)}_${++counter}`;
+    const register = await app.inject({
+      method: "POST",
+      url: "/api/auth/register",
+      payload: { username, password: "heslo-123" },
+    });
+    expect(register.statusCode).toBe(200);
+    const cookie = sessionCookie(register);
+    const join = await app.inject({ method: "POST", url: "/api/world/join", headers: { cookie }, payload: { houseName } });
+    expect(join.statusCode).toBe(200);
+    const me: MeView = join.json();
+    if (!me.house) throw new Error("Join returned no house");
+
+    const request = (method: "GET" | "POST" | "DELETE", url: string, payload?: Record<string, unknown>) => {
+      const options: InjectOptions = { method, url, headers: { cookie } };
+      if (payload !== undefined) options.payload = payload;
+      return app.inject(options);
+    };
+    return { username, cookie, house: me.house, request };
+  }
 
   return {
     db,
     clock,
     worldId,
     cityId,
-    houseId,
+    hub,
+    published,
     service,
     app,
+    player,
     async close() {
       await app.close();
       await db.$client.end();
@@ -46,4 +86,11 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   };
 }
 
+export function sessionCookie(response: LightMyRequestResponse): string {
+  const cookie = response.cookies.find((c) => c.name === "hradby_session");
+  if (!cookie) throw new Error("No session cookie set");
+  return `${cookie.name}=${cookie.value}`;
+}
+
 export type TestGame = Awaited<ReturnType<typeof createTestGame>>;
+export type TestPlayer = Awaited<ReturnType<TestGame["player"]>>;

@@ -2,6 +2,7 @@ import type { ResourceId } from "@hradby/rules";
 import type { HouseView } from "@hradby/shared";
 import { formatAmount, formatRate } from "../format.ts";
 import { t } from "../i18n/index.ts";
+import { useHouseAmounts } from "./amounts.ts";
 
 /** The production chains, raw material first. */
 const CHAINS: ResourceId[][] = [
@@ -11,14 +12,14 @@ const CHAINS: ResourceId[][] = [
   ["stone"],
 ];
 
-function ResourceChip({ id, house }: { id: ResourceId; house: HouseView }) {
+function ResourceChip({ id, house, amount }: { id: ResourceId; house: HouseView; amount: number }) {
   const rate = house.rates[id];
   const rateClass = rate < 0 ? "text-danger" : rate > 0 ? "text-text" : "text-text-muted";
   return (
     <div className="flex min-h-control flex-col justify-center rounded-md border border-border bg-card px-3 py-1">
       <span className="text-xs text-text-muted">{t(`resource.${id}`)}</span>
       <span className="tabular-nums">
-        <span className="font-medium">{formatAmount(house.resources[id])}</span>{" "}
+        <span className="font-medium">{formatAmount(amount)}</span>{" "}
         <span className={`text-sm ${rateClass}`}>{t("strip.perHour", { rate: formatRate(rate) })}</span>
       </span>
     </div>
@@ -26,6 +27,7 @@ function ResourceChip({ id, house }: { id: ResourceId; house: HouseView }) {
 }
 
 export function ProductionStrip({ house }: { house: HouseView }) {
+  const amounts = useHouseAmounts(house);
   return (
     <footer className="flex flex-col gap-2 border-t border-border bg-bg px-4 py-3">
       <div className="flex items-center justify-between gap-2">
@@ -42,7 +44,7 @@ export function ProductionStrip({ house }: { house: HouseView }) {
                     →
                   </span>
                 )}
-                <ResourceChip id={id} house={house} />
+                <ResourceChip id={id} house={house} amount={amounts[id]} />
               </li>
             ))}
           </ol>

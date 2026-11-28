@@ -202,6 +202,15 @@ export const BALANCE = {
   treasury: {
     defaultTaxRate: 0.15,
   },
+  market: {
+    /** Prices are whole silver per unit. */
+    minPrice: 1,
+    maxPrice: 10_000,
+    maxQuantity: 100_000,
+    maxOpenOrdersPerHouse: 20,
+    /** Silver is the currency and cannot be traded for itself. */
+    tradableResources: ["grain", "wood", "stone", "ore", "flour", "bread", "iron", "weapons"] satisfies readonly ResourceId[],
+  },
   council: {
     voteDurationMs: 4 * HOUR_MS,
     siegeVoteDurationMs: 15 * MINUTE_MS,
@@ -213,3 +222,4 @@ export const BALANCE = {
 } as const;
 
 export type Balance = typeof BALANCE;
+export type TradableResource = (typeof BALANCE.market.tradableResources)[number];

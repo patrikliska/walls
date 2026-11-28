@@ -1,9 +1,34 @@
-import type { ResourceId } from "@hradby/rules";
-import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { BALANCE, type ResourceId } from "@hradby/rules";
+import { sql } from "drizzle-orm";
+import { index, integer, jsonb, pgTable, real, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 };
+
+/** Player accounts are global; a user has one house per world. */
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull(),
+  /** Lower-cased username, unique. */
+  usernameKey: text("username_key").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  ...timestamps,
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    /** SHA-256 of the token in the cookie; the token itself is never stored. */
+    id: text("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ...timestamps,
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
 
 /** One independent game instance lasting one season. Every other game table references it via world_id. */
 export const worlds = pgTable("worlds", {
@@ -23,6 +48,9 @@ export const cities = pgTable("cities", {
   id: uuid("id").primaryKey().defaultRandom(),
   worldId: worldId(),
   name: text("name").notNull(),
+  taxRate: real("tax_rate").notNull().default(BALANCE.treasury.defaultTaxRate),
+  /** Resources in the city's treasury; tax still owed by houses is added on read. */
+  treasury: jsonb("treasury").$type<Partial<Record<ResourceId, number>>>().notNull().default(sql`'{}'::jsonb`),
   ...timestamps,
 });
 
@@ -34,6 +62,8 @@ export const houses = pgTable(
     cityId: uuid("city_id")
       .notNull()
       .references(() => cities.id, { onDelete: "cascade" }),
+    /** Null for houses without an account (the M1 dev house, later bots). */
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     district: integer("district").notNull(),
     retinue: integer("retinue").notNull(),
@@ -42,7 +72,7 @@ export const houses = pgTable(
     settledAt: timestamp("settled_at", { withTimezone: true }).notNull(),
     ...timestamps,
   },
-  (t) => [index("houses_city_idx").on(t.cityId)],
+  (t) => [index("houses_city_idx").on(t.cityId), unique("houses_world_user_unique").on(t.worldId, t.userId)],
 );
 
 export const plots = pgTable(
@@ -104,4 +134,51 @@ export const scheduledEvents = pgTable(
     ...timestamps,
   },
   (t) => [index("scheduled_events_pending_idx").on(t.status, t.dueAt)],
+);
+
+export const marketOrders = pgTable(
+  "market_orders",
+  {
+    id: uuid("id").primaryKey(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    houseId: uuid("house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    side: text("side", { enum: ["buy", "sell"] }).notNull(),
+    resource: text("resource").$type<ResourceId>().notNull(),
+    price: integer("price").notNull(),
+    /** Still unfilled. */
+    quantity: integer("quantity").notNull(),
+    originalQuantity: integer("original_quantity").notNull(),
+    status: text("status", { enum: ["open", "filled", "cancelled"] }).notNull(),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index("market_orders_book_idx").on(t.cityId, t.resource, t.status),
+    index("market_orders_house_idx").on(t.houseId, t.status),
+  ],
+);
+
+export const trades = pgTable(
+  "trades",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    resource: text("resource").$type<ResourceId>().notNull(),
+    price: integer("price").notNull(),
+    quantity: integer("quantity").notNull(),
+    buyOrderId: uuid("buy_order_id").notNull(),
+    sellOrderId: uuid("sell_order_id").notNull(),
+    buyerHouseId: uuid("buyer_house_id").notNull(),
+    sellerHouseId: uuid("seller_house_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("trades_city_idx").on(t.cityId, t.createdAt)],
 );

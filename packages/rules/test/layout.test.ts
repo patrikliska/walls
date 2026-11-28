@@ -43,7 +43,7 @@ describe("pickStartingPlots", () => {
 
 describe("startingHouseState", () => {
   it("places the starting buildings, finished, with starting resources", () => {
-    const state = startingHouseState(1000, ["p1", "p2", "p3"], ["b1"]);
+    const state = startingHouseState(1000, ["p1", "p2", "p3"], ["b1"], 0.15);
     expect(state.buildings).toEqual([
       { id: "b1", type: "home", plotId: "p1", level: 1, status: "active", completesAt: null, order: 0 },
     ]);

@@ -1,20 +1,11 @@
 import { BALANCE, BUILDING_TYPES, RESOURCE_IDS, levelBuildTime, levelCost, type BuildingType } from "@hradby/rules";
 import type { BuildingView, HouseView, PlotView } from "@hradby/shared";
 import { useAtom, useAtomValue } from "jotai";
-import { useEffect, useState } from "react";
 import { formatAmount, formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
-import { actionErrorAtom, cityAtom, myPlotsAtom, selectedPlotIdAtom, serverOffsetAtom } from "../state.ts";
+import { actionErrorAtom, cityAtom, myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
 import { useActions } from "../useGame.ts";
-
-function useNow(intervalMs = 1000): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(timer);
-  }, [intervalMs]);
-  return now;
-}
+import { useServerNow } from "../useNow.ts";
 
 function CostList({ type, level, house }: { type: BuildingType; level: number; house: HouseView }) {
   const cost = levelCost(type, level);
@@ -113,9 +104,8 @@ function PlotRow({
   now: number;
 }) {
   const [selectedId, setSelectedId] = useAtom(selectedPlotIdAtom);
-  const offset = useAtomValue(serverOffsetAtom);
   const selected = selectedId === plot.id;
-  const remaining = building?.completesAt != null ? building.completesAt - (now + offset) : 0;
+  const remaining = building?.completesAt != null ? building.completesAt - now : 0;
 
   return (
     <li className={`rounded-md border ${selected ? "border-text bg-card" : "border-border bg-card/60"}`}>
@@ -154,7 +144,7 @@ export function DistrictPanel({ house }: { house: HouseView }) {
   const city = useAtomValue(cityAtom);
   const selectedId = useAtomValue(selectedPlotIdAtom);
   const [error, setError] = useAtom(actionErrorAtom);
-  const now = useNow();
+  const now = useServerNow();
 
   const selectedForeign =
     selectedId !== null && city?.plots.find((p) => p.id === selectedId && p.ownerHouseId !== house.id);

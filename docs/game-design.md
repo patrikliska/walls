@@ -20,11 +20,12 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 ## Shared buildings
 
 - Walls and gates (with levels), town hall, granary, market, barracks.
-- Paid for from the treasury. The treasury is filled by a tax on production, 15% by default.
+- Paid for from the treasury. The treasury is filled by a tax on production, 15% by default. The tax is taken in kind from every building output.
 
 ## Market
 
-- Houses post buy and sell orders priced in silver. Players set the prices.
+- Houses post buy and sell orders priced in whole silver per unit. Players set the prices.
+- An order locks its goods or silver until it is filled or cancelled. Orders trade at the price of the order already waiting in the book; best price first, then oldest.
 
 ## Council
 

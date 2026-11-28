@@ -1,51 +1,145 @@
 import type { BuildingType } from "@hradby/rules";
+import type { Credentials, HouseView, LiveMessage, LiveTopic, OrderPlacedView, OrderRequest } from "@hradby/shared";
 import { useAtomValue, useSetAtom } from "jotai";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiRequestError } from "./api.ts";
-import { actionErrorAtom, cityAtom, houseAtom, receiveHouseAtom } from "./state.ts";
+import type { MessageKey } from "./i18n/index.ts";
+import {
+  actionErrorAtom,
+  cityAtom,
+  houseAtom,
+  marketAtom,
+  meAtom,
+  receiveHouseAtom,
+  resetGameAtom,
+  treasuryAtom,
+} from "./state.ts";
 
-/** How often the client refreshes while nothing else triggers it. Live push arrives in M2. */
-const POLL_MS = 5000;
+const errorKey = (error: unknown): MessageKey =>
+  error instanceof ApiRequestError ? `error.${error.code}` : "error.network";
+
+/** Loads who is signed in; returns sign-in, sign-up, join and sign-out actions. */
+export function useSession() {
+  const setMe = useSetAtom(meAtom);
+  const reset = useSetAtom(resetGameAtom);
+  const [error, setError] = useState<MessageKey | null>(null);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    api.me().then(setMe, () => setMe(null));
+  }, [setMe]);
+
+  const run = useCallback(
+    async (action: () => ReturnType<typeof api.me>) => {
+      setPending(true);
+      setError(null);
+      try {
+        setMe(await action());
+      } catch (e) {
+        setError(errorKey(e));
+      } finally {
+        setPending(false);
+      }
+    },
+    [setMe],
+  );
+
+  return {
+    error,
+    pending,
+    login: (c: Credentials) => run(() => api.login(c)),
+    register: (c: Credentials) => run(() => api.register(c)),
+    join: (houseName: string) => run(() => api.join({ houseName })),
+    logout: async () => {
+      await api.logout().catch(() => {});
+      reset();
+      setMe(null);
+    },
+  };
+}
 
 export type LoadState = "loading" | "ready" | "failed";
 
+const RECONNECT_MS = [1000, 2000, 5000, 10_000];
+
+/**
+ * Loads the game state and keeps it fresh: the server pushes "changed" messages over WebSocket
+ * (architecture rule 1: the client only displays what the server says).
+ */
 export function useGameData(): { state: LoadState; reload: () => void } {
   const setCity = useSetAtom(cityAtom);
   const setHouse = useSetAtom(receiveHouseAtom);
+  const setTreasury = useSetAtom(treasuryAtom);
+  const setMarket = useSetAtom(marketAtom);
   const house = useAtomValue(houseAtom);
   const [state, setState] = useState<LoadState>("loading");
   const [attempt, setAttempt] = useState(0);
 
-  const refresh = useCallback(async () => {
-    const [city, house] = await Promise.all([api.city(), api.house()]);
-    setCity(city);
-    setHouse(house);
-  }, [setCity, setHouse]);
+  const refresh = useCallback(
+    async (topics: readonly LiveTopic[]) => {
+      await Promise.all([
+        topics.includes("city") && api.city().then(setCity),
+        topics.includes("house") && api.house().then(setHouse),
+        topics.includes("treasury") && api.treasury().then(setTreasury),
+        topics.includes("market") && api.market().then(setMarket),
+      ]);
+    },
+    [setCity, setHouse, setTreasury, setMarket],
+  );
+
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  }, [refresh]);
 
   useEffect(() => {
     let cancelled = false;
-    refresh().then(
+    let socket: WebSocket | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let failures = 0;
+    const all: LiveTopic[] = ["city", "house", "treasury", "market"];
+
+    refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
       () => !cancelled && setState("failed"),
     );
-    const timer = setInterval(() => void refresh().catch(() => {}), POLL_MS);
+
+    const connect = () => {
+      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
+      socket.addEventListener("open", () => {
+        // Anything may have changed while we were disconnected.
+        if (failures > 0) void refreshRef.current(all).catch(() => {});
+        failures = 0;
+      });
+      socket.addEventListener("message", (event) => {
+        const message = JSON.parse(String(event.data)) as LiveMessage;
+        // Treasury income depends on every house, so refresh it with any change.
+        if (message.type === "changed") void refreshRef.current([...message.topics, "treasury"]).catch(() => {});
+      });
+      socket.addEventListener("close", () => {
+        if (cancelled) return;
+        retry = setTimeout(connect, RECONNECT_MS[Math.min(failures, RECONNECT_MS.length - 1)]);
+        failures += 1;
+      });
+    };
+    connect();
+
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (retry) clearTimeout(retry);
+      socket?.close();
     };
-  }, [refresh, attempt]);
+  }, [attempt]);
 
-  // Refresh right when the next construction finishes.
-  const nextCompletion = house?.buildings.reduce<number | null>(
-    (soonest, b) => (b.completesAt !== null && (soonest === null || b.completesAt < soonest) ? b.completesAt : soonest),
-    null,
-  );
+  // Refresh right when a construction finishes or a resource runs out, since rates change then.
+  const nextChange = nextChangeOf(house);
   useEffect(() => {
-    if (nextCompletion == null || house == null) return;
-    const delay = Math.max(0, nextCompletion - house.asOf) + 250;
-    const timer = setTimeout(() => void refresh().catch(() => {}), delay);
+    if (nextChange === null || house === null) return;
+    const delay = Math.max(0, nextChange - house.asOf) + 250;
+    const timer = setTimeout(() => void refreshRef.current(["house", "city", "treasury"]).catch(() => {}), delay);
     return () => clearTimeout(timer);
-  }, [nextCompletion, house, refresh]);
+  }, [nextChange, house]);
 
   const reload = useCallback(() => {
     setState("loading");
@@ -55,31 +149,61 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   return { state, reload };
 }
 
+function nextChangeOf(house: HouseView | null): number | null {
+  if (!house) return null;
+  const times = [house.nextChangeAt, ...house.buildings.map((b) => b.completesAt)].filter((t): t is number => t !== null);
+  return times.length === 0 ? null : Math.min(...times);
+}
+
 export function useActions() {
-  const setCity = useSetAtom(cityAtom);
   const setHouse = useSetAtom(receiveHouseAtom);
+  const setCity = useSetAtom(cityAtom);
+  const setMarket = useSetAtom(marketAtom);
   const setError = useSetAtom(actionErrorAtom);
   const [pending, setPending] = useState(false);
 
   const run = useCallback(
-    async (action: () => ReturnType<typeof api.house>) => {
+    async <T,>(action: () => Promise<T>, after: (result: T) => Promise<void> | void): Promise<T | null> => {
       setPending(true);
       setError(null);
       try {
-        setHouse(await action());
-        setCity(await api.city());
+        const result = await action();
+        await after(result);
+        return result;
       } catch (error) {
-        setError(error instanceof ApiRequestError ? `error.${error.code}` : "error.network");
+        setError(errorKey(error));
+        return null;
       } finally {
         setPending(false);
       }
     },
-    [setCity, setHouse, setError],
+    [setError],
   );
+
+  const afterConstruction = async (house: HouseView) => {
+    setHouse(house);
+    setCity(await api.city());
+  };
 
   return {
     pending,
-    build: (plotId: string, type: BuildingType) => run(() => api.build({ plotId, type })),
-    upgrade: (buildingId: string) => run(() => api.upgrade(buildingId)),
+    build: (plotId: string, type: BuildingType) => run(() => api.build({ plotId, type }), afterConstruction),
+    upgrade: (buildingId: string) => run(() => api.upgrade(buildingId), afterConstruction),
+    placeOrder: (order: OrderRequest) =>
+      run(
+        () => api.placeOrder(order),
+        async (placed: OrderPlacedView) => {
+          setHouse(placed.house);
+          setMarket(await api.market());
+        },
+      ),
+    cancelOrder: (orderId: string) =>
+      run(
+        () => api.cancelOrder(orderId),
+        async (house: HouseView) => {
+          setHouse(house);
+          setMarket(await api.market());
+        },
+      ),
   };
 }

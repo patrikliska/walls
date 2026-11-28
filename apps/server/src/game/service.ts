@@ -1,56 +1,84 @@
 import { randomUUID } from "node:crypto";
 import {
+  RESOURCE_IDS,
+  cancelOrder,
   completeConstruction,
   computeFlows,
+  emptyResources,
   generateCityLayout,
+  matchOrder,
+  nextFlowChange,
+  placeOrder,
   settle,
+  settleBuyer,
+  settleSeller,
   startConstruction,
   startUpgrade,
   storageCapacity,
   totalResidents,
+  withResources,
   type BuildingType,
   type DistrictIndex,
   type HouseState,
+  type MarketOrder,
+  type ResourceId,
   type RuleError,
   type RuleResult,
 } from "@hradby/rules";
-import type { BuildingView, CityView, HouseView } from "@hradby/shared";
-import { eq } from "drizzle-orm";
+import type {
+  CityView,
+  HouseView,
+  MarketView,
+  OrderPlacedView,
+  OrderRequest,
+  OrderView,
+  PriceLevel,
+  TreasuryView,
+} from "@hradby/shared";
+import { and, desc, eq, ne } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import type { Db, Tx } from "../db/client.ts";
-import { buildings, cities, houses, plots } from "../db/schema.ts";
-import { scheduleEvent, type EventHandlers, type EventRow } from "../events/queue.ts";
-import { loadHouse, saveHouse, toBuildingState, type HouseRow } from "./repository.ts";
+import { buildings, cities, houses, marketOrders, plots, trades } from "../db/schema.ts";
+import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
+import type { Change } from "../live/hub.ts";
+import {
+  loadCityHouses,
+  loadHouse,
+  loadHousesLocked,
+  lockCity,
+  saveHouse,
+  toBuildingState,
+  type HouseRow,
+  type LoadedHouse,
+} from "./repository.ts";
 
 export const CONSTRUCTION_COMPLETE = "construction_complete";
+const RECENT_TRADES = 20;
 
 interface ConstructionPayload {
   houseId: string;
   buildingId: string;
 }
 
+/** Loads a house under its city's lock (city first, see `lockCity`). */
+async function lockHouse(tx: Tx, houseId: string): Promise<LoadedHouse | null> {
+  const [row] = await tx.select({ cityId: houses.cityId }).from(houses).where(eq(houses.id, houseId));
+  if (!row) return null;
+  await lockCity(tx, row.cityId);
+  return loadHouse(tx, houseId, true);
+}
+
 export const gameEventHandlers: EventHandlers = {
-  [CONSTRUCTION_COMPLETE]: async (tx: Tx, event: EventRow) => {
+  [CONSTRUCTION_COMPLETE]: async (tx, event) => {
     const { houseId, buildingId } = event.payload as unknown as ConstructionPayload;
-    const loaded = await loadHouse(tx, houseId, true);
+    const loaded = await lockHouse(tx, houseId);
     if (!loaded) throw new Error(`House ${houseId} not found`);
     const result = completeConstruction(loaded.state, buildingId, event.dueAt.getTime());
     if (!result.ok) throw new Error(result.error);
     await saveHouse(tx, loaded.row, result.value);
+    return { cityId: loaded.row.cityId, city: ["city", "treasury"], houses: [houseId] } satisfies Change;
   },
 };
-
-function buildingViews(row: HouseRow, state: HouseState): BuildingView[] {
-  return state.buildings.map((b) => ({
-    id: b.id,
-    plotId: b.plotId,
-    ownerHouseId: row.id,
-    type: b.type,
-    level: b.level,
-    status: b.status,
-    completesAt: b.completesAt,
-  }));
-}
 
 export function toHouseView(row: HouseRow, state: HouseState, now: number): HouseView {
   const settled = settle(state, now);
@@ -63,23 +91,56 @@ export function toHouseView(row: HouseRow, state: HouseState, now: number): Hous
     asOf: settled.settledAt,
     resources: settled.resources,
     rates: flows.rates,
+    nextChangeAt: nextFlowChange(settled),
     capacity: storageCapacity(settled),
     residents: totalResidents(settled),
     workers: flows.workers,
     retinue: settled.retinue,
     fed: flows.fed,
-    buildings: buildingViews(row, settled),
+    taxRate: settled.taxRate,
+    tax: flows.tax,
+    buildings: settled.buildings.map((b) => ({
+      id: b.id,
+      plotId: b.plotId,
+      ownerHouseId: row.id,
+      type: b.type,
+      level: b.level,
+      status: b.status,
+      completesAt: b.completesAt,
+    })),
     flows: flows.buildings,
   };
 }
 
-export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: RuleError | "not_found" };
+type OrderRow = typeof marketOrders.$inferSelect;
+
+function toOrderView(row: OrderRow): OrderView {
+  return {
+    id: row.id,
+    houseId: row.houseId,
+    side: row.side,
+    resource: row.resource,
+    price: row.price,
+    quantity: row.quantity,
+    originalQuantity: row.originalQuantity,
+    createdAt: row.createdAt.getTime(),
+  };
+}
+
+function toMarketOrder(row: OrderRow): MarketOrder {
+  return { ...toOrderView(row) };
+}
+
+export type ServiceError = RuleError | "not_found";
+export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
 export class GameService {
   constructor(
     private readonly db: Db,
     private readonly clock: Clock,
-    /** Called after an event was scheduled so the scheduler can wake up in time. */
+    /** Told about every committed change so connected clients can refresh. */
+    private readonly publish: (change: Change) => void = () => {},
+    /** Told about every newly scheduled event so the scheduler can wake up in time. */
     private readonly onScheduled: (dueAt: number) => void = () => {},
   ) {}
 
@@ -94,7 +155,11 @@ export class GameService {
     const [plotRows, buildingRows, houseRows] = await Promise.all([
       this.db.select().from(plots).where(eq(plots.cityId, cityId)),
       this.db.select().from(buildings).where(eq(buildings.cityId, cityId)),
-      this.db.select({ id: houses.id, name: houses.name }).from(houses).where(eq(houses.cityId, cityId)),
+      this.db
+        .select({ id: houses.id, name: houses.name, district: houses.district })
+        .from(houses)
+        .where(eq(houses.cityId, cityId))
+        .orderBy(houses.createdAt),
     ]);
     return {
       id: city.id,
@@ -113,43 +178,114 @@ export class GameService {
         const { order: _order, ...building } = toBuildingState(row);
         return { ...building, ownerHouseId: row.houseId };
       }),
-      houses: houseRows,
+      houses: houseRows.map((h) => ({ ...h, district: h.district as DistrictIndex })),
+    };
+  }
+
+  /** The treasury as stored plus the tax every house owes up to now (computed lazily). */
+  async getTreasury(cityId: string): Promise<TreasuryView | null> {
+    const [city] = await this.db.select().from(cities).where(eq(cities.id, cityId));
+    if (!city) return null;
+    const now = this.clock.now();
+    const resources = withResources(city.treasury);
+    const rates = emptyResources();
+    for (const { state } of await loadCityHouses(this.db, city)) {
+      const settled = settle(state, now);
+      const { tax } = computeFlows(settled, settled.resources);
+      for (const r of RESOURCE_IDS) {
+        resources[r] += settled.taxOwed[r];
+        rates[r] += tax[r];
+      }
+    }
+    return { cityId, asOf: now, taxRate: city.taxRate, resources, rates };
+  }
+
+  async getMarket(cityId: string, houseId: string): Promise<MarketView> {
+    const [open, recent] = await Promise.all([
+      this.db
+        .select()
+        .from(marketOrders)
+        .where(and(eq(marketOrders.cityId, cityId), eq(marketOrders.status, "open"))),
+      this.db
+        .select()
+        .from(trades)
+        .where(eq(trades.cityId, cityId))
+        .orderBy(desc(trades.createdAt))
+        .limit(RECENT_TRADES),
+    ]);
+
+    const levels = (orders: OrderRow[], descending: boolean): PriceLevel[] => {
+      const byPrice = new Map<number, PriceLevel>();
+      for (const o of orders) {
+        const level = byPrice.get(o.price) ?? { price: o.price, quantity: 0, orders: 0 };
+        level.quantity += o.quantity;
+        level.orders += 1;
+        byPrice.set(o.price, level);
+      }
+      return [...byPrice.values()].toSorted((a, b) => (descending ? b.price - a.price : a.price - b.price));
+    };
+
+    const resources = [...new Set([...open.map((o) => o.resource), ...recent.map((t) => t.resource)])] as ResourceId[];
+    return {
+      cityId,
+      books: resources.map((resource) => ({
+        resource,
+        bids: levels(open.filter((o) => o.resource === resource && o.side === "buy"), true),
+        asks: levels(open.filter((o) => o.resource === resource && o.side === "sell"), false),
+        lastPrice: recent.find((t) => t.resource === resource)?.price ?? null,
+      })),
+      myOrders: open
+        .filter((o) => o.houseId === houseId)
+        .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        .map(toOrderView),
+      recentTrades: recent.map((t) => ({
+        resource: t.resource,
+        price: t.price,
+        quantity: t.quantity,
+        at: t.createdAt.getTime(),
+      })),
     };
   }
 
   build(houseId: string, plotId: string, type: BuildingType): Promise<ServiceResult<HouseView>> {
-    return this.act(houseId, async (tx, state, now) => {
+    return this.construct(houseId, async (tx, state, now) => {
       const [plot] = await tx.select().from(plots).where(eq(plots.id, plotId));
       if (!plot) return { ok: false, error: "not_found" };
       return startConstruction(
         state,
-        { plot: { id: plot.id, kind: plot.kind, ownedByHouse: plot.ownerHouseId === houseId }, type, buildingId: randomUUID() },
+        {
+          plot: { id: plot.id, kind: plot.kind, ownedByHouse: plot.ownerHouseId === houseId },
+          type,
+          buildingId: randomUUID(),
+        },
         now,
       );
     });
   }
 
   upgrade(houseId: string, buildingId: string): Promise<ServiceResult<HouseView>> {
-    return this.act(houseId, async (_tx, state, now) => startUpgrade(state, buildingId, now));
+    return this.construct(houseId, async (_tx, state, now) => startUpgrade(state, buildingId, now));
   }
 
-  /** Runs a construction-starting action under a lock on the house and schedules its completion. */
-  private async act(
+  /** Runs a construction-starting action under the city lock and schedules its completion. */
+  private async construct(
     houseId: string,
     action: (
       tx: Tx,
       state: HouseState,
       now: number,
-    ) => Promise<RuleResult<{ house: HouseState; building: { id: string; completesAt: number | null } }> | { ok: false; error: "not_found" }>,
+    ) => Promise<
+      RuleResult<{ house: HouseState; building: { id: string; completesAt: number | null } }> | { ok: false; error: "not_found" }
+    >,
   ): Promise<ServiceResult<HouseView>> {
     const now = this.clock.now();
-    const result = await this.db.transaction(async (tx): Promise<ServiceResult<HouseView>> => {
-      const loaded = await loadHouse(tx, houseId, true);
-      if (!loaded) return { ok: false, error: "not_found" };
-      const outcome = await action(tx, loaded.state, now);
-      if (!outcome.ok) return outcome;
+    const outcome = await this.db.transaction(async (tx) => {
+      const loaded = await lockHouse(tx, houseId);
+      if (!loaded) return { ok: false as const, error: "not_found" as const };
+      const result = await action(tx, loaded.state, now);
+      if (!result.ok) return result;
 
-      const { house, building } = outcome.value;
+      const { house, building } = result.value;
       await saveHouse(tx, loaded.row, house);
       if (building.completesAt !== null) {
         await scheduleEvent(tx, {
@@ -159,13 +295,133 @@ export class GameService {
           payload: { houseId, buildingId: building.id } satisfies ConstructionPayload,
         });
       }
-      return { ok: true, value: toHouseView(loaded.row, house, now) };
+      return { ok: true as const, value: { view: toHouseView(loaded.row, house, now), dueAt: building.completesAt, cityId: loaded.row.cityId } };
     });
 
-    if (result.ok) {
-      const pending = result.value.buildings.find((b) => b.completesAt !== null);
-      if (pending?.completesAt) this.onScheduled(pending.completesAt);
-    }
-    return result;
+    if (!outcome.ok) return outcome;
+    if (outcome.value.dueAt !== null) this.onScheduled(outcome.value.dueAt);
+    this.publish({ cityId: outcome.value.cityId, city: ["city"], houses: [houseId] });
+    return { ok: true, value: outcome.value.view };
+  }
+
+  /** Posts an order, trades it against the book right away and leaves any rest in the book. */
+  async placeOrder(houseId: string, input: OrderRequest): Promise<ServiceResult<OrderPlacedView>> {
+    const now = this.clock.now();
+    const outcome = await this.db.transaction(async (tx) => {
+      const self = await lockHouse(tx, houseId);
+      if (!self) return { ok: false as const, error: "not_found" as const };
+      const { cityId, worldId } = self.row;
+
+      const mine = await tx
+        .select({ id: marketOrders.id })
+        .from(marketOrders)
+        .where(and(eq(marketOrders.houseId, houseId), eq(marketOrders.status, "open")));
+      const placed = placeOrder(self.state, input, mine.length, now);
+      if (!placed.ok) return placed;
+
+      const incoming: MarketOrder = { id: randomUUID(), houseId, createdAt: now, ...input };
+      const book = await tx
+        .select()
+        .from(marketOrders)
+        .where(
+          and(
+            eq(marketOrders.cityId, cityId),
+            eq(marketOrders.resource, input.resource),
+            eq(marketOrders.status, "open"),
+            ne(marketOrders.side, input.side),
+          ),
+        );
+      const { trades: matched, remaining } = matchOrder(incoming, book.map(toMarketOrder));
+
+      // Counterparties, locked after the city and the incoming house.
+      const others = await loadHousesLocked(
+        tx,
+        matched.map((t) => (input.side === "buy" ? t.sellerHouseId : t.buyerHouseId)).filter((id) => id !== houseId),
+      );
+      const states = new Map<string, HouseState>([[houseId, placed.value]]);
+      for (const [id, loaded] of others) states.set(id, loaded.state);
+      const bookById = new Map(book.map((o) => [o.id, o]));
+
+      for (const trade of matched) {
+        const buyOrder = trade.buyOrderId === incoming.id ? incoming : bookById.get(trade.buyOrderId);
+        const buyer = states.get(trade.buyerHouseId);
+        const seller = states.get(trade.sellerHouseId);
+        if (!buyOrder || !buyer || !seller) throw new Error("Trade refers to an unknown order or house");
+        states.set(trade.buyerHouseId, settleBuyer(buyer, trade, buyOrder.price, now));
+        states.set(trade.sellerHouseId, settleSeller(states.get(trade.sellerHouseId) ?? seller, trade, now));
+
+        const restingId = input.side === "buy" ? trade.sellOrderId : trade.buyOrderId;
+        const resting = bookById.get(restingId);
+        if (!resting) throw new Error("Resting order missing");
+        resting.quantity -= trade.quantity;
+        await tx
+          .update(marketOrders)
+          .set(
+            resting.quantity === 0
+              ? { quantity: 0, status: "filled", closedAt: new Date(now) }
+              : { quantity: resting.quantity },
+          )
+          .where(eq(marketOrders.id, restingId));
+        await tx.insert(trades).values({ worldId, cityId, ...trade, createdAt: new Date(now) });
+      }
+
+      const [inserted] = await tx
+        .insert(marketOrders)
+        .values({
+          id: incoming.id,
+          worldId,
+          cityId,
+          houseId,
+          side: input.side,
+          resource: input.resource,
+          price: input.price,
+          quantity: remaining,
+          originalQuantity: input.quantity,
+          status: remaining === 0 ? "filled" : "open",
+          closedAt: remaining === 0 ? new Date(now) : null,
+          createdAt: new Date(now),
+        })
+        .returning();
+      if (!inserted) throw new Error("Order insert returned nothing");
+
+      await saveHouse(tx, self.row, states.get(houseId) ?? placed.value);
+      for (const [id, loaded] of others) {
+        const state = states.get(id);
+        if (state) await saveHouse(tx, loaded.row, state);
+      }
+
+      const view: OrderPlacedView = {
+        house: toHouseView(self.row, states.get(houseId) ?? placed.value, now),
+        filled: input.quantity - remaining,
+        order: remaining > 0 ? toOrderView(inserted) : null,
+      };
+      return { ok: true as const, value: { view, cityId, touched: [houseId, ...others.keys()] } };
+    });
+
+    if (!outcome.ok) return outcome;
+    this.publish({ cityId: outcome.value.cityId, city: ["market"], houses: outcome.value.touched });
+    return { ok: true, value: outcome.value.view };
+  }
+
+  async cancelOrder(houseId: string, orderId: string): Promise<ServiceResult<HouseView>> {
+    const now = this.clock.now();
+    const outcome = await this.db.transaction(async (tx) => {
+      const self = await lockHouse(tx, houseId);
+      if (!self) return { ok: false as const, error: "not_found" as const };
+      const [order] = await tx
+        .select()
+        .from(marketOrders)
+        .where(and(eq(marketOrders.id, orderId), eq(marketOrders.houseId, houseId), eq(marketOrders.status, "open")));
+      if (!order) return { ok: false as const, error: "order_not_found" as const };
+
+      const state = cancelOrder(self.state, toMarketOrder(order), now);
+      await tx.update(marketOrders).set({ status: "cancelled", closedAt: new Date(now) }).where(eq(marketOrders.id, orderId));
+      await saveHouse(tx, self.row, state);
+      return { ok: true as const, value: { view: toHouseView(self.row, state, now), cityId: self.row.cityId } };
+    });
+
+    if (!outcome.ok) return outcome;
+    this.publish({ cityId: outcome.value.cityId, city: ["market"], houses: [houseId] });
+    return { ok: true, value: outcome.value.view };
   }
 }
