@@ -31,6 +31,7 @@ import type { Change } from "../live/hub.ts";
 import { flushTreasury, loadHouse, lockCity, saveHouse, type CityRow } from "./repository.ts";
 import type { ServiceResult } from "./service.ts";
 import { acceptPeace, isUnderSiege, startCampaign, validateCampaign, validatePeace } from "./war.ts";
+import { executeAlliance, validateAlliance } from "./world.ts";
 
 export const PROPOSAL_CLOSE = "proposal_close";
 export const SHARED_CONSTRUCTION_COMPLETE = "shared_construction_complete";
@@ -39,7 +40,8 @@ export const FORTIFICATION_COMPLETE = "fortification_complete";
 const RECENT_PROPOSALS = 10;
 
 type ProposalRow = typeof proposals.$inferSelect;
-type Outcome = { ok: true; scheduled?: number; houses?: string[] } | { ok: false; error: CouncilError };
+/** `cities`: other cities to notify (alliances). */
+type Outcome = { ok: true; scheduled?: number; houses?: string[]; cities?: string[] } | { ok: false; error: CouncilError };
 
 async function houseInCity(tx: Tx, houseId: string, cityId: string): Promise<boolean> {
   const [row] = await tx.select({ id: houses.id }).from(houses).where(and(eq(houses.id, houseId), eq(houses.cityId, cityId)));
@@ -85,7 +87,12 @@ async function costOf(db: Db | Tx, action: ProposalAction, city: CityRow): Promi
 }
 
 /** Checks that make a proposal pointless from the start (the treasury is checked only when it passes). */
-async function validateProposal(tx: Tx, action: ProposalAction, city: CityRow): Promise<CouncilError | "not_found" | null> {
+async function validateProposal(
+  tx: Tx,
+  action: ProposalAction,
+  city: CityRow,
+  now: number,
+): Promise<CouncilError | "not_found" | null> {
   switch (action.type) {
     case "build_shared":
       return (await freePlot(tx, action.plotId, city.id)) ? null : "plot_not_free";
@@ -105,9 +112,12 @@ async function validateProposal(tx: Tx, action: ProposalAction, city: CityRow): 
       if (!(await houseInCity(tx, action.houseId, city.id))) return "house_not_in_city";
       return Object.values(action.resources).some((n) => (n ?? 0) > 0) ? null : "nothing_to_grant";
     case "campaign":
-      return validateCampaign(tx, city, action);
+      return validateCampaign(tx, city, action, now);
     case "accept_peace":
       return validatePeace(tx, city, action);
+    case "alliance":
+    case "end_alliance":
+      return validateAlliance(tx, city, action);
   }
 }
 
@@ -122,7 +132,7 @@ async function spend(tx: Tx, cityId: string, cost: Record<ResourceId, number>, n
 
 /** Carries out a passed proposal. The city lock is held. */
 async function execute(tx: Tx, proposal: ProposalRow, city: CityRow, now: number): Promise<Outcome> {
-  const invalid = await validateProposal(tx, proposal.action, city);
+  const invalid = await validateProposal(tx, proposal.action, city, now);
   if (invalid) return { ok: false, error: invalid === "not_found" ? "plot_not_free" : invalid };
   const action = proposal.action;
 
@@ -209,19 +219,23 @@ async function execute(tx: Tx, proposal: ProposalRow, city: CityRow, now: number
 
     case "accept_peace":
       return { ok: true, scheduled: await acceptPeace(tx, city, action, now) };
+
+    case "alliance":
+    case "end_alliance":
+      return { ok: true, cities: await executeAlliance(tx, city, action, now) };
   }
 }
 
 /**
  * Counts the votes of an open proposal and, if it passed, carries it out. The city lock is held.
- * Returns the change to publish, or null when the proposal was already closed.
+ * Returns the changes to publish, or null when the proposal was already closed.
  */
 async function resolve(
   tx: Tx,
   proposalId: string,
   now: number,
   onScheduled: (dueAt: number) => void,
-): Promise<Change | null> {
+): Promise<Change[] | null> {
   const [proposal] = await tx.select().from(proposals).where(eq(proposals.id, proposalId)).for("update");
   if (!proposal || proposal.status !== "open") return null;
   const [city] = await tx.select().from(cities).where(eq(cities.id, proposal.cityId));
@@ -234,6 +248,7 @@ async function resolve(
   let status: ProposalRow["status"] = "rejected";
   let failure: CouncilError | null = null;
   let touched: string[] = [];
+  let others: string[] = [];
   if (result.passed) {
     // Carry it out in a savepoint so a failure leaves nothing half done.
     const holder: { outcome: Outcome | null } = { outcome: null };
@@ -250,6 +265,7 @@ async function resolve(
       status = "passed";
       if (outcome.scheduled !== undefined) onScheduled(outcome.scheduled);
       touched = outcome.houses ?? [];
+      others = outcome.cities ?? [];
     } else {
       status = "failed";
       failure = outcome?.error ?? null;
@@ -260,11 +276,14 @@ async function resolve(
     .update(proposals)
     .set({ status, yes: result.yes, no: result.no, failure, resolvedAt: new Date(now) })
     .where(eq(proposals.id, proposalId));
-  return {
-    cityId: city.id,
-    city: status === "passed" ? ["council", "city", "treasury", "house", "war"] : ["council"],
-    houses: touched,
-  };
+  return [
+    {
+      cityId: city.id,
+      city: status === "passed" ? ["council", "city", "treasury", "house", "war", "region"] : ["council"],
+      houses: touched,
+    },
+    ...others.map((cityId) => ({ cityId, city: ["region", "war"] }) satisfies Change),
+  ];
 }
 
 export function councilEventHandlers(onScheduled: (dueAt: number) => void = () => {}): EventHandlers {
@@ -371,7 +390,7 @@ export class CouncilService {
         .from(proposals)
         .where(and(eq(proposals.proposerHouseId, houseId), eq(proposals.status, "open")));
       if ((mine?.n ?? 0) >= BALANCE.council.maxOpenProposalsPerHouse) return { ok: false as const, error: "too_many_proposals" as const };
-      const invalid = await validateProposal(tx, action, city);
+      const invalid = await validateProposal(tx, action, city, now);
       if (invalid) return { ok: false as const, error: invalid };
 
       const closesAt = now + voteDuration(await isUnderSiege(tx, city.id));
@@ -425,7 +444,7 @@ export class CouncilService {
     });
 
     if (!outcome.ok) return outcome;
-    this.publish(outcome.value.change ?? { cityId: outcome.value.cityId, city: ["council"] });
+    for (const change of outcome.value.change ?? [{ cityId: outcome.value.cityId, city: ["council"] }]) this.publish(change);
     return { ok: true, value: { resolved: outcome.value.change !== null } };
   }
 }

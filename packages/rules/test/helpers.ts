@@ -20,5 +20,5 @@ export function building(type: BuildingType, level = 1, extra: Partial<BuildingS
 }
 
 export function house(buildings: BuildingState[], resources: ResourceAmounts = {}, retinue = 0, taxRate = 0): HouseState {
-  return { resources: withResources(resources), settledAt: 0, retinue, away: 0, buildings, taxRate, taxOwed: emptyResources() };
+  return { resources: withResources(resources), settledAt: 0, retinue, away: 0, buildings, taxRate, taxOwed: emptyResources(), produced: 0 };
 }

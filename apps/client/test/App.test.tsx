@@ -16,6 +16,8 @@ import {
   houseView,
   marketView,
   meView,
+  regionView,
+  seasonView,
   siegeView,
   treasuryView,
   warView,
@@ -39,6 +41,9 @@ function routes(url: string): Reply {
   if (url === "/api/market") return { status: 200, body: marketView() };
   if (url === "/api/council") return { status: 200, body: councilView() };
   if (url === "/api/war") return { status: 200, body: warView() };
+  if (url === "/api/world/region") return { status: 200, body: regionView() };
+  if (url === "/api/world/season") return { status: 200, body: seasonView() };
+  if (url === "/api/world/cities") return { status: 200, body: [{ id: "city", name: "Vranov", houseCount: 2, maxHouses: 50 }] };
   return { status: 404, body: { error: "not_found" } };
 }
 
@@ -106,7 +111,7 @@ describe("signing in", () => {
 
     expect(await screen.findByText(/Vranov/)).toBeTruthy();
     expect(calls.find((c) => c.url === "/api/auth/login")?.body).toEqual({ username: "karel", password: "heslo-123" });
-    expect(calls.find((c) => c.url === "/api/world/join")?.body).toEqual({ houseName: "Rod Vydrů" });
+    expect(calls.find((c) => c.url === "/api/world/join")?.body).toEqual({ houseName: "Rod Vydrů", cityId: "city" });
   });
 
   it("shows a wrong password in Czech", async () => {
@@ -300,6 +305,61 @@ describe("war", () => {
   });
 });
 
+describe("world", () => {
+  it("shows the regional map and proposes an alliance with a city chosen on it", async () => {
+    override = (url) => (url === "/api/council/proposals" ? { status: 200, body: { id: "new" } } : undefined);
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: t("view.region") }));
+    expect(screen.getByRole("img", { name: t("region.map") })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("region.city", { city: "Lipník", count: 3 }) }));
+    const card = screen.getByRole("region", { name: "Lipník" });
+    expect(within(card).getByRole("button", { name: t("war.propose") })).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: t("alliance.propose") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "alliance", cityId: TARGET_CITY }),
+    );
+    expect(await within(card).findByText(t("alliance.proposed"))).toBeTruthy();
+  });
+
+  it("shows the season ranking in the city tab", async () => {
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.city") }));
+    expect(await screen.findByText(t("season.title", { world: "Svět 1" }))).toBeTruthy();
+    expect(screen.getByText(t("season.cityLine", { rank: 1, city: "Vranov", vassals: 1, score: "1 500" }))).toBeTruthy();
+    expect(screen.getByText(/1\. Rod Vydrů/)).toBeTruthy();
+  });
+
+  it("founds a new city on a free site from the join screen", async () => {
+    me = meView(false);
+    override = (url) => {
+      if (url === "/api/world/season") {
+        const previous = { name: "Svět 0", endedAt: 0, cities: [{ id: "x", name: "Hradec", vassals: 3, houseCount: 9, score: 1, rank: 1 }] };
+        return { status: 200, body: seasonView({ previous }) };
+      }
+      if (url === "/api/world/found") {
+        me = meView(true);
+        return { status: 200, body: me };
+      }
+      return undefined;
+    };
+    renderApp();
+    expect(await screen.findByText(t("season.previous", { world: "Svět 0", city: "Hradec" }))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("join.mode.found") }));
+    fireEvent.change(screen.getByLabelText(t("join.houseName")), { target: { value: "Rod Zakladatelů" } });
+    fireEvent.change(screen.getByLabelText(t("join.cityName")), { target: { value: "Kutná Hora" } });
+    fireEvent.click(await screen.findByRole("button", { name: t("region.site", { site: 4 }) }));
+    fireEvent.click(screen.getByRole("button", { name: t("join.found") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/world/found")?.body).toEqual({
+        houseName: "Rod Zakladatelů",
+        cityName: "Kutná Hora",
+        site: 3,
+      }),
+    );
+    expect(await screen.findByText(/Vranov/)).toBeTruthy();
+  });
+});
+
 describe("live updates", () => {
   it("refetches what the server says changed", async () => {
     renderApp();
@@ -310,5 +370,14 @@ describe("live updates", () => {
     act(() => FakeSocket.instances[0]?.receive({ type: "changed", topics: ["market"] }));
     await waitFor(() => expect(calls.filter((c) => c.url === "/api/market").length).toBe(before + 1));
     expect(FakeSocket.instances[0]?.url).toMatch(/\/ws$/);
+  });
+
+  it("sends the player to the join screen when the season ends", async () => {
+    renderApp();
+    await screen.findByText(/Vranov/);
+    await waitFor(() => expect(FakeSocket.instances).toHaveLength(1));
+    me = meView(false);
+    act(() => FakeSocket.instances[0]?.receive({ type: "changed", topics: ["season"] }));
+    expect(await screen.findByText(t("join.title"))).toBeTruthy();
   });
 });

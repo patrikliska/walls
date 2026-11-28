@@ -21,8 +21,10 @@ import {
   marketAtom,
   meAtom,
   receiveHouseAtom,
+  regionAtom,
   replayAtom,
   resetGameAtom,
+  seasonAtom,
   treasuryAtom,
   warAtom,
 } from "./state.ts";
@@ -62,6 +64,7 @@ export function useSession() {
     login: (c: Credentials) => run(() => api.login(c)),
     register: (c: Credentials) => run(() => api.register(c)),
     join: (houseName: string, cityId?: string) => run(() => api.join(cityId ? { houseName, cityId } : { houseName })),
+    found: (houseName: string, cityName: string, site: number) => run(() => api.found({ houseName, cityName, site })),
     logout: async () => {
       await api.logout().catch(() => {});
       reset();
@@ -85,6 +88,9 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   const setMarket = useSetAtom(marketAtom);
   const setCouncil = useSetAtom(councilAtom);
   const setWar = useSetAtom(warAtom);
+  const setRegion = useSetAtom(regionAtom);
+  const setSeason = useSetAtom(seasonAtom);
+  const setMe = useSetAtom(meAtom);
   const house = useAtomValue(houseAtom);
   const [state, setState] = useState<LoadState>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -98,9 +104,11 @@ export function useGameData(): { state: LoadState; reload: () => void } {
         topics.includes("market") && api.market().then(setMarket),
         topics.includes("council") && api.council().then(setCouncil),
         topics.includes("war") && api.war().then(setWar),
+        topics.includes("region") && api.region().then(setRegion),
+        topics.includes("season") && api.season().then(setSeason),
       ]);
     },
-    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar],
+    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar, setRegion, setSeason],
   );
 
   const refreshRef = useRef(refresh);
@@ -113,7 +121,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let failures = 0;
-    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war"];
+    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war", "region", "season"];
 
     refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
@@ -131,7 +139,13 @@ export function useGameData(): { state: LoadState; reload: () => void } {
       socket.addEventListener("message", (event) => {
         const message = JSON.parse(String(event.data)) as LiveMessage;
         // Treasury income depends on every house, so refresh it with any change.
-        if (message.type === "changed") void refreshRef.current([...message.topics, "treasury"]).catch(() => {});
+        if (message.type !== "changed") return;
+        // A season ended: a new world starts and the player has to join it, so who they are is asked again.
+        if (message.topics.includes("season")) {
+          void api.me().then(setMe, () => {});
+          return;
+        }
+        void refreshRef.current([...message.topics, "treasury"]).catch(() => {});
       });
       socket.addEventListener("close", () => {
         if (cancelled) return;
@@ -146,7 +160,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
       if (retry) clearTimeout(retry);
       socket?.close();
     };
-  }, [attempt]);
+  }, [attempt, setMe]);
 
   // Refresh right when a construction finishes or a resource runs out, since rates change then.
   const nextChange = nextChangeOf(house);

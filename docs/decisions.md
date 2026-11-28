@@ -101,3 +101,18 @@ One sentence per decision not covered by CLAUDE.md.
 - The siege log is stored on the campaign; the replay shows the besieged city as it is now, with the army, fires and put-out fires drawn from the log.
 - During a siege the bottom strip shows the defense instead of the production chain, and the siege status sits on top of the right panel from the moment an army sets out.
 - Live updates have a `war` topic, and an event handler may return one change per affected city.
+
+## M5
+
+- The regional map has a fixed set of 25 sites on the square spiral of M4; a city stores its site, and the migration gave existing cities sites in the order they were founded.
+- The regional map is an SVG overview in the main area (switch Město / Kraj); the city plan stays in PixiJS.
+- A player founds a city instead of joining one: they pick a free site and a name, and their house becomes the city's first; houses never move between cities, so only new players found cities.
+- City names are 2 to 30 characters and unique within a world, ignoring case; founding and automatic city creation lock the world row so two cities never race for a site.
+- A city founded by a player cannot be attacked for 2 days; the starting cities of a world have no such protection.
+- When every city is full and nobody chooses, a new city is still created automatically on the first free site; when no site is left, joining fails with `world_full`.
+- An alliance needs both councils: one city's vote makes an offer, the other city's vote accepts it; either city's council can end it at once, and allies cannot campaign against each other (no other effect yet).
+- A house's season score is its production (every unit its buildings produced, tax included, intermediate goods too) plus 50 per man it put into a battle, attacking or defending; peace without a battle counts nothing.
+- Cities rank by vassals, then by the sum of their houses' scores, then by the older site.
+- The season ends by a `season_end` event at the world's `ends_at`: every house is settled, the final ranking is stored on the world, the old world's pending events are cancelled, and a new world with the starting cities begins at once.
+- The current world is always the newest one; players have to join the new world (or found a city in it) after a season, and the join screen shows the previous season's winner.
+- Worlds created before M5 get their season end scheduled on the next server start.

@@ -42,6 +42,7 @@ function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[]): Hou
     taxRate: city.taxRate,
     // Tax is handed to the treasury on every save, so a stored house never owes any.
     taxOwed: emptyResources(),
+    produced: row.produced,
   };
 }
 
@@ -131,7 +132,7 @@ export async function flushTreasury(db: DbOrTx, cityId: string, now: number): Pr
 export async function saveHouse(db: DbOrTx, row: HouseRow, state: HouseState): Promise<void> {
   await db
     .update(houses)
-    .set({ resources: state.resources, settledAt: new Date(state.settledAt), retinue: state.retinue, retinueAway: state.away })
+    .set({ resources: state.resources, settledAt: new Date(state.settledAt), retinue: state.retinue, retinueAway: state.away, produced: state.produced })
     .where(eq(houses.id, row.id));
 
   if (RESOURCE_IDS.some((r) => state.taxOwed[r] > 0)) {

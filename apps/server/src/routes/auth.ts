@@ -1,8 +1,8 @@
 import { BALANCE } from "@hradby/rules";
-import { credentialsSchema, joinRequestSchema, type MeView, type WorldCityView } from "@hradby/shared";
-import type { FastifyInstance, FastifyReply } from "fastify";
+import { credentialsSchema, foundRequestSchema, joinRequestSchema, type MeView, type WorldCityView } from "@hradby/shared";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { SESSION_COOKIE, SESSION_TTL_MS } from "../auth/accounts.ts";
-import { joinWorld, listCities } from "../game/setup.ts";
+import { currentWorldId, foundCity, joinWorld, listCities } from "../game/setup.ts";
 import { currentUser, houseOf, sendError, type GameContext } from "./context.ts";
 
 export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
@@ -53,19 +53,64 @@ export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
     return reply.send(await me(user.id, user.username));
   });
 
-  app.get("/api/world/cities", async (request, reply) => {
+  /** The current world for a signed-in user, with or without a house in it. */
+  const worldOf = async (request: FastifyRequest, reply: FastifyReply) => {
     const user = await currentUser(ctx, request);
-    if (!user) return sendError(reply, 401, "unauthorized");
-    const rows = await listCities(ctx.db, ctx.worldId);
-    return reply.send(rows.map((c) => ({ ...c, maxHouses: BALANCE.city.maxHouses })) satisfies WorldCityView[]);
+    if (!user) {
+      sendError(reply, 401, "unauthorized");
+      return null;
+    }
+    await ctx.catchUp();
+    const worldId = await currentWorldId(ctx.db);
+    if (!worldId) {
+      sendError(reply, 404, "not_found");
+      return null;
+    }
+    return { user, worldId };
+  };
+
+  app.get("/api/world/cities", async (request, reply) => {
+    const found = await worldOf(request, reply);
+    if (!found) return reply;
+    const rows = await listCities(ctx.db, found.worldId);
+    return reply.send(
+      rows.map(({ site: _site, ...c }) => ({ ...c, maxHouses: BALANCE.city.maxHouses })) satisfies WorldCityView[],
+    );
+  });
+
+  app.get("/api/world/region", async (request, reply) => {
+    const found = await worldOf(request, reply);
+    if (!found) return reply;
+    const house = await houseOf(ctx, found.user.id);
+    return reply.send(await ctx.world.getRegion(found.worldId, house?.cityId ?? null));
+  });
+
+  app.get("/api/world/season", async (request, reply) => {
+    const found = await worldOf(request, reply);
+    if (!found) return reply;
+    const house = await houseOf(ctx, found.user.id);
+    return reply.send(await ctx.world.getSeason(found.worldId, house?.cityId ?? null));
+  });
+
+  app.post("/api/world/found", async (request, reply) => {
+    const found = await worldOf(request, reply);
+    if (!found) return reply;
+    const body = foundRequestSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    const result = await foundCity(ctx.db, found.worldId, found.user.id, body.data, ctx.clock.now());
+    if (!result.ok) return sendError(reply, 409, result.error);
+    // Every city sees the new city on the regional map.
+    for (const c of await listCities(ctx.db, found.worldId)) ctx.hub.publish({ cityId: c.id, city: ["region", "season", "war"] });
+    return reply.send(await me(found.user.id, found.user.username));
   });
 
   app.post("/api/world/join", async (request, reply) => {
-    const user = await currentUser(ctx, request);
-    if (!user) return sendError(reply, 401, "unauthorized");
+    const found = await worldOf(request, reply);
+    if (!found) return reply;
+    const { user } = found;
     const body = joinRequestSchema.safeParse(request.body);
     if (!body.success) return sendError(reply, 400, "invalid_request");
-    const joined = await joinWorld(ctx.db, ctx.worldId, user.id, body.data.houseName, ctx.clock.now(), body.data.cityId);
+    const joined = await joinWorld(ctx.db, found.worldId, user.id, body.data.houseName, ctx.clock.now(), body.data.cityId);
     if (!joined.ok) return sendError(reply, joined.error === "not_found" ? 404 : 409, joined.error);
     ctx.hub.publish({ cityId: joined.cityId, city: ["city", "treasury"] });
     return reply.send(await me(user.id, user.username));

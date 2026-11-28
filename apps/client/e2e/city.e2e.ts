@@ -84,6 +84,27 @@ test("proposes a campaign against the neighbouring city", async ({ page }, testI
   await expect(page.getByText(new RegExp(t("gate.east").toLowerCase())).first()).toBeVisible();
 });
 
+test("founds a new city on the regional map and sees it in the region", async ({ page }, testInfo) => {
+  const cityName = `Nové ${testInfo.project.name} ${Date.now().toString(36)}`;
+  await page.goto("/");
+  await page.getByRole("button", { name: t("auth.newAccount") }).click();
+  await page.getByLabel(t("auth.username")).fill(`zakl_${testInfo.project.name}_${Date.now().toString(36)}`);
+  await page.getByLabel(t("auth.password")).fill("heslo-pro-test");
+  await page.getByRole("button", { name: t("auth.register") }).click();
+
+  await page.getByRole("button", { name: t("join.mode.found") }).click();
+  await page.getByLabel(t("join.houseName")).fill("Rod Zakladatelů");
+  await page.getByLabel(t("join.cityName")).fill(cityName);
+  await page.getByRole("button", { name: /^Volné místo/ }).first().click();
+  await page.getByRole("button", { name: t("join.found") }).click();
+  await expect(page.getByText(t("panel.myDistrict"))).toBeVisible();
+  await expect(page.getByRole("banner").getByText(cityName)).toBeVisible();
+
+  await page.getByRole("button", { name: t("view.region") }).click();
+  await expect(page.getByRole("img", { name: t("region.map") })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`^Město ${cityName}`) })).toBeVisible();
+});
+
 test("houses propose and vote in the council, live", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one council run is enough");
   // Earlier tests add houses to the same city, so the vote stays open; the test checks proposing and voting.

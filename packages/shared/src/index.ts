@@ -19,7 +19,10 @@ import {
   type CityLayout,
   type DistrictIndex,
   type OrderSide,
+  type FoundingError,
   type PlotKind,
+  type RankedCity,
+  type RankedHouse,
   type ResourceId,
   type RuleError,
 } from "@hradby/rules";
@@ -66,6 +69,66 @@ export interface WorldCityView {
   name: string;
   houseCount: number;
   maxHouses: number;
+}
+
+/** Founding a new city: the founder's house is its first. */
+export const foundRequestSchema = z.object({
+  houseName: z.string().trim().min(2).max(HOUSE_NAME_MAX_LENGTH),
+  cityName: z.string().trim().min(BALANCE.world.cityNameMinLength).max(BALANCE.world.cityNameMaxLength),
+  site: z.number().int().min(0).max(BALANCE.world.sites - 1),
+});
+export type FoundRequest = z.infer<typeof foundRequestSchema>;
+
+// ---- Regional map and season
+
+export interface RegionCityView {
+  id: string;
+  name: string;
+  site: number;
+  /** Position on the regional map in leagues. */
+  x: number;
+  y: number;
+  houseCount: number;
+  overlordCityId: string | null;
+  /** Until when a newly founded city cannot be attacked. */
+  protectedUntil: Millis | null;
+}
+
+/** An army on the move or before a city, for the regional map. */
+export interface RegionArmyView {
+  campaignId: string;
+  fromCityId: string;
+  toCityId: string;
+  status: "marching" | "besieging" | "returning";
+  departsAt: Millis;
+  arrivesAt: Millis | null;
+  returnsAt: Millis | null;
+  men: number;
+}
+
+export interface AllianceView {
+  cityId: string;
+  status: "active" | "offered_by_us" | "offered_to_us";
+}
+
+export interface RegionView {
+  sites: { site: number; x: number; y: number }[];
+  cities: RegionCityView[];
+  armies: RegionArmyView[];
+  /** The viewer's city; null before the viewer has a house in this world. */
+  myCityId: string | null;
+  /** The viewer's city's alliances and offers. */
+  alliances: AllianceView[];
+}
+
+export interface SeasonView {
+  world: { id: string; name: string; startsAt: Millis; endsAt: Millis };
+  /** The ranking as it stands now. */
+  cities: RankedCity[];
+  /** Houses of the viewer's city, best first; empty without a house. */
+  houses: RankedHouse[];
+  /** Final results of the season before. */
+  previous: { name: string; endedAt: Millis; cities: RankedCity[] } | null;
 }
 
 // ---- City and house
@@ -231,6 +294,8 @@ export const proposalActionSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("campaign"), targetCityId: uuid, gate: z.enum(GATE_SIDES) }),
   z.object({ type: z.literal("accept_peace"), campaignId: uuid }),
+  z.object({ type: z.literal("alliance"), cityId: uuid }),
+  z.object({ type: z.literal("end_alliance"), cityId: uuid }),
 ]) satisfies z.ZodType<ProposalAction>;
 
 export const voteRequestSchema = z.object({ choice: z.enum(["yes", "no"]) });
@@ -350,7 +415,7 @@ export interface SiegeView {
 
 // ---- Live updates
 
-export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war";
+export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war" | "region" | "season";
 
 export interface LiveMessage {
   type: "changed";
@@ -369,6 +434,9 @@ export type ApiErrorCode =
   | "no_house"
   | "already_joined"
   | "city_full"
+  | "city_name_taken"
+  | "world_full"
+  | FoundingError
   | CouncilError;
 
 export interface ApiError {

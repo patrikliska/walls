@@ -137,7 +137,7 @@ function OwnCampaign({ campaign, house, now }: { campaign: CampaignView; house: 
   );
 }
 
-function TargetCity({ target, war }: { target: WarCityView; war: WarView }) {
+export function TargetCity({ target, war }: { target: WarCityView; war: WarView }) {
   const { propose, pending } = useActions();
   const [gate, setGate] = useState<GateSide>("north");
   const [sent, setSent] = useState(false);

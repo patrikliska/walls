@@ -36,6 +36,8 @@ export interface HouseState {
   taxRate: number;
   /** Tax accrued since it was last handed to the treasury. */
   taxOwed: Record<ResourceId, number>;
+  /** Units the house produced this season, tax included; its production score in the season ranking. */
+  produced: number;
 }
 
 export interface PlotInfo {

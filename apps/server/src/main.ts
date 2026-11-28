@@ -8,6 +8,7 @@ import { CouncilService, councilEventHandlers } from "./game/council.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
 import { WarService, warEventHandlers } from "./game/war.ts";
+import { WorldService, seasonEventHandlers } from "./game/world.ts";
 import { LiveHub } from "./live/hub.ts";
 
 const config = loadConfig();
@@ -15,12 +16,17 @@ const db = createDb(config.databaseUrl);
 const clock = systemClock;
 const hub = new LiveHub();
 
-const worldId = await ensureCurrentWorld(db, clock.now());
+await ensureCurrentWorld(db, clock.now());
 const notifyScheduler = (dueAt: number) => scheduler.notify(dueAt);
 const scheduler: EventScheduler = new EventScheduler(
   db,
   clock,
-  { ...gameEventHandlers, ...councilEventHandlers(notifyScheduler), ...warEventHandlers(notifyScheduler) },
+  {
+    ...gameEventHandlers,
+    ...councilEventHandlers(notifyScheduler),
+    ...warEventHandlers(notifyScheduler),
+    ...seasonEventHandlers(notifyScheduler),
+  },
   (error) => console.error(error),
   (change) => hub.publish(change),
 );
@@ -32,6 +38,7 @@ const service = new GameService(
 );
 const council = new CouncilService(db, clock, (change) => hub.publish(change), notifyScheduler);
 const war = new WarService(db, clock, service, (change) => hub.publish(change));
+const world = new WorldService(db, clock);
 const accounts = new Accounts(db);
 
 const app = await buildApp({
@@ -41,9 +48,9 @@ const app = await buildApp({
     service,
     council,
     war,
+    world,
     accounts,
     hub,
-    worldId,
     catchUp: () => scheduler.run(),
     secureCookies: process.env.NODE_ENV === "production",
   },
