@@ -1,4 +1,5 @@
 import { Assets, type Texture } from "pixi.js";
+import { gateFeet, type GateFeet } from "./measure.ts";
 import { DECOR_KINDS, type DecorKind } from "./scenery.ts";
 
 /**
@@ -14,12 +15,17 @@ const LEVELS = [1, 2, 3, 4, 5] as const;
 /** Roof colors of the building sprites: own red, other houses brown or grey, shared blue with a gold ridge. */
 export type RoofVariant = "own" | "brown" | "grey" | "shared";
 
+export interface GateArt {
+  texture: Texture;
+  feet: GateFeet;
+}
+
 export interface MapArt {
   ground: Partial<Record<GroundKind, Texture>>;
   /** Seamless wall tiles by level, index 0 for level 1. */
   walls: (Texture | undefined)[];
-  /** Gate sprites by level, index 0 for level 1. */
-  gates: (Texture | undefined)[];
+  /** Gate sprites by level, index 0 for level 1, with where their towers stand in the image. */
+  gates: (GateArt | undefined)[];
   /** Corner tower sprites by level, index 0 for level 1. */
   towers: (Texture | undefined)[];
   decor: Partial<Record<DecorKind, Texture>>;
@@ -96,7 +102,7 @@ export async function loadMapArt(onBuildingLoad: () => void): Promise<MapArt> {
   const [ground, walls, gates, towers, decor] = await Promise.all([
     Promise.all(GROUND_KINDS.map(async (kind) => [kind, await load(`ground-${kind}`, "mirror-repeat")] as const)),
     Promise.all(LEVELS.map((level) => load(`wall-${level}`, "repeat"))),
-    Promise.all(LEVELS.map((level) => load(`gate-${level}`))),
+    Promise.all(LEVELS.map(async (level) => withFeet(await load(`gate-${level}`)))),
     Promise.all(LEVELS.map((level) => load(`tower-${level}`))),
     Promise.all(DECOR_KINDS.map(async (kind) => [kind, await load(`decor-${kind}`)] as const)),
   ]);
@@ -110,8 +116,21 @@ export async function loadMapArt(onBuildingLoad: () => void): Promise<MapArt> {
   };
 }
 
-/** The texture for a level, or the highest one below it that exists. */
-export function forLevel(textures: readonly (Texture | undefined)[], level: number): Texture | undefined {
+/** A gate texture with its tower feet measured from its pixels. */
+function withFeet(texture: Texture | undefined): GateArt | undefined {
+  if (!texture) return undefined;
+  const { width, height } = texture.source;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return undefined;
+  ctx.drawImage(texture.source.resource as CanvasImageSource, 0, 0);
+  return { texture, feet: gateFeet(ctx.getImageData(0, 0, width, height).data, width, height) };
+}
+
+/** The art for a level, or the highest one below it that exists. */
+export function forLevel<T>(textures: readonly (T | undefined)[], level: number): T | undefined {
   for (let i = Math.min(level, textures.length) - 1; i >= 0; i--) if (textures[i]) return textures[i];
   return undefined;
 }

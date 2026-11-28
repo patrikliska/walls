@@ -99,6 +99,19 @@ export function groundTexture(size: number, cells: number, m: IsoMetrics = METRI
 }
 
 /**
+ * The mapping that puts image points `a` and `b` on screen points `p` and `q`, keeping vertical lines vertical and
+ * the image's height unstretched: a uniform scale (mirrored when q lies left of p) plus whatever slight vertical
+ * shear the painting needs to lie at the exact isometric slope.
+ */
+export function spriteBetween(a: Point, b: Point, p: Point, q: Point): Affine {
+  const du = b.x - a.x;
+  const sx = (q.x - p.x) / du;
+  const d = Math.abs(sx);
+  const sy = (q.y - p.y - d * (b.y - a.y)) / du;
+  return { a: sx, b: sy, c: 0, d, tx: p.x - sx * a.x, ty: p.y - sy * a.x - d * a.y };
+}
+
+/**
  * Lays a texture flat on the ground through a mapping from texture pixels (u, v) to grid points:
  * grid = origin + u·along + v·across. Returns the texture-to-screen matrix.
  */

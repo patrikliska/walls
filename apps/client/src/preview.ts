@@ -5,9 +5,14 @@
  *   ?fill=0.8       share of plots with a building
  *   ?walls=3        level of the walls and gates
  *   ?zoom=2.5       start zoomed in on the north-west district instead of the whole city
+ *   ?scene=gates    every gatehouse where it meets the wall, all levels side by side (see gateScene)
  */
 import { generateCityLayout } from "@hradby/rules";
 import type { BuildingView, CityView, PlotView } from "@hradby/shared";
+import { Application, Graphics, Text } from "pixi.js";
+import { loadMapArt } from "./map/art.ts";
+import { drawCity, gatePlacement } from "./map/drawCity.ts";
+import { toScreen } from "./map/iso.ts";
 import { MapView } from "./map/MapView.ts";
 import { hash } from "./map/scenery.ts";
 import * as style from "./map/style.ts";
@@ -61,8 +66,62 @@ const city: CityView = {
   fortifications: { walls, gates: { north: walls, east: walls, south: walls, west: walls }, work: null },
 };
 
+/**
+ * ?scene=gates: every gatehouse where it meets the wall, levels 1 to 5 across, the south gate (wall along x) and
+ * the east gate (wall along y, mirrored) down, each with its neighbouring rural plots built up. Red dots mark the
+ * grid points the towers' feet must stand on, so a misplaced gate shows at once. redraw() after changing style.
+ */
+async function gateScene(host: HTMLElement) {
+  const app = new Application();
+  await app.init({ resizeTo: host, background: 0x3f6b2c, antialias: true, resolution: devicePixelRatio, autoDensity: true });
+  host.appendChild(app.canvas);
+  const art = await loadMapArt(() => draw());
+  const zoom = Number(params.get("zoom") ?? 2.4);
+  const sides = ["south", "east"] as const;
+  function draw() {
+    for (const child of app.stage.removeChildren()) child.destroy({ children: true });
+    const cw = app.screen.width / 5;
+    const ch = app.screen.height / sides.length;
+    sides.forEach((side, row) => {
+      for (let level = 1; level <= 5; level++) {
+        const scene = drawCity({
+          city: { ...city, fortifications: { walls: level, gates: { north: level, east: level, south: level, west: level }, work: null } },
+          houseId: "house-0",
+          selectedPlotId: null,
+          onSelectPlot: () => {},
+          isDragging: () => false,
+          art,
+        });
+        const gate = layout.gates.find((g) => g.side === side);
+        if (!gate) continue;
+        const place = gatePlacement(gate);
+        const dots = new Graphics();
+        for (const p of [place.left, place.right]) {
+          const s = toScreen(p.x, p.y);
+          dots.circle(s.x, s.y, 2.2).fill(0xff0033);
+        }
+        dots.zIndex = 1e6;
+        scene.addChild(dots);
+        const focus = toScreen(gate.rect.x + gate.rect.w / 2, gate.rect.y + gate.rect.h / 2, undefined, 0.8);
+        const x0 = (level - 1) * cw;
+        const y0 = row * ch;
+        scene.scale.set(zoom);
+        scene.position.set(x0 + cw / 2 - focus.x * zoom, y0 + ch / 2 - focus.y * zoom);
+        const mask = new Graphics().rect(x0, y0, cw - 2, ch - 2).fill(0xffffff);
+        scene.mask = mask;
+        const label = new Text({ text: `${side} ${level}`, style: { fill: 0xffffff, fontSize: 14 } });
+        label.position.set(x0 + 6, y0 + 4);
+        app.stage.addChild(mask, scene, label);
+      }
+    });
+  }
+  draw();
+  Object.assign(window, { style, redraw: draw });
+}
+
 const host = document.getElementById("map");
-if (host) {
+if (host && params.get("scene") === "gates") void gateScene(host);
+else if (host) {
   const map = new MapView(host);
   let selected: string | null = null;
   const draw = () =>

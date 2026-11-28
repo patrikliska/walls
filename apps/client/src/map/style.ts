@@ -57,17 +57,17 @@ export const FOREST_BELT = 14;
  * The bridge before each gate is `bridge` cells wide.
  */
 export const MOAT = {
-  inner: 0.32,
-  outer: 0.9,
+  inner: 0.44,
+  outer: 1.0,
   band: [0.235, 0.715] as const,
   cells: 3,
   tint: 0xeef1e2,
 };
 /**
  * The bridge before each gate, in cells: `half` its half width along the wall, from `from` beyond the wall's
- * middle line (under the gate's front) to `beyond` past the moat, moved `shift` along the wall onto the passage.
+ * middle line (under the gate's front) to `beyond` past the moat, on the middle of the road.
  */
-export const BRIDGE = { half: 0.42, from: 0.1, beyond: 0.16, shift: 0 };
+export const BRIDGE = { half: 0.42, from: 0.1, beyond: 0.16 };
 /**
  * Building sprites: width in cell widths at level 1, growing by `growth` per level; the bottom of the image
  * stands this far (`margin`, in cells) inside the plot's front corner. Tuned by eye against the generated images.
@@ -104,13 +104,17 @@ export const ROAD_WIDTH = 1.2;
  * front face stands this many cells out from the middle of its cells. `overhang`: runs reach this far under
  * the towers and gates at their ends, so no cut end shows. Tuned by eye against the generated images.
  */
-export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45, intoGate: -0.5, fromGate: 0.9 };
+export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, front: 0.12, overhang: 0.45, intoGate: 0.45 };
 /**
- * Gate and tower sprites: screen size in cell widths (gates by height, towers by width), and the point of the
- * image (as a share of its height from the top) that stands on the middle of its cells. Tuned by eye against the
- * generated images.
+ * Gatehouses: the fronts of their two towers span `span` cells along the wall, centred on the road, and stand
+ * `front` cells beyond the wall's middle line, in front of the wall's face. Where exactly the towers stand in
+ * each image is measured from its pixels (see GateFeet), so these two numbers are all there is to tune.
  */
-export const GATE_SPRITE = { height: 1.95, groundY: 0.77, back: 0.2, slide: -0.45 };
+export const GATE_SPRITE = { span: 2.5, front: 0.4 };
+/**
+ * Corner towers: screen width in cell widths, and the point of the image (as a share of its height from the top)
+ * that stands on the middle of their cell. Tuned by eye against the generated images.
+ */
 export const TOWER_SPRITE = { width: 1.3, groundY: 0.9 };
 /** Towers grow this much wider per wall level above the first. */
 export const TOWER_GROWTH = 0.06;

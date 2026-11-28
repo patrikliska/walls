@@ -13,6 +13,7 @@ import {
   diamond,
   groundMapping,
   groundTexture,
+  spriteBetween,
   roof,
   silhouette,
   toScreen,
@@ -20,6 +21,7 @@ import {
   wallTileCell,
   type Affine,
   type Footprint,
+  type Point,
 } from "./iso.ts";
 import {
   BRIDGE,
@@ -161,12 +163,11 @@ function drawMoat(g: Graphics, layout: CityView["layout"], art: MapArt) {
  * runs exactly along the road and lies under everything that stands. Its planks run across the road.
  */
 function drawBridge(g: Graphics, gate: CityView["layout"]["gates"][number], texture: Texture) {
-  const { half, from, beyond, shift } = BRIDGE;
+  const { half, from, beyond } = BRIDGE;
   const alongX = gate.rect.w > gate.rect.h;
   const out = gate.side === "north" || gate.side === "west" ? -1 : 1;
-  // The passage sits off the middle of the gate's image, along the wall (mirrored gates: along y).
-  const gx = gate.rect.x + gate.rect.w / 2 + (alongX ? shift : 0);
-  const gy = gate.rect.y + gate.rect.h / 2 + (alongX ? 0 : shift);
+  const gx = gate.rect.x + gate.rect.w / 2;
+  const gy = gate.rect.y + gate.rect.h / 2;
   const to = MOAT.outer + beyond;
   const [lo, hi] = alongX
     ? [Math.min(gy + out * from, gy + out * to), Math.max(gy + out * from, gy + out * to)]
@@ -210,10 +211,32 @@ interface WallRun {
   line: number;
   from: number;
   to: number;
-  /** The run starts after a gate, rather than a corner tower. */
-  fromGate: boolean;
-  /** The run ends against a gate rather than a corner tower. */
-  toGate: boolean;
+  /** Drawn from `start` to `end` along the wall: past `from` and `to` into the towers and gates at its ends. */
+  start: number;
+  end: number;
+  /**
+   * Set when the run comes out of a gate at its start: the gate's z. The gatehouse's right tower shows its side
+   * there and the wall stands in front of it, so the run's first piece is drawn over the gate, from that side on.
+   */
+  overGate: number | null;
+}
+
+/**
+ * Where a gatehouse stands, worked out from the layout alone: its towers span GATE_SPRITE.span cells along the
+ * wall, centred on the road, their fronts GATE_SPRITE.front beyond the wall's middle line. `left` and `right` are
+ * the grid points the image's feet go on (see GateFeet), `start` and `end` its extent along the wall.
+ */
+export function gatePlacement(gate: CityView["layout"]["gates"][number]) {
+  const { x, y, w, h } = gate.rect;
+  const alongX = w > h;
+  const center = alongX ? x + w / 2 : y + h / 2;
+  const across = (alongX ? y : x) + 0.5 + GATE_SPRITE.front;
+  const start = center - GATE_SPRITE.span / 2;
+  const end = center + GATE_SPRITE.span / 2;
+  const at = (along: number): Point => (alongX ? { x: along, y: across } : { x: across, y: along });
+  // Over the wall cells beside it, which its towers overlap.
+  const z = depth(x + w - 1, y + h - 1) + 1.35;
+  return { alongX, start, end, left: at(start), right: at(end), z };
 }
 
 /**
@@ -222,7 +245,7 @@ interface WallRun {
  * so they meet without a seam. Both ends reach a little under the tower or gate next to them.
  */
 function drawWallRun(objects: Container, texture: Texture, run: WallRun, level: number) {
-  const { height, growth, stretch, pad, front, overhang } = WALL_TILE;
+  const { height, growth, stretch, pad, front } = WALL_TILE;
   const at = (along: number) =>
     run.alongX ? toScreen(along, run.line + 0.5 + front) : toScreen(run.line + 0.5 + front, along);
   const t = wallTexture(
@@ -238,29 +261,32 @@ function drawWallRun(objects: Container, texture: Texture, run: WallRun, level: 
   const corner = (u: number, v: number) => [t.a * u + t.tx, t.b * u + t.d * v + t.ty];
   // Half a screen pixel of overlap, so no hairline shows between neighbouring pieces.
   const seam = 0.5 / Math.abs(t.a);
-  const piece = (start: number, end: number, cell: number, above = 0.3) => {
+  const piece = (start: number, end: number, cell: number, z?: number) => {
     const u0 = (start - run.from) * perCell;
     const u1 = (end - run.from) * perCell + seam;
     const g = new Graphics();
     g.poly([...corner(u0, 0), ...corner(u1, 0), ...corner(u1, texture.height), ...corner(u0, texture.height)]).fill(
       fill,
     );
-    g.zIndex = (run.alongX ? depth(cell, run.line) : depth(run.line, cell)) + above;
+    g.zIndex = z ?? (run.alongX ? depth(cell, run.line) : depth(run.line, cell)) + 0.3;
     g.eventMode = "none";
     objects.addChild(g);
   };
-  // The ends sort with the tower or gate cell they reach into, so its sprite covers them. Except where a run
-  // reaches a gate at its `to` end: the gate's image shows the side of its tower there (it is painted a little
-  // turned), so that end of the wall is drawn over the gate, reaching up to the tower's front.
-  piece(run.from - (run.fromGate ? WALL_TILE.fromGate : overhang), run.from, run.from - 1);
-  const last = run.toGate ? run.to - 1 : run.to;
-  for (let cell = run.from; cell <= last; cell++) piece(cell, cell + 1, cell);
-  if (run.toGate) piece(run.to, run.to + 1 + WALL_TILE.intoGate, run.to + 1, 2.4);
-  else piece(run.to + 1, run.to + 1 + overhang, run.to + 1);
+  // One piece per cell, clipped to the run's drawn extent. The ends sort with the tower or gate cell they reach
+  // into, so its sprite covers them, except the start of a run coming out of a gate (see WallRun.overGate).
+  for (let cell = Math.floor(run.start); cell < run.end; cell++) {
+    const first = cell === Math.floor(run.start);
+    const z = first && run.overGate !== null ? run.overGate + 0.01 : undefined;
+    piece(Math.max(cell, run.start), Math.min(cell + 1, run.end), cell, z);
+  }
 }
 
-/** The runs of wall between the corners and the gates. */
-function wallRuns(layout: CityView["layout"]): WallRun[] {
+/**
+ * The runs of wall between the corners and the gates. With `gateArt`, the runs end at the gatehouses' towers
+ * (see gatePlacement): into the left tower, which hides the wall behind it, and out of the right tower's side;
+ * without it, a little into the placeholder gate blocks.
+ */
+function wallRuns(layout: CityView["layout"], gateArt: boolean): WallRun[] {
   const near = layout.inner.x - 1;
   const far = layout.inner.x + layout.inner.w;
   const gateCells = new Set(
@@ -272,6 +298,9 @@ function wallRuns(layout: CityView["layout"]): WallRun[] {
       return cells;
     }),
   );
+  const { overhang, intoGate } = WALL_TILE;
+  const gateAt = (alongX: boolean, line: number, k: number) =>
+    layout.gates.find((g) => inRect(alongX ? k : line, alongX ? line : k, g.rect));
   const runs: WallRun[] = [];
   for (const [alongX, line] of [
     [true, near],
@@ -284,7 +313,19 @@ function wallRuns(layout: CityView["layout"]): WallRun[] {
       const open = k < far && !gateCells.has(alongX ? `${k},${line}` : `${line},${k}`);
       if (open && from === null) from = k;
       if (!open && from !== null) {
-        runs.push({ alongX, line, from, to: k - 1, fromGate: from > near + 1, toGate: k < far });
+        const to = k - 1;
+        const before = gateArt ? gateAt(alongX, line, from - 1) : undefined;
+        const after = gateArt ? gateAt(alongX, line, to + 1) : undefined;
+        const out = before ? gatePlacement(before) : null;
+        runs.push({
+          alongX,
+          line,
+          from,
+          to,
+          start: out ? out.end : from - overhang,
+          end: after ? gatePlacement(after).start + intoGate : to + 1 + overhang,
+          overGate: out ? out.z : null,
+        });
         from = null;
       }
     }
@@ -610,21 +651,19 @@ export function drawCity({
   // Gates and corner towers as sprites, where the art exists.
   const gateSprites = new Set<GateSide>();
   for (const gate of layout.gates) {
-    const texture = forLevel(art.gates, fort.gates[gate.side]);
-    if (!texture) continue;
-    const { x, y, w, h } = gate.rect;
-    // Sized by height: the gatehouses differ in width, and the wall tiles match their height.
-    const width = (GATE_SPRITE.height * texture.width) / texture.height;
-    // Pushed back (up the screen) so the faces of its towers stand in the plane of the wall's face.
-    // Slid along the wall so its passage, painted off the middle of the image, stands over the road.
-    const { back, slide } = GATE_SPRITE;
-    const [cx, cy] = w < h ? [x + w / 2 - back, y + h / 2 + slide] : [x + w / 2 + slide, y + h / 2 - back];
-    const sprite = standing(texture, cx, cy, width, GATE_SPRITE.groundY, w < h);
-    // Over the wall cells beside it too, which its towers overlap.
-    sprite.zIndex = depth(x + w - 1, y + h - 1) + 1.35;
+    const gateArt = forLevel(art.gates, fort.gates[gate.side]);
+    if (!gateArt) continue;
+    // The image's measured tower feet go exactly on their grid points: size, position and the mirroring for
+    // walls along the y axis all follow from that.
+    const place = gatePlacement(gate);
+    const left = toScreen(place.left.x, place.left.y);
+    const right = toScreen(place.right.x, place.right.y);
+    const sprite = new Sprite(gateArt.texture);
+    sprite.setFromMatrix(matrix(spriteBetween(gateArt.feet.left, gateArt.feet.right, left, right)));
+    sprite.zIndex = place.z;
+    sprite.eventMode = "none";
     objects.addChild(sprite);
-    const foot = toScreen(x + w / 2, y + h / 2);
-    shadows.addChild(contactShadow(foot.x, foot.y, width * METRICS.tileW));
+    shadows.addChild(contactShadow((left.x + right.x) / 2, (left.y + right.y) / 2, Math.abs(right.x - left.x)));
     gateSprites.add(gate.side);
   }
   const tower = forLevel(art.towers, fort.walls);
@@ -645,7 +684,7 @@ export function drawCity({
     }
   }
 
-  if (wallArt) for (const run of wallRuns(layout)) drawWallRun(objects, wallArt, run, fort.walls);
+  if (wallArt) for (const run of wallRuns(layout, gateSprites.size > 0)) drawWallRun(objects, wallArt, run, fort.walls);
 
   // Placeholders for whatever has no art: a ring of stone blocks with gate blocks.
   for (let y = wallNear; y <= wallFar; y++) {
