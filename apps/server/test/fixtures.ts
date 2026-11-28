@@ -10,6 +10,7 @@ import { CouncilService, councilEventHandlers } from "../src/game/council.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
 import { createCity, createWorld } from "../src/game/setup.ts";
 import { WarService, warEventHandlers } from "../src/game/war.ts";
+import { WorldService, seasonEventHandlers } from "../src/game/world.ts";
 import { LiveHub, type Change } from "../src/live/hub.ts";
 import { testDatabaseUrl } from "./db-url.ts";
 
@@ -41,14 +42,15 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   const service = new GameService(db, clock, publish);
   const council = new CouncilService(db, clock, publish);
   const war = new WarService(db, clock, service, publish);
-  const handlers = { ...gameEventHandlers, ...councilEventHandlers(), ...warEventHandlers() };
+  const world = new WorldService(db, clock);
+  const handlers = { ...gameEventHandlers, ...councilEventHandlers(), ...warEventHandlers(), ...seasonEventHandlers() };
   // The test clock does not move on its own, so catch up on each request instead of arming timers.
   const catchUp = async () => {
     await processDueEvents(db, clock, handlers, publish);
   };
   const app = await buildApp({
     logger: false,
-    game: { db, clock, service, council, war, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
+    game: { db, clock, service, council, war, world, accounts: new Accounts(db), hub, catchUp, secureCookies: false },
   });
 
   /** Registers a fresh user, joins the world (the given city, or the oldest with room) and returns a client. */

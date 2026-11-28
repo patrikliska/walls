@@ -1,6 +1,8 @@
-import { HOUSE_NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH, type WorldCityView } from "@hradby/shared";
+import { BALANCE } from "@hradby/rules";
+import { HOUSE_NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH, type RegionView, type SeasonView, type WorldCityView } from "@hradby/shared";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api.ts";
+import { RegionMap } from "./RegionMap.tsx";
 import { t } from "../i18n/index.ts";
 import type { useSession } from "../useGame.ts";
 import { Button, Card, Field } from "./ui.tsx";
@@ -76,8 +78,13 @@ export function AuthScreen({ session }: { session: Session }) {
 
 export function JoinScreen({ session }: { session: Session }) {
   const [name, setName] = useState("");
+  const [mode, setMode] = useState<"join" | "found">("join");
   const [cities, setCities] = useState<WorldCityView[]>([]);
   const [cityId, setCityId] = useState("");
+  const [cityName, setCityName] = useState("");
+  const [site, setSite] = useState<number | null>(null);
+  const [region, setRegion] = useState<RegionView | null>(null);
+  const [season, setSeason] = useState<SeasonView | null>(null);
   useEffect(() => {
     api.worldCities().then(
       (list) => {
@@ -86,7 +93,11 @@ export function JoinScreen({ session }: { session: Session }) {
       },
       () => setCities([]),
     );
+    api.region().then(setRegion, () => setRegion(null));
+    api.season().then(setSeason, () => setSeason(null));
   }, []);
+  const winner = season?.previous?.cities[0];
+
   return (
     <Shell>
       <Card>
@@ -94,11 +105,22 @@ export function JoinScreen({ session }: { session: Session }) {
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            void session.join(name.trim(), cityId || undefined);
+            if (mode === "join") void session.join(name.trim(), cityId || undefined);
+            else if (site !== null) void session.found(name.trim(), cityName.trim(), site);
           }}
         >
           <h2 className="text-lg font-semibold">{t("join.title")}</h2>
-          <p className="text-sm text-text-muted">{t("join.text")}</p>
+          {winner && season?.previous && (
+            <p className="text-sm font-medium text-shared">{t("season.previous", { world: season.previous.name, city: winner.name })}</p>
+          )}
+          <div className="grid grid-cols-2 gap-1" role="group">
+            {(["join", "found"] as const).map((m) => (
+              <Button key={m} variant={mode === m ? "primary" : "secondary"} aria-pressed={mode === m} className="px-2 text-sm" onClick={() => setMode(m)}>
+                {t(`join.mode.${m}`)}
+              </Button>
+            ))}
+          </div>
+          <p className="text-sm text-text-muted">{t(mode === "join" ? "join.text" : "join.foundText")}</p>
           <Field
             label={t("join.houseName")}
             name="houseName"
@@ -108,7 +130,7 @@ export function JoinScreen({ session }: { session: Session }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          {cities.length > 1 && (
+          {mode === "join" && cities.length > 1 && (
             <label className="flex flex-col gap-1">
               <span className="text-sm font-medium">{t("join.city")}</span>
               <select
@@ -124,13 +146,37 @@ export function JoinScreen({ session }: { session: Session }) {
               </select>
             </label>
           )}
+          {mode === "found" && (
+            <>
+              <Field
+                label={t("join.cityName")}
+                name="cityName"
+                required
+                minLength={BALANCE.world.cityNameMinLength}
+                maxLength={BALANCE.world.cityNameMaxLength}
+                value={cityName}
+                onChange={(e) => setCityName(e.target.value)}
+              />
+              <div className="flex flex-col gap-1">
+                <span className="text-sm font-medium">{t("join.site")}</span>
+                {region && (
+                  <div className="aspect-square w-full">
+                    <RegionMap region={region} selectedSite={site} onSelectSite={setSite} />
+                  </div>
+                )}
+                <span className="text-xs text-text-muted">
+                  {site === null ? t("join.pickSite") : t("join.siteChosen", { site: site + 1 })}
+                </span>
+              </div>
+            </>
+          )}
           {session.error && (
             <p role="alert" className="text-danger">
               {t(session.error)}
             </p>
           )}
-          <Button type="submit" disabled={session.pending}>
-            {t("join.submit")}
+          <Button type="submit" disabled={session.pending || (mode === "found" && site === null)}>
+            {t(mode === "join" ? "join.submit" : "join.found")}
           </Button>
           <Button variant="secondary" onClick={() => void session.logout()}>
             {t("auth.logout")}

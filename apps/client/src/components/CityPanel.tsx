@@ -5,6 +5,7 @@ import { formatAmount, formatRate } from "../format.ts";
 import { t } from "../i18n/index.ts";
 import { treasuryAtom } from "../state.ts";
 import { project, useServerNow } from "../useNow.ts";
+import { SeasonCard } from "./RegionPanel.tsx";
 import { Card } from "./ui.tsx";
 
 export function TreasuryCard() {
@@ -37,6 +38,7 @@ export function TreasuryCard() {
 export function CityPanel({ city, house }: { city: CityView; house: HouseView }) {
   return (
     <>
+      <SeasonCard />
       <TreasuryCard />
       <Card>
         <div className="flex items-baseline justify-between gap-2">

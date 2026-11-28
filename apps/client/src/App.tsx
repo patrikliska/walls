@@ -7,6 +7,8 @@ import { CouncilCard } from "./components/CouncilCard.tsx";
 import { DefenseStrip } from "./components/DefenseStrip.tsx";
 import { DistrictPanel } from "./components/DistrictPanel.tsx";
 import { MarketPanel } from "./components/MarketPanel.tsx";
+import { RegionMap } from "./components/RegionMap.tsx";
+import { RegionCityCard } from "./components/RegionPanel.tsx";
 import { ProductionStrip } from "./components/ProductionStrip.tsx";
 import { SiegeCard } from "./components/SiegeCard.tsx";
 import { SiegeReplay, replayOverlay } from "./components/SiegeReplay.tsx";
@@ -18,11 +20,15 @@ import type { SiegeOverlay } from "./map/drawCity.ts";
 import {
   cityAtom,
   houseAtom,
+  mainViewAtom,
   meAtom,
   panelTabAtom,
+  regionAtom,
   replayAtom,
+  selectedCityIdAtom,
   selectedPlotIdAtom,
   warAtom,
+  type MainView,
   type PanelTab,
 } from "./state.ts";
 import { useGameData, useSession } from "./useGame.ts";
@@ -49,6 +55,7 @@ export function App() {
 }
 
 const TABS: PanelTab[] = ["district", "market", "city", "war"];
+const VIEWS: MainView[] = ["city", "region"];
 
 function Game({ onLogout }: { onLogout: () => void }) {
   const { state, reload } = useGameData();
@@ -56,6 +63,11 @@ function Game({ onLogout }: { onLogout: () => void }) {
   const house = useAtomValue(houseAtom);
   const war = useAtomValue(warAtom);
   const replay = useAtomValue(replayAtom);
+  const region = useAtomValue(regionAtom);
+  const [view, setView] = useAtom(mainViewAtom);
+  const [selectedCityId, setSelectedCityId] = useAtom(selectedCityIdAtom);
+  // A replay always plays on the city plan.
+  const showRegion = view === "region" && !replay && region !== null;
   const [selectedPlotId, setSelectedPlotId] = useAtom(selectedPlotIdAtom);
   const [tab, setTab] = useAtom(panelTabAtom);
   const selectPlot = useCallback(
@@ -101,15 +113,39 @@ function Game({ onLogout }: { onLogout: () => void }) {
       <TopBar city={city} house={house} onLogout={onLogout} />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:flex-row">
         <main className="relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
-          <CityMap
-            city={replay ? replay.siege.city : city}
-            siege={overlay}
-            focus={focus}
-            houseId={house.id}
-            selectedPlotId={selectedPlotId}
-            onSelectPlot={selectPlot}
-          />
-          <SiegeReplay />
+          {showRegion ? (
+            <>
+              <RegionMap region={region} selectedCityId={selectedCityId} onSelectCity={setSelectedCityId} />
+              <RegionCityCard />
+            </>
+          ) : (
+            <>
+              <CityMap
+                city={replay ? replay.siege.city : city}
+                siege={overlay}
+                focus={focus}
+                houseId={house.id}
+                selectedPlotId={selectedPlotId}
+                onSelectPlot={selectPlot}
+              />
+              <SiegeReplay />
+            </>
+          )}
+          {!replay && (
+            <div role="group" className="absolute top-2 right-2 flex gap-1 rounded-lg border border-border bg-card p-1 shadow-sm">
+              {VIEWS.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  className={`min-h-control rounded-md px-3 text-sm font-medium ${view === v ? "bg-text text-card" : "text-text-muted hover:text-text"}`}
+                  onClick={() => setView(v)}
+                >
+                  {t(`view.${v}`)}
+                </button>
+              ))}
+            </div>
+          )}
         </main>
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
           <SiegeCard house={house} />

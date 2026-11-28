@@ -147,20 +147,22 @@ export function settle(house: HouseState, now: number): HouseState {
   const capacity = storageCapacity(house);
   const amounts = { ...house.resources };
   const taxOwed = { ...house.taxOwed };
+  let produced = house.produced;
   let t = house.settledAt;
 
   for (let segment = 0; segment < MAX_SEGMENTS && t < now; segment++) {
-    const { rates, tax } = computeFlows(house, amounts);
+    const { rates, tax, production } = computeFlows(house, amounts);
     const dtHours = Math.min((now - t) / BALANCE.time.HOUR_MS, hoursUntilShortage(amounts, rates));
     for (const r of RESOURCE_IDS) {
       const next = amounts[r] + rates[r] * dtHours;
       amounts[r] = Math.min(capFor(r, capacity), next < EPSILON ? 0 : next);
       taxOwed[r] += tax[r] * dtHours;
+      produced += (production[r] + tax[r]) * dtHours;
     }
     t = Math.min(now, t + dtHours * BALANCE.time.HOUR_MS);
   }
 
-  return { ...house, resources: amounts, taxOwed, settledAt: now };
+  return { ...house, resources: amounts, taxOwed, produced, settledAt: now };
 }
 
 function hoursUntilShortage(amounts: Record<ResourceId, number>, rates: Record<ResourceId, number>): number {

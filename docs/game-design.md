@@ -48,9 +48,17 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - A defeated city is not destroyed. It becomes a vassal, pays daily tribute from its treasury and can revolt by defeating its overlord. Accepting peace makes the city a vassal without a battle.
 - The victors carry off part of the defeated city's treasury.
 
+## World
+
+- Cities stand on sites of a regional map; the march between two cities takes longer the farther apart they are.
+- A world starts with two cities. A new player joins a city with room, or founds a new city on a free site and becomes its first house. A newly founded city cannot be attacked for two days.
+- Two cities become allies when both councils vote for it; allies cannot attack each other. Either council can end the alliance.
+
 ## Season
 
 - A season lasts 8 weeks. The city with the most vassals wins. Inside a city, houses are ranked by what they contributed in production and in battle. Then the world restarts.
+- A house's score is everything its buildings produced plus a weight for every man it sent into battle, attacking or defending. Cities with as many vassals are ranked by the sum of their houses' scores.
+- When the season ends, the final ranking is kept and a new world starts; every player joins it afresh.
 
 ## Open questions
 

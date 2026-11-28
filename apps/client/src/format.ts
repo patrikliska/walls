@@ -10,6 +10,13 @@ export function formatRate(value: number): string {
   return rounded > 0 ? `+${text}` : text;
 }
 
+/** A long duration as days and hours, falling back to h:mm:ss under a day. */
+export function formatLongDuration(ms: number): string {
+  const totalHours = Math.max(0, Math.floor(ms / 3_600_000));
+  const days = Math.floor(totalHours / 24);
+  return days > 0 ? `${days} d ${totalHours % 24} h` : formatDuration(ms);
+}
+
 /** Duration as h:mm:ss or m:ss. */
 export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));

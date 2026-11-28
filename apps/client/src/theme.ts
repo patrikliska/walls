@@ -22,3 +22,11 @@ export const colors = {
   /** Roofs of other houses alternate between these. */
   otherRoofs: [0x8a6a4f, 0x8e918b],
 } as const;
+
+/** Placeholder colors of the regional map (SVG); the UI tokens come from CSS variables. */
+export const regionColors = {
+  ground: "#e4e8dc",
+  site: "#9aa293",
+  city: "#8a6a4f",
+  tower: "#6e6a61",
+} as const;

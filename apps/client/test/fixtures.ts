@@ -1,4 +1,4 @@
-import { emptyResources, generateCityLayout, withResources } from "@hradby/rules";
+import { emptyResources, generateCityLayout, regionSites, withResources } from "@hradby/rules";
 import type {
   CampaignView,
   CityView,
@@ -7,6 +7,8 @@ import type {
   HouseView,
   MarketView,
   MeView,
+  RegionView,
+  SeasonView,
   SiegeView,
   TreasuryView,
   WarView,
@@ -191,5 +193,33 @@ export function siegeView(): SiegeView {
         },
       ],
     },
+  };
+}
+
+export function regionView(overrides: Partial<RegionView> = {}): RegionView {
+  const sites = regionSites().map((p, site) => ({ site, ...p }));
+  return {
+    sites,
+    cities: [
+      { id: "city", name: "Vranov", site: 0, x: 0, y: 0, houseCount: 2, overlordCityId: null, protectedUntil: null },
+      { id: TARGET_CITY, name: "Lipník", site: 1, x: 12, y: 0, houseCount: 3, overlordCityId: null, protectedUntil: null },
+    ],
+    armies: [],
+    myCityId: "city",
+    alliances: [],
+    ...overrides,
+  };
+}
+
+export function seasonView(overrides: Partial<SeasonView> = {}): SeasonView {
+  return {
+    world: { id: "world", name: "Svět 1", startsAt: Date.now() - 86_400_000, endsAt: Date.now() + 10 * 86_400_000 },
+    cities: [
+      { id: "city", name: "Vranov", vassals: 1, houseCount: 2, score: 1500, rank: 1 },
+      { id: TARGET_CITY, name: "Lipník", vassals: 0, houseCount: 3, score: 900, rank: 2 },
+    ],
+    houses: [{ id: HOUSE_ID, name: "Rod Vydrů", produced: 1200, battle: 4, score: 1400, rank: 1 }],
+    previous: null,
+    ...overrides,
   };
 }

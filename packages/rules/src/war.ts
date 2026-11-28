@@ -30,17 +30,14 @@ export function dismiss(house: HouseState, men: number, now: number): RuleResult
   return { ok: true, value: { ...settled, retinue: settled.retinue - men } };
 }
 
-// ---- The provisional world map (replaced by the regional map in M5)
+// ---- Positions on the regional map
 
 export interface MapPoint {
   x: number;
   y: number;
 }
 
-/**
- * Where the city founded `index`-th in a world stands: cities fill a square spiral around the first one,
- * `citySpacing` leagues apart.
- */
+/** Where site `index` of the regional map lies: sites fill a square spiral around the first one, `citySpacing` leagues apart. */
 export function cityMapPosition(index: number): MapPoint {
   let x = 0;
   let y = 0;

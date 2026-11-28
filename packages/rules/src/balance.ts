@@ -247,12 +247,20 @@ export const BALANCE = {
   },
   season: {
     durationMs: 8 * 7 * DAY_MS,
+    /** A house's score counts one man sent into battle as this many units of production. */
+    battleWeight: 50,
   },
   world: {
-    /** Cities a new world starts with, so there is someone to fight before cities are founded in M5. */
+    /** Cities a new world starts with, so there is someone to fight from the first day. */
     startingCities: 2,
-    /** Distance between neighbouring cities on the provisional world map, in leagues. */
+    /** Sites on the regional map; a world holds at most this many cities. */
+    sites: 25,
+    /** Distance between neighbouring sites on the regional map, in leagues. */
     citySpacing: 12,
+    /** A city founded by a player cannot be attacked for this long. */
+    foundingProtectionMs: 2 * DAY_MS,
+    cityNameMinLength: 2,
+    cityNameMaxLength: 30,
   },
   war: {
     /** What one man of the retinue costs to recruit. */

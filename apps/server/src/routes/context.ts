@@ -7,7 +7,9 @@ import type { Db } from "../db/client.ts";
 import { houses } from "../db/schema.ts";
 import type { CouncilService } from "../game/council.ts";
 import type { GameService } from "../game/service.ts";
+import { currentWorldId } from "../game/setup.ts";
 import type { WarService } from "../game/war.ts";
+import type { WorldService } from "../game/world.ts";
 import type { LiveHub } from "../live/hub.ts";
 
 export interface GameContext {
@@ -16,10 +18,9 @@ export interface GameContext {
   service: GameService;
   council: CouncilService;
   war: WarService;
+  world: WorldService;
   accounts: Accounts;
   hub: LiveHub;
-  /** The world new players join and play in. */
-  worldId: string;
   /** Runs due events before a request, so reads never see a finished event as pending. */
   catchUp: () => Promise<void>;
   /** Mark the session cookie Secure (production behind HTTPS). */
@@ -55,10 +56,13 @@ export async function currentUser(ctx: GameContext, request: FastifyRequest): Pr
   return ctx.accounts.userForSession(request.cookies[SESSION_COOKIE], ctx.clock.now());
 }
 
+/** The user's house in the current world (the newest; a new one starts after each season). */
 export async function houseOf(ctx: GameContext, userId: string): Promise<PlayerHouse | null> {
+  const worldId = await currentWorldId(ctx.db);
+  if (!worldId) return null;
   const [row] = await ctx.db
     .select({ id: houses.id, name: houses.name, cityId: houses.cityId })
     .from(houses)
-    .where(and(eq(houses.worldId, ctx.worldId), eq(houses.userId, userId)));
+    .where(and(eq(houses.worldId, worldId), eq(houses.userId, userId)));
   return row ?? null;
 }

@@ -25,5 +25,6 @@ export function startingHouseState(
     buildings,
     taxRate,
     taxOwed: emptyResources(),
+    produced: 0,
   };
 }

@@ -1,4 +1,15 @@
-import type { CityView, CouncilView, HouseView, MarketView, MeView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
+import type {
+  CityView,
+  CouncilView,
+  HouseView,
+  MarketView,
+  MeView,
+  RegionView,
+  SeasonView,
+  SiegeView,
+  TreasuryView,
+  WarView,
+} from "@hradby/shared";
 import { atom } from "jotai";
 import type { MessageKey } from "./i18n/index.ts";
 
@@ -11,6 +22,14 @@ export const treasuryAtom = atom<TreasuryView | null>(null);
 export const marketAtom = atom<MarketView | null>(null);
 export const councilAtom = atom<CouncilView | null>(null);
 export const warAtom = atom<WarView | null>(null);
+export const regionAtom = atom<RegionView | null>(null);
+export const seasonAtom = atom<SeasonView | null>(null);
+
+/** What the main area shows: the city plan or the regional map. */
+export type MainView = "city" | "region";
+export const mainViewAtom = atom<MainView>("city");
+/** The city selected on the regional map. */
+export const selectedCityIdAtom = atom<string | null>(null);
 
 /** A siege being replayed: the log from the server and how far the replay got (0 = before the first round). */
 export interface Replay {
@@ -43,6 +62,10 @@ export const resetGameAtom = atom(null, (_get, set) => {
   set(marketAtom, null);
   set(councilAtom, null);
   set(warAtom, null);
+  set(regionAtom, null);
+  set(seasonAtom, null);
+  set(mainViewAtom, "city");
+  set(selectedCityIdAtom, null);
   set(replayAtom, null);
   set(selectedPlotIdAtom, null);
   set(actionErrorAtom, null);

@@ -1,19 +1,28 @@
 import { randomUUID } from "node:crypto";
 import {
   BALANCE,
+  firstFreeSite,
   generateCityLayout,
   pickStartingPlots,
   startingHouseState,
+  validateCityName,
+  validateSite,
   type DistrictIndex,
+  type FoundingError,
 } from "@hradby/rules";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import type { Db, DbOrTx } from "../db/client.ts";
-import { buildings, cities, houses, plots, worlds } from "../db/schema.ts";
+import type { Db, DbOrTx, Tx } from "../db/client.ts";
+import { buildings, cities, houses, plots, scheduledEvents, worlds } from "../db/schema.ts";
+import { scheduleEvent } from "../events/queue.ts";
 import { lockCity, saveHouse } from "./repository.ts";
 
-/** Placeholder names for cities created automatically until players found their own in M5. */
+/** Names for the cities a world starts with and for cities created when every city is full. */
 const CITY_NAMES = ["Vranov", "Lipník", "Hradec", "Kamenice", "Bystřice", "Rožnov", "Telč", "Strakonice"];
 
+/** Event that ends a world's season; handled in `season.ts`. */
+export const SEASON_END = "season_end";
+
+/** A new world, whose season ends after `BALANCE.season.durationMs`. Call `startSeason` to schedule that end. */
 export async function createWorld(db: DbOrTx, name: string, now: number): Promise<string> {
   const [world] = await db
     .insert(worlds)
@@ -23,13 +32,59 @@ export async function createWorld(db: DbOrTx, name: string, now: number): Promis
   return world.id;
 }
 
-/** Creates a city with every plot of the fixed layout. */
-export async function createCity(db: DbOrTx, worldId: string, name: string): Promise<string> {
-  const [city] = await db.insert(cities).values({ worldId, name }).returning({ id: cities.id });
+/** Schedules the end of a world's season unless it is already scheduled. Returns when it is due. */
+export async function startSeason(db: DbOrTx, worldId: string): Promise<number> {
+  const [world] = await db.select().from(worlds).where(eq(worlds.id, worldId));
+  if (!world) throw new Error(`World ${worldId} missing`);
+  const dueAt = world.endsAt.getTime();
+  const [pending] = await db
+    .select({ id: scheduledEvents.id })
+    .from(scheduledEvents)
+    .where(and(eq(scheduledEvents.worldId, worldId), eq(scheduledEvents.type, SEASON_END), eq(scheduledEvents.status, "pending")));
+  if (!pending) await scheduleEvent(db, { worldId, type: SEASON_END, dueAt, payload: { worldId } });
+  return dueAt;
+}
+
+/** The world players play in now: the most recently created one. */
+export async function currentWorldId(db: DbOrTx): Promise<string | null> {
+  const [row] = await db.select({ id: worlds.id }).from(worlds).orderBy(desc(worlds.createdAt)).limit(1);
+  return row?.id ?? null;
+}
+
+async function takenSites(db: DbOrTx, worldId: string): Promise<Set<number>> {
+  const rows = await db.select({ site: cities.site }).from(cities).where(eq(cities.worldId, worldId));
+  return new Set(rows.map((r) => r.site));
+}
+
+/**
+ * Creates a city with every plot of the fixed layout, on the given site of the regional map or the first free one.
+ * `foundedAt` is set for cities founded by players (they are protected for a while).
+ */
+export async function createCity(
+  db: DbOrTx,
+  worldId: string,
+  name: string,
+  options: { site?: number; foundedAt?: number } = {},
+): Promise<string> {
+  const site = options.site ?? firstFreeSite(await takenSites(db, worldId));
+  if (site === null) throw new Error(`World ${worldId} has no free site`);
+  const [city] = await db
+    .insert(cities)
+    .values({ worldId, name, site, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt) })
+    .returning({ id: cities.id });
   if (!city) throw new Error("City insert returned nothing");
   const layout = generateCityLayout();
   await db.insert(plots).values(layout.plots.map((p) => ({ worldId, cityId: city.id, ...p })));
   return city.id;
+}
+
+/** A world with its starting cities and its season scheduled; returns the world and when its season ends. */
+export async function createSeasonWorld(db: DbOrTx, name: string, now: number): Promise<{ worldId: string; endsAt: number }> {
+  const worldId = await createWorld(db, name, now);
+  for (let i = 0; i < BALANCE.world.startingCities; i++) {
+    await createCity(db, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
+  }
+  return { worldId, endsAt: await startSeason(db, worldId) };
 }
 
 /**
@@ -97,42 +152,62 @@ export async function createHouse(
 }
 
 /**
- * The world new players join: the most recent one, created when none exists. It always has at least
- * the starting cities, so a city has someone to fight before founding cities arrives in M5.
+ * The world new players join: the most recent one, created when none exists. It always has at least the
+ * starting cities and its season end scheduled (worlds from before M5 get it on the next start).
  */
 export async function ensureCurrentWorld(db: Db, now: number): Promise<string> {
   return db.transaction(async (tx) => {
-    const [existing] = await tx.select({ id: worlds.id }).from(worlds).orderBy(desc(worlds.createdAt)).limit(1);
-    const worldId = existing?.id ?? (await createWorld(tx, "Svět 1", now));
-    const present = await tx.select({ id: cities.id }).from(cities).where(eq(cities.worldId, worldId));
+    const existing = await currentWorldId(tx);
+    if (!existing) return (await createSeasonWorld(tx, "Svět 1", now)).worldId;
+    const present = await tx.select({ id: cities.id }).from(cities).where(eq(cities.worldId, existing));
     for (let i = present.length; i < BALANCE.world.startingCities; i++) {
-      await createCity(tx, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
+      await createCity(tx, existing, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
     }
-    return worldId;
+    const [world] = await tx.select({ status: worlds.status }).from(worlds).where(eq(worlds.id, existing));
+    if (world?.status === "running") await startSeason(tx, existing);
+    return existing;
   });
 }
 
-/** The cities of a world with how many houses each has, oldest first. */
+/** The cities of a world with how many houses each has, in the order of their sites. */
 export async function listCities(db: DbOrTx, worldId: string) {
   return db
     .select({
       id: cities.id,
       name: cities.name,
+      site: cities.site,
       // Spelled out: inside a subquery drizzle leaves column names unqualified, which would compare houses.id.
       houseCount: sql<number>`(select count(*)::int from "houses" where "houses"."city_id" = "cities"."id")`,
     })
     .from(cities)
     .where(eq(cities.worldId, worldId))
-    .orderBy(asc(cities.createdAt), asc(cities.id));
+    .orderBy(asc(cities.site));
+}
+
+/**
+ * Serializes founding and city creation within a world, so two cities never race for one site or name.
+ * NO KEY UPDATE, not UPDATE: inserting any row that references the world takes KEY SHARE on it, which
+ * FOR UPDATE would block for the whole world.
+ */
+async function lockWorld(tx: Tx, worldId: string): Promise<void> {
+  await tx.select({ id: worlds.id }).from(worlds).where(eq(worlds.id, worldId)).for("no key update");
+}
+
+async function hasHouse(tx: Tx, worldId: string, userId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ id: houses.id })
+    .from(houses)
+    .where(and(eq(houses.worldId, worldId), eq(houses.userId, userId)));
+  return !!row;
 }
 
 export type JoinResult =
   | { ok: true; houseId: string; cityId: string }
-  | { ok: false; error: "already_joined" | "city_full" | "not_found" };
+  | { ok: false; error: "already_joined" | "city_full" | "not_found" | "world_full" };
 
 /**
  * Gives a user a house in the world: in the chosen city, or else in the oldest city with room, or in a new city
- * when all are full.
+ * on the first free site when all are full.
  */
 export async function joinWorld(
   db: Db,
@@ -143,11 +218,8 @@ export async function joinWorld(
   chosenCityId?: string,
 ): Promise<JoinResult> {
   return db.transaction(async (tx) => {
-    const [already] = await tx
-      .select({ id: houses.id })
-      .from(houses)
-      .where(and(eq(houses.worldId, worldId), eq(houses.userId, userId)));
-    if (already) return { ok: false as const, error: "already_joined" as const };
+    await lockWorld(tx, worldId);
+    if (await hasHouse(tx, worldId, userId)) return { ok: false as const, error: "already_joined" as const };
 
     const cityRows = await listCities(tx, worldId);
     if (chosenCityId) {
@@ -157,6 +229,7 @@ export async function joinWorld(
     }
     let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses)?.id;
     if (!cityId) {
+      if (firstFreeSite(new Set(cityRows.map((c) => c.site))) === null) return { ok: false as const, error: "world_full" as const };
       const name = CITY_NAMES[cityRows.length % CITY_NAMES.length] ?? "Město";
       cityId = await createCity(tx, worldId, cityRows.length < CITY_NAMES.length ? name : `${name} ${cityRows.length + 1}`);
     }
@@ -173,6 +246,37 @@ export async function joinWorld(
     }
 
     const houseId = await createHouse(tx, cityId, houseName, now, userId);
+    return { ok: true as const, houseId, cityId };
+  });
+}
+
+export type FoundResult =
+  | { ok: true; houseId: string; cityId: string }
+  | { ok: false; error: "already_joined" | "city_name_taken" | FoundingError };
+
+/** A player founds a new city on a free site of the regional map; their house is its first. */
+export async function foundCity(
+  db: Db,
+  worldId: string,
+  userId: string,
+  request: { houseName: string; cityName: string; site: number },
+  now: number,
+): Promise<FoundResult> {
+  return db.transaction(async (tx) => {
+    await lockWorld(tx, worldId);
+    if (await hasHouse(tx, worldId, userId)) return { ok: false as const, error: "already_joined" as const };
+    const cityName = request.cityName.trim();
+    const invalid = validateCityName(cityName) ?? validateSite(request.site, await takenSites(tx, worldId));
+    if (invalid) return { ok: false as const, error: invalid };
+    const [sameName] = await tx
+      .select({ id: cities.id })
+      .from(cities)
+      .where(and(eq(cities.worldId, worldId), sql`lower(${cities.name}) = lower(${cityName})`));
+    if (sameName) return { ok: false as const, error: "city_name_taken" as const };
+
+    const cityId = await createCity(tx, worldId, cityName, { site: request.site, foundedAt: now });
+    await lockCity(tx, cityId);
+    const houseId = await createHouse(tx, cityId, request.houseName, now, userId);
     return { ok: true as const, houseId, cityId };
   });
 }

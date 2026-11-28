@@ -5,6 +5,8 @@ import {
   type FortificationTarget,
   type GateSide,
   type ProposalAction,
+  type RankedCity,
+  type RankedHouse,
   type ResourceId,
   type SiegeLog,
   type SiegeResult,
@@ -59,18 +61,34 @@ export const worlds = pgTable("worlds", {
   name: text("name").notNull(),
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  status: text("status", { enum: ["running", "ended"] }).notNull().default("running"),
+  /** The final ranking, written when the season ends. */
+  results: jsonb("results").$type<WorldResults>(),
   ...timestamps,
 });
+
+export interface WorldResults {
+  endedAt: number;
+  cities: RankedCity[];
+  /** Each city's houses, best first. */
+  houses: Record<string, RankedHouse[]>;
+}
 
 const worldId = () =>
   uuid("world_id")
     .notNull()
     .references(() => worlds.id, { onDelete: "cascade" });
 
-export const cities = pgTable("cities", {
+export const cities = pgTable(
+  "cities",
+  {
   id: uuid("id").primaryKey().defaultRandom(),
   worldId: worldId(),
   name: text("name").notNull(),
+  /** Site on the regional map. */
+  site: integer("site").notNull(),
+  /** When a player founded the city; null for the cities a world starts with. */
+  foundedAt: timestamp("founded_at", { withTimezone: true }),
   taxRate: real("tax_rate").notNull().default(BALANCE.treasury.defaultTaxRate),
   /** Resources in the city's treasury; tax still owed by houses is added on read. */
   treasury: jsonb("treasury").$type<Partial<Record<ResourceId, number>>>().notNull().default(sql`'{}'::jsonb`),
@@ -85,7 +103,9 @@ export const cities = pgTable("cities", {
   overlordCityId: uuid("overlord_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   vassalSince: timestamp("vassal_since", { withTimezone: true }),
   ...timestamps,
-});
+  },
+  (t) => [unique("cities_world_site_unique").on(t.worldId, t.site)],
+);
 
 export const houses = pgTable(
   "houses",
@@ -107,6 +127,10 @@ export const houses = pgTable(
     defensePost: text("defense_post", { enum: DEFENSE_POSTS }).notNull().default("wall"),
     /** Whether the retinue joins a sortie. */
     sortie: boolean("sortie").notNull().default(false),
+    /** Units produced this season (season ranking). */
+    produced: real("produced").notNull().default(0),
+    /** Men put into battles this season (season ranking). */
+    battle: integer("battle").notNull().default(0),
     /** Amounts as of settled_at; current amounts are computed on read (architecture rule 3). */
     resources: jsonb("resources").$type<Record<ResourceId, number>>().notNull(),
     settledAt: timestamp("settled_at", { withTimezone: true }).notNull(),
@@ -166,7 +190,7 @@ export const scheduledEvents = pgTable(
     type: text("type").notNull(),
     dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
-    status: text("status", { enum: ["pending", "done", "failed"] })
+    status: text("status", { enum: ["pending", "done", "failed", "cancelled"] })
       .notNull()
       .default("pending"),
     lastError: text("last_error"),
@@ -311,4 +335,21 @@ export const campaignContributions = pgTable(
     survivors: integer("survivors"),
   },
   (t) => [primaryKey({ columns: [t.campaignId, t.houseId] })],
+);
+
+/** Alliances between cities: an offer from `cityId` to `otherCityId`, active once the other city accepts. */
+export const alliances = pgTable(
+  "alliances",
+  {
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    otherCityId: uuid("other_city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    status: text("status", { enum: ["offered", "active"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.cityId, t.otherCityId] })],
 );

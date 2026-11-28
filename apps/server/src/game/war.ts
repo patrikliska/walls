@@ -2,10 +2,10 @@ import { randomInt } from "node:crypto";
 import {
   BALANCE,
   RESOURCE_IDS,
-  cityMapPosition,
   credit,
   dismiss,
   generateCityLayout,
+  isProtected,
   mapDistance,
   marchDuration,
   nextTributeAt,
@@ -14,6 +14,7 @@ import {
   settle,
   siegeTargets,
   simulateSiege,
+  sitePosition,
   splitLoot,
   withResources,
   type CouncilError,
@@ -33,7 +34,7 @@ import type {
   VassalView,
   WarView,
 } from "@hradby/shared";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import type { Db, DbOrTx, Tx } from "../db/client.ts";
 import { buildings, campaignContributions, campaigns, cities, houses, plots } from "../db/schema.ts";
@@ -41,6 +42,7 @@ import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
 import { flushTreasury, loadHousesLocked, lockCities, lockCity, saveHouse, type CityRow } from "./repository.ts";
 import { lockHouse, toHouseView, type GameService, type ServiceResult } from "./service.ts";
+import { areAllies } from "./world.ts";
 
 export const CAMPAIGN_DEPART = "campaign_depart";
 export const CAMPAIGN_ARRIVE = "campaign_arrive";
@@ -74,14 +76,10 @@ async function campaignById(db: DbOrTx, id: string): Promise<CampaignRow | null>
   return row ?? null;
 }
 
-/** Positions on the provisional world map: cities in order of founding (rule in `cityMapPosition`). */
+/** Positions of a world's cities on the regional map. */
 async function cityPositions(db: DbOrTx, worldId: string): Promise<Map<string, MapPoint>> {
-  const rows = await db
-    .select({ id: cities.id })
-    .from(cities)
-    .where(eq(cities.worldId, worldId))
-    .orderBy(asc(cities.createdAt), asc(cities.id));
-  return new Map(rows.map((r, i) => [r.id, cityMapPosition(i)]));
+  const rows = await db.select({ id: cities.id, site: cities.site }).from(cities).where(eq(cities.worldId, worldId));
+  return new Map(rows.map((r) => [r.id, sitePosition(r.site)]));
 }
 
 async function marchBetween(db: DbOrTx, worldId: string, from: string, to: string): Promise<number> {
@@ -125,11 +123,14 @@ export async function validateCampaign(
   tx: Tx,
   city: CityRow,
   action: Extract<ProposalAction, { type: "campaign" }>,
+  now: number,
 ): Promise<CouncilError | "not_found" | null> {
   if (action.targetCityId === city.id) return "same_city";
   const [target] = await tx.select().from(cities).where(eq(cities.id, action.targetCityId));
   if (!target || target.worldId !== city.worldId) return "not_found";
   if (target.overlordCityId === city.id) return "target_is_vassal";
+  if (await areAllies(tx, city.id, target.id)) return "target_is_ally";
+  if (isProtected(target.foundedAt?.getTime() ?? null, now)) return "target_protected";
   const [own] = await tx
     .select({ id: campaigns.id })
     .from(campaigns)
@@ -354,6 +355,14 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
           .update(campaignContributions)
           .set({ survivors: Math.max(0, c.men - (result.attackerLosses[c.houseId] ?? 0)) })
           .where(and(eq(campaignContributions.campaignId, campaignId), eq(campaignContributions.houseId, c.houseId)));
+      }
+      // Every man who fought counts for his house in the season ranking, on either side.
+      const fought = [
+        ...contributions.map((c) => ({ id: c.houseId, men: c.men })),
+        ...defenderRows.map((h) => ({ id: h.id, men: h.retinue })),
+      ];
+      for (const f of fought.filter((x) => x.men > 0)) {
+        await tx.update(houses).set({ battle: sql`${houses.battle} + ${f.men}` }).where(eq(houses.id, f.id));
       }
 
       let loot: Record<ResourceId, number> | null = null;

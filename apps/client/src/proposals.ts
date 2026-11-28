@@ -38,6 +38,9 @@ export function describeProposal(action: ProposalAction, city: CityView | null, 
         city: war?.cities.find((c) => c.id === action.targetCityId)?.name ?? "?",
         gate: t(`gate.${action.gate}`).toLowerCase(),
       });
+    case "alliance":
+    case "end_alliance":
+      return t(`proposal.${action.type}`, { city: war?.cities.find((c) => c.id === action.cityId)?.name ?? "?" });
     case "accept_peace": {
       const campaign = [...(war?.incoming ?? []), ...(war?.history ?? [])].find((c) => c.id === action.campaignId);
       return t("proposal.accept_peace", { city: campaign?.attacker.name ?? "?" });
