@@ -1,11 +1,16 @@
 import { BALANCE } from "./balance.ts";
-import { withResources, type BuildingState, type HouseState } from "./house.ts";
+import { emptyResources, withResources, type BuildingState, type HouseState } from "./house.ts";
 
 /**
  * The state a new house starts in. Starting buildings are placed, already finished,
  * on the given city plots in order; `ids` supplies one building id per starting building.
  */
-export function startingHouseState(now: number, cityPlotIds: readonly string[], ids: readonly string[]): HouseState {
+export function startingHouseState(
+  now: number,
+  cityPlotIds: readonly string[],
+  ids: readonly string[],
+  taxRate: number,
+): HouseState {
   const buildings: BuildingState[] = BALANCE.house.startingBuildings.map((type, index) => {
     const plotId = cityPlotIds[index];
     const id = ids[index];
@@ -17,5 +22,7 @@ export function startingHouseState(now: number, cityPlotIds: readonly string[], 
     settledAt: now,
     retinue: BALANCE.house.startingRetinue,
     buildings,
+    taxRate,
+    taxOwed: emptyResources(),
   };
 }

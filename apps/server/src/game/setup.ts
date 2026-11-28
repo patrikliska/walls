@@ -6,10 +6,13 @@ import {
   startingHouseState,
   type DistrictIndex,
 } from "@hradby/rules";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db, DbOrTx } from "../db/client.ts";
 import { cities, houses, plots, worlds } from "../db/schema.ts";
-import { saveHouse } from "./repository.ts";
+import { lockCity, saveHouse } from "./repository.ts";
+
+/** Placeholder names for cities created automatically until players found their own in M5. */
+const CITY_NAMES = ["Vranov", "Lipník", "Hradec", "Kamenice", "Bystřice", "Rožnov", "Telč", "Strakonice"];
 
 export async function createWorld(db: DbOrTx, name: string, now: number): Promise<string> {
   const [world] = await db
@@ -29,8 +32,17 @@ export async function createCity(db: DbOrTx, worldId: string, name: string): Pro
   return city.id;
 }
 
-/** Adds a house to the district with the fewest houses and gives it its starting plots and buildings. */
-export async function createHouse(db: DbOrTx, cityId: string, name: string, now: number): Promise<string> {
+/**
+ * Adds a house to the district with the fewest houses and gives it its starting plots and buildings.
+ * The caller must hold the city lock.
+ */
+export async function createHouse(
+  db: DbOrTx,
+  cityId: string,
+  name: string,
+  now: number,
+  userId: string | null = null,
+): Promise<string> {
   const [city] = await db.select().from(cities).where(eq(cities.id, cityId));
   if (!city) throw new Error(`City ${cityId} not found`);
 
@@ -39,11 +51,8 @@ export async function createHouse(db: DbOrTx, cityId: string, name: string, now:
     .from(houses)
     .where(eq(houses.cityId, cityId))
     .groupBy(houses.district);
-  const districts = [0, 1, 2, 3] as const;
-  const district: DistrictIndex = districts.reduce((best, d) => {
-    const count = (d: number) => counts.find((c) => c.district === d)?.count ?? 0;
-    return count(d) < count(best) ? d : best;
-  }, 0 as DistrictIndex);
+  const count = (d: number) => counts.find((c) => c.district === d)?.count ?? 0;
+  const district = ([0, 1, 2, 3] as const).reduce<DistrictIndex>((best, d) => (count(d) < count(best) ? d : best), 0);
 
   const cityPlots = await db.select().from(plots).where(eq(plots.cityId, cityId));
   const taken = await db
@@ -61,6 +70,7 @@ export async function createHouse(db: DbOrTx, cityId: string, name: string, now:
     now,
     pickedRows.filter((p) => p.kind === "city").map((p) => p.id),
     BALANCE.house.startingBuildings.map(() => randomUUID()),
+    city.taxRate,
   );
 
   const [row] = await db
@@ -68,6 +78,7 @@ export async function createHouse(db: DbOrTx, cityId: string, name: string, now:
     .values({
       worldId: city.worldId,
       cityId,
+      userId,
       name,
       district,
       retinue: state.retinue,
@@ -84,21 +95,55 @@ export async function createHouse(db: DbOrTx, cityId: string, name: string, now:
   return row.id;
 }
 
-export interface DevPlayer {
-  worldId: string;
-  cityId: string;
-  houseId: string;
+/** The world new players join: the most recent one. Created with its first city when none exists. */
+export async function ensureCurrentWorld(db: Db, now: number): Promise<string> {
+  const [existing] = await db.select({ id: worlds.id }).from(worlds).orderBy(desc(worlds.createdAt)).limit(1);
+  if (existing) return existing.id;
+  return db.transaction(async (tx) => {
+    const worldId = await createWorld(tx, "Svět 1", now);
+    await createCity(tx, worldId, CITY_NAMES[0] ?? "Město");
+    return worldId;
+  });
 }
 
-/** M1 has no accounts: one dev house in one city, created on first start. */
-export async function ensureDevPlayer(db: Db, now: number): Promise<DevPlayer> {
-  const [existing] = await db.select().from(houses).limit(1);
-  if (existing) return { worldId: existing.worldId, cityId: existing.cityId, houseId: existing.id };
-
+/**
+ * Gives a user a house in the world: in the oldest city with room, or in a new city when all are full.
+ * Returns null when the user already has a house there.
+ */
+export async function joinWorld(
+  db: Db,
+  worldId: string,
+  userId: string,
+  houseName: string,
+  now: number,
+): Promise<{ houseId: string; cityId: string } | null> {
   return db.transaction(async (tx) => {
-    const worldId = await createWorld(tx, "Dev", now);
-    const cityId = await createCity(tx, worldId, "Vranov");
-    const houseId = await createHouse(tx, cityId, "Rod Vydrů", now);
-    return { worldId, cityId, houseId };
+    const [already] = await tx
+      .select({ id: houses.id })
+      .from(houses)
+      .where(and(eq(houses.worldId, worldId), eq(houses.userId, userId)));
+    if (already) return null;
+
+    const cityRows = await tx
+      .select({ id: cities.id, houses: sql<number>`(select count(*)::int from ${houses} where ${houses.cityId} = ${cities.id})` })
+      .from(cities)
+      .where(eq(cities.worldId, worldId))
+      .orderBy(asc(cities.createdAt));
+    let cityId = cityRows.find((c) => c.houses < BALANCE.city.maxHouses)?.id;
+    if (!cityId) {
+      const name = CITY_NAMES[cityRows.length % CITY_NAMES.length] ?? "Město";
+      cityId = await createCity(tx, worldId, cityRows.length < CITY_NAMES.length ? name : `${name} ${cityRows.length + 1}`);
+    }
+
+    await lockCity(tx, cityId);
+    // Re-check under the lock: another join may have filled the city meanwhile.
+    const [{ count } = { count: 0 }] = await tx
+      .select({ count: sql<number>`count(*)::int` })
+      .from(houses)
+      .where(eq(houses.cityId, cityId));
+    if (count >= BALANCE.city.maxHouses) throw new Error("City filled up during join; retry");
+
+    const houseId = await createHouse(tx, cityId, houseName, now, userId);
+    return { houseId, cityId };
   });
 }

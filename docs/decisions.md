@@ -35,3 +35,22 @@ One sentence per decision not covered by CLAUDE.md.
 - The event queue processes due events in a timer set to the next `due_at` (no periodic tick), and each request first catches up on due events.
 - Server tests run against a separate `<db>_test` database, one world per test, with test files run one after another because they share the event queue.
 - End-to-end tests (`pnpm test:e2e`, Playwright) run against a freshly recreated `<db>_e2e` database and are kept out of `pnpm test` so the unit run stays fast; CI runs both.
+
+## M2
+
+- Accounts are username and password only (scrypt from Node's crypto, no extra dependency); sessions are random tokens in an httpOnly cookie, stored as SHA-256 hashes in `sessions`.
+- Users and sessions are not game data and have no `world_id`; a house links a user to a world, one house per user per world.
+- A new player joins the oldest city of the current world that has room; when all are full a new city is created with a placeholder name (founding cities comes in M5).
+- Houses without a user (the M1 dev house, later bots) are allowed: `houses.user_id` is nullable.
+- Tax is taken from every building output, intermediate goods included, at the city's rate, and goes to the treasury in kind; the cascade through production chains is left for balancing in M6.
+- Tax accrues lazily inside `settle()` and moves into `cities.treasury` whenever a house is saved; the treasury shown to players adds every house's unsaved tax on read.
+- The treasury has no storage limit for now (the granary arrives with shared buildings in M3).
+- Each city has its own market; it does not need a market building until shared buildings exist in M3.
+- Market prices are whole silver per unit; silver itself is not traded.
+- Placing an order locks its goods (sell) or silver at the order's price (buy); a trade happens at the waiting order's price, and the buyer gets back the silver locked above it.
+- Orders of the same house never match each other.
+- Goods bought beyond storage capacity are lost, the same as production beyond capacity.
+- Every state-changing transaction locks the city row first and its houses after (sorted by id), which serializes a city's actions and rules out deadlocks.
+- Live updates are invalidation messages ("market changed", "house changed") over WebSocket and the client fetches what it needs; the hub is in-process, so several server instances would need Postgres LISTEN/NOTIFY.
+- The client no longer polls; between updates it moves displayed amounts forward with the server's rates (display only) and refetches when the server says the rates change (`nextChangeAt`) or a construction finishes.
+- There is no rate limiting on login yet; it belongs with deployment.

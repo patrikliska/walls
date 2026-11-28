@@ -29,6 +29,10 @@ export interface HouseState {
   settledAt: number;
   retinue: number;
   buildings: BuildingState[];
+  /** The city's tax rate on production, 0..1. */
+  taxRate: number;
+  /** Tax accrued since it was last handed to the treasury. */
+  taxOwed: Record<ResourceId, number>;
 }
 
 export interface PlotInfo {
@@ -45,7 +49,12 @@ export type RuleError =
   | "no_construction_slot"
   | "building_not_found"
   | "building_busy"
-  | "max_level";
+  | "max_level"
+  | "not_tradable"
+  | "invalid_price"
+  | "invalid_quantity"
+  | "too_many_orders"
+  | "order_not_found";
 
 export type RuleResult<T> = { ok: true; value: T } | { ok: false; error: RuleError };
 
@@ -87,6 +96,29 @@ export function storageCapacity(house: HouseState): number {
   let capacity = BALANCE.economy.baseStorage;
   for (const b of workingBuildings(house)) capacity += buildingDefinition(b.type).storage * b.level;
   return capacity;
+}
+
+/** Adds goods to a house; whatever does not fit into storage is lost. */
+export function credit(house: HouseState, amounts: ResourceAmounts): HouseState {
+  const capacity = storageCapacity(house);
+  const resources = { ...house.resources };
+  for (const [r, amount] of Object.entries(amounts) as [ResourceId, number][]) {
+    resources[r] = Math.max(resources[r], Math.min(capFor(r, capacity), resources[r] + amount));
+  }
+  return { ...house, resources };
+}
+
+/** Removes goods from a house; the caller must have checked they are there. */
+export function debit(house: HouseState, amounts: ResourceAmounts): HouseState {
+  const resources = { ...house.resources };
+  for (const [r, amount] of Object.entries(amounts) as [ResourceId, number][]) {
+    resources[r] = Math.max(0, resources[r] - amount);
+  }
+  return { ...house, resources };
+}
+
+export function has(house: HouseState, amounts: ResourceAmounts): boolean {
+  return (Object.entries(amounts) as [ResourceId, number][]).every(([r, amount]) => house.resources[r] + 1e-6 >= amount);
 }
 
 export function capFor(resource: ResourceId, capacity: number): number {

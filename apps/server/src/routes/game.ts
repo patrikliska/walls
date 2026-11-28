@@ -1,52 +1,82 @@
-import { buildRequestSchema, type ApiError } from "@hradby/shared";
-import type { FastifyInstance, FastifyReply } from "fastify";
+import { buildRequestSchema, orderRequestSchema } from "@hradby/shared";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
-import type { GameService, ServiceResult } from "../game/service.ts";
+import type { ServiceResult } from "../game/service.ts";
+import { currentUser, houseOf, sendError, statusFor, type GameContext, type PlayerHouse } from "./context.ts";
 
-export interface GameRoutesOptions {
-  service: GameService;
-  /** Runs due events before each request so reads never see a finished event as pending. */
-  catchUp: () => Promise<void>;
-  /** M1 has a single dev player; accounts arrive in M2. */
-  player: { houseId: string; cityId: string };
+const buildingParams = z.object({ buildingId: z.uuid() });
+const orderParams = z.object({ orderId: z.uuid() });
+
+declare module "fastify" {
+  interface FastifyRequest {
+    house: PlayerHouse;
+  }
 }
-
-const upgradeParamsSchema = z.object({ buildingId: z.uuid() });
 
 function send<T>(reply: FastifyReply, result: ServiceResult<T>) {
-  if (result.ok) return reply.send(result.value);
-  const status = result.error === "not_found" ? 404 : 409;
-  return reply.status(status).send({ error: result.error } satisfies ApiError);
+  return result.ok ? reply.send(result.value) : sendError(reply, statusFor(result.error), result.error);
 }
 
-function invalid(reply: FastifyReply) {
-  return reply.status(400).send({ error: "invalid_request" } satisfies ApiError);
-}
+/** Routes that act for the signed-in player's house in the current world. */
+export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
+  const { service } = ctx;
+  app.decorateRequest("house", null as unknown as PlayerHouse);
 
-export async function gameRoutes(app: FastifyInstance, { service, catchUp, player }: GameRoutesOptions) {
-  app.addHook("preHandler", async () => {
-    await catchUp();
+  app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await currentUser(ctx, request);
+    if (!user) return sendError(reply, 401, "unauthorized");
+    const house = await houseOf(ctx, user.id);
+    if (!house) return sendError(reply, 404, "no_house");
+    request.house = house;
+    await ctx.catchUp();
   });
 
-  app.get("/api/city", async (_request, reply) => {
-    const city = await service.getCity(player.cityId);
-    return city ? reply.send(city) : reply.status(404).send({ error: "not_found" } satisfies ApiError);
+  app.get("/api/city", async (request, reply) => {
+    const city = await service.getCity(request.house.cityId);
+    return city ? reply.send(city) : sendError(reply, 404, "not_found");
   });
 
-  app.get("/api/house", async (_request, reply) => {
-    const house = await service.getHouse(player.houseId);
-    return house ? reply.send(house) : reply.status(404).send({ error: "not_found" } satisfies ApiError);
+  app.get("/api/house", async (request, reply) => {
+    const house = await service.getHouse(request.house.id);
+    return house ? reply.send(house) : sendError(reply, 404, "not_found");
+  });
+
+  app.get("/api/treasury", async (request, reply) => {
+    const treasury = await service.getTreasury(request.house.cityId);
+    return treasury ? reply.send(treasury) : sendError(reply, 404, "not_found");
+  });
+
+  app.get("/api/market", async (request, reply) => {
+    return reply.send(await service.getMarket(request.house.cityId, request.house.id));
   });
 
   app.post("/api/house/build", async (request, reply) => {
     const body = buildRequestSchema.safeParse(request.body);
-    if (!body.success) return invalid(reply);
-    return send(reply, await service.build(player.houseId, body.data.plotId, body.data.type));
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await service.build(request.house.id, body.data.plotId, body.data.type));
   });
 
   app.post("/api/house/buildings/:buildingId/upgrade", async (request, reply) => {
-    const params = upgradeParamsSchema.safeParse(request.params);
-    if (!params.success) return invalid(reply);
-    return send(reply, await service.upgrade(player.houseId, params.data.buildingId));
+    const params = buildingParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await service.upgrade(request.house.id, params.data.buildingId));
+  });
+
+  app.post("/api/market/orders", async (request, reply) => {
+    const body = orderRequestSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await service.placeOrder(request.house.id, body.data));
+  });
+
+  app.delete("/api/market/orders/:orderId", async (request, reply) => {
+    const params = orderParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await service.cancelOrder(request.house.id, params.data.orderId));
+  });
+
+  /** Live updates: the server says what changed, the client fetches it. */
+  app.get("/ws", { websocket: true }, (socket, request) => {
+    const leave = ctx.hub.add(socket, request.house.cityId, request.house.id);
+    socket.on("close", leave);
   });
 }

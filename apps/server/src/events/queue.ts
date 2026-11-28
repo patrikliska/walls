@@ -1,6 +1,7 @@
 import { and, asc, eq, lte } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import type { Db, DbOrTx, Tx } from "../db/client.ts";
+import type { Change } from "../live/hub.ts";
 import { scheduledEvents } from "../db/schema.ts";
 
 export type EventRow = typeof scheduledEvents.$inferSelect;
@@ -12,7 +13,8 @@ export interface NewEvent {
   payload: Record<string, unknown>;
 }
 
-export type EventHandler = (tx: Tx, event: EventRow) => Promise<void>;
+/** Handles one event inside its transaction; the returned change is published after commit. */
+export type EventHandler = (tx: Tx, event: EventRow) => Promise<Change | void>;
 export type EventHandlers = Record<string, EventHandler>;
 
 export async function scheduleEvent(db: DbOrTx, event: NewEvent): Promise<void> {
@@ -23,10 +25,16 @@ export async function scheduleEvent(db: DbOrTx, event: NewEvent): Promise<void> 
  * Processes every pending event due by `now`, oldest first, each in its own transaction.
  * A failing handler marks its event as failed and does not stop the others.
  */
-export async function processDueEvents(db: Db, clock: Clock, handlers: EventHandlers): Promise<number> {
+export async function processDueEvents(
+  db: Db,
+  clock: Clock,
+  handlers: EventHandlers,
+  onCommitted: (change: Change) => void = () => {},
+): Promise<number> {
   let processed = 0;
   for (;;) {
     const now = new Date(clock.now());
+    let change: Change | null = null;
     const handled = await db.transaction(async (tx) => {
       const [event] = await tx
         .select()
@@ -40,7 +48,7 @@ export async function processDueEvents(db: Db, clock: Clock, handlers: EventHand
       const handler = handlers[event.type];
       try {
         if (!handler) throw new Error(`No handler for event type "${event.type}"`);
-        await tx.transaction(async (inner) => handler(inner, event));
+        change = (await tx.transaction(async (inner) => handler(inner, event))) ?? null;
         await tx
           .update(scheduledEvents)
           .set({ status: "done", processedAt: now })
@@ -56,6 +64,7 @@ export async function processDueEvents(db: Db, clock: Clock, handlers: EventHand
     });
 
     if (!handled) return processed;
+    if (change !== null) onCommitted(change);
     processed += 1;
   }
 }
@@ -87,6 +96,7 @@ export class EventScheduler {
     private readonly clock: Clock,
     private readonly handlers: EventHandlers,
     private readonly onError: (error: unknown) => void = () => {},
+    private readonly onCommitted: (change: Change) => void = () => {},
   ) {}
 
   async start(): Promise<void> {
@@ -108,7 +118,7 @@ export class EventScheduler {
   run(): Promise<void> {
     this.chain = this.chain.then(async () => {
       try {
-        await processDueEvents(this.db, this.clock, this.handlers);
+        await processDueEvents(this.db, this.clock, this.handlers, this.onCommitted);
         const next = await nextDueAt(this.db);
         if (next !== null) this.arm(next);
       } catch (error) {

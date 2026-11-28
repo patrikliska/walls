@@ -1,9 +1,11 @@
 import {
+  BALANCE,
   BUILDING_TYPES,
   type BuildingStatus,
   type BuildingType,
   type CityLayout,
   type DistrictIndex,
+  type OrderSide,
   type PlotKind,
   type ResourceId,
   type RuleError,
@@ -18,6 +20,32 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 /** All times in the API are epoch milliseconds. */
 export type Millis = number;
+
+// ---- Accounts
+
+export const USERNAME_PATTERN = /^[\p{L}\p{N}_-]{3,24}$/u;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 200;
+
+export const credentialsSchema = z.object({
+  username: z.string().regex(USERNAME_PATTERN),
+  password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
+});
+export type Credentials = z.infer<typeof credentialsSchema>;
+
+export const HOUSE_NAME_MAX_LENGTH = 40;
+export const joinRequestSchema = z.object({
+  houseName: z.string().trim().min(2).max(HOUSE_NAME_MAX_LENGTH),
+});
+export type JoinRequest = z.infer<typeof joinRequestSchema>;
+
+export interface MeView {
+  user: { id: string; username: string };
+  /** Null until the user joins the current world. */
+  house: { id: string; name: string; cityId: string } | null;
+}
+
+// ---- City and house
 
 export interface PlotView {
   id: string;
@@ -46,7 +74,7 @@ export interface CityView {
   layout: CityLayout;
   plots: PlotView[];
   buildings: BuildingView[];
-  houses: { id: string; name: string }[];
+  houses: { id: string; name: string; district: DistrictIndex }[];
 }
 
 export interface BuildingFlowView {
@@ -63,14 +91,29 @@ export interface HouseView {
   /** Server time the amounts were computed for. */
   asOf: Millis;
   resources: Record<ResourceId, number>;
+  /** Net change per hour; valid until `nextChangeAt`. */
   rates: Record<ResourceId, number>;
+  /** When the rates change next because a resource runs out, if ever. */
+  nextChangeAt: Millis | null;
   capacity: number;
   residents: number;
   workers: number;
   retinue: number;
   fed: number;
+  taxRate: number;
+  /** Tax paid per hour. */
+  tax: Record<ResourceId, number>;
   buildings: BuildingView[];
   flows: BuildingFlowView[];
+}
+
+export interface TreasuryView {
+  cityId: string;
+  asOf: Millis;
+  taxRate: number;
+  resources: Record<ResourceId, number>;
+  /** Income per hour from all houses' tax. */
+  rates: Record<ResourceId, number>;
 }
 
 export const buildRequestSchema = z.object({
@@ -79,7 +122,76 @@ export const buildRequestSchema = z.object({
 });
 export type BuildRequest = z.infer<typeof buildRequestSchema>;
 
-export type ApiErrorCode = RuleError | "invalid_request" | "not_found";
+// ---- Market
+
+export const orderRequestSchema = z.object({
+  side: z.enum(["buy", "sell"]),
+  resource: z.enum(BALANCE.market.tradableResources),
+  price: z.number().int().min(BALANCE.market.minPrice).max(BALANCE.market.maxPrice),
+  quantity: z.number().int().min(1).max(BALANCE.market.maxQuantity),
+});
+export type OrderRequest = z.infer<typeof orderRequestSchema>;
+
+export interface OrderView {
+  id: string;
+  houseId: string;
+  side: OrderSide;
+  resource: ResourceId;
+  price: number;
+  quantity: number;
+  originalQuantity: number;
+  createdAt: Millis;
+}
+
+/** Open orders at one price, summed. */
+export interface PriceLevel {
+  price: number;
+  quantity: number;
+  orders: number;
+}
+
+export interface MarketView {
+  cityId: string;
+  books: {
+    resource: ResourceId;
+    /** Highest first. */
+    bids: PriceLevel[];
+    /** Lowest first. */
+    asks: PriceLevel[];
+    lastPrice: number | null;
+  }[];
+  myOrders: OrderView[];
+  recentTrades: { resource: ResourceId; price: number; quantity: number; at: Millis }[];
+}
+
+export interface OrderPlacedView {
+  house: HouseView;
+  /** Units traded right away. */
+  filled: number;
+  /** The order left in the book, or null if it was filled at once. */
+  order: OrderView | null;
+}
+
+// ---- Live updates
+
+export type LiveTopic = "city" | "house" | "market" | "treasury";
+
+export interface LiveMessage {
+  type: "changed";
+  topics: LiveTopic[];
+}
+
+// ---- Errors
+
+export type ApiErrorCode =
+  | RuleError
+  | "invalid_request"
+  | "not_found"
+  | "unauthorized"
+  | "username_taken"
+  | "invalid_credentials"
+  | "no_house"
+  | "already_joined";
 
 export interface ApiError {
   error: ApiErrorCode;
