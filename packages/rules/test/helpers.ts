@@ -1,7 +1,8 @@
 import type { BuildingState, BuildingType, HouseState, ResourceAmounts } from "../src/index.ts";
-import { emptyResources, withResources } from "../src/index.ts";
+import { BALANCE, emptyResources, withResources } from "../src/index.ts";
 
-export const HOUR = 3_600_000;
+/** A game hour (see BALANCE.time.SPEED). */
+export const HOUR = BALANCE.time.HOUR_MS;
 
 let counter = 0;
 

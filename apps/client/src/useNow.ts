@@ -1,4 +1,4 @@
-import { RESOURCE_IDS, type ResourceId } from "@hradby/rules";
+import { BALANCE, RESOURCE_IDS, type ResourceId } from "@hradby/rules";
 import { useAtomValue } from "jotai";
 import { useEffect, useState } from "react";
 import { serverOffsetAtom } from "./state.ts";
@@ -31,7 +31,8 @@ export function project(
   validUntil: number | null = null,
 ): Record<ResourceId, number> {
   const until = validUntil === null ? now : Math.min(now, validUntil);
-  const hours = Math.max(0, until - asOf) / 3_600_000;
+  // Rates are per game hour.
+  const hours = Math.max(0, until - asOf) / BALANCE.time.HOUR_MS;
   const result = {} as Record<ResourceId, number>;
   for (const r of RESOURCE_IDS) {
     const value = amounts[r] + rates[r] * hours;

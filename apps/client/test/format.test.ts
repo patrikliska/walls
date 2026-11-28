@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BALANCE } from "@hradby/rules";
 import { formatDuration, formatRate } from "../src/format.ts";
 import { t } from "../src/i18n/index.ts";
 
@@ -9,8 +10,10 @@ describe("format", () => {
     expect(formatDuration(-5)).toBe("0:00");
   });
 
-  it("signs positive rates", () => {
-    expect(formatRate(30)).toBe("+30");
+  it("signs positive rates and shows them per real hour", () => {
+    // 30 per game hour is SPEED times as much per real hour.
+    expect(formatRate(30)).toBe(`+${30 * BALANCE.time.SPEED}`);
+    expect(formatRate(-0.5)).toBe(`${-0.5 * BALANCE.time.SPEED}`);
     expect(formatRate(0)).toBe("0");
   });
 

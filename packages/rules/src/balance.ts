@@ -1,10 +1,16 @@
 /**
  * Every game constant lives here (architecture rule 5).
  * All values are first guesses; tuning happens in M6 with the simulator.
- * Rates are per hour, durations in milliseconds.
+ * Rates are per hour, durations in milliseconds, both in game time (see SPEED).
  */
 
-const MINUTE_MS = 60_000;
+/**
+ * Game time runs this many times faster than real time: a game hour lasts 15 real minutes, the 8-week season
+ * 14 real days. Every duration and every rate here is in game time, so the game itself plays the same at any
+ * speed; only the calendar shrinks. Clients show rates per real hour.
+ */
+const SPEED = 4;
+const MINUTE_MS = 60_000 / SPEED;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -68,7 +74,7 @@ export interface BuildingDefinition {
 }
 
 export const BALANCE = {
-  time: { MINUTE_MS, HOUR_MS, DAY_MS },
+  time: { SPEED, MINUTE_MS, HOUR_MS, DAY_MS },
   city: {
     maxHouses: 50,
     districts: 4,
@@ -229,7 +235,8 @@ export const BALANCE = {
   },
   council: {
     voteDurationMs: 4 * HOUR_MS,
-    siegeVoteDurationMs: 15 * MINUTE_MS,
+    /** Long enough in real time (15 minutes) for the besieged to gather and vote on peace. */
+    siegeVoteDurationMs: 1 * HOUR_MS,
     /** Share of the city's houses that must vote for a result to count. */
     quorumShare: 0.2,
     maxOpenProposalsPerHouse: 3,
@@ -278,10 +285,10 @@ export const BALANCE = {
     recruitCost: { weapons: 2 } satisfies ResourceAmounts,
     maxRecruitAtOnce: 1000,
     /** Time between a campaign passing and the army setting out; houses pledge men meanwhile. */
-    musterDurationMs: 30 * MINUTE_MS,
+    musterDurationMs: 2 * HOUR_MS,
     marchLeaguesPerHour: 4,
     /** Time from the army's arrival to the assault; defenders take their posts meanwhile. */
-    siegeDurationMs: 1 * HOUR_MS,
+    siegeDurationMs: 2 * HOUR_MS,
     /** Rounds of the sortie, at most. */
     sortieRounds: 3,
     /** Rounds of the assault (gate and city together), at most; the attackers withdraw after them. */
