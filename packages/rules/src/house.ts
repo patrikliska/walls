@@ -27,7 +27,10 @@ export interface HouseState {
   resources: Record<ResourceId, number>;
   /** Time the resources were last computed. */
   settledAt: number;
+  /** Men of the retinue at home. */
   retinue: number;
+  /** Men of the retinue away on a campaign; they do not work either. */
+  away: number;
   buildings: BuildingState[];
   /** The city's tax rate on production, 0..1. */
   taxRate: number;
@@ -54,7 +57,10 @@ export type RuleError =
   | "invalid_price"
   | "invalid_quantity"
   | "too_many_orders"
-  | "order_not_found";
+  | "order_not_found"
+  | "not_enough_residents"
+  | "not_enough_men"
+  | "campaign_closed";
 
 export type RuleResult<T> = { ok: true; value: T } | { ok: false; error: RuleError };
 
@@ -87,9 +93,9 @@ export function totalResidents(house: HouseState): number {
   return residents;
 }
 
-/** Residents not serving in the retinue. */
+/** Residents not serving in the retinue, at home or away. */
 export function availableWorkers(house: HouseState): number {
-  return Math.max(0, totalResidents(house) - house.retinue);
+  return Math.max(0, totalResidents(house) - house.retinue - house.away);
 }
 
 export function storageCapacity(house: HouseState): number {

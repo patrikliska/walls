@@ -1,4 +1,4 @@
-import type { CityView, CouncilView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
+import type { CityView, CouncilView, HouseView, MarketView, MeView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
 import { atom } from "jotai";
 import type { MessageKey } from "./i18n/index.ts";
 
@@ -10,6 +10,15 @@ export const houseAtom = atom<HouseView | null>(null);
 export const treasuryAtom = atom<TreasuryView | null>(null);
 export const marketAtom = atom<MarketView | null>(null);
 export const councilAtom = atom<CouncilView | null>(null);
+export const warAtom = atom<WarView | null>(null);
+
+/** A siege being replayed: the log from the server and how far the replay got (0 = before the first round). */
+export interface Replay {
+  siege: SiegeView;
+  step: number;
+  playing: boolean;
+}
+export const replayAtom = atom<Replay | null>(null);
 
 /** Server time minus local time, measured when the last house view arrived. Used only for display. */
 export const serverOffsetAtom = atom(0);
@@ -23,7 +32,7 @@ export const selectedPlotIdAtom = atom<string | null>(null);
 /** Last action error to show, as a translation key. */
 export const actionErrorAtom = atom<MessageKey | null>(null);
 
-export type PanelTab = "district" | "market" | "city";
+export type PanelTab = "district" | "market" | "city" | "war";
 export const panelTabAtom = atom<PanelTab>("district");
 
 /** Clears everything that belongs to a signed-in player. */
@@ -33,6 +42,8 @@ export const resetGameAtom = atom(null, (_get, set) => {
   set(treasuryAtom, null);
   set(marketAtom, null);
   set(councilAtom, null);
+  set(warAtom, null);
+  set(replayAtom, null);
   set(selectedPlotIdAtom, null);
   set(actionErrorAtom, null);
   set(panelTabAtom, "district");

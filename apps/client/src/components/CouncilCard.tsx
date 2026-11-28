@@ -12,7 +12,7 @@ import { useState } from "react";
 import { formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
 import { describeProposal, formatResources } from "../proposals.ts";
-import { cityAtom, councilAtom } from "../state.ts";
+import { cityAtom, councilAtom, warAtom } from "../state.ts";
 import { useActions } from "../useGame.ts";
 import { useServerNow } from "../useNow.ts";
 import { Button, Card, Field } from "./ui.tsx";
@@ -21,9 +21,10 @@ const select = "min-h-control rounded-md border border-border bg-card px-3";
 
 function OpenProposal({ proposal, city, now }: { proposal: ProposalView; city: CityView; now: number }) {
   const { vote, pending } = useActions();
+  const war = useAtomValue(warAtom);
   return (
     <li className="flex flex-col gap-2 rounded-md border border-shared/30 bg-bg/50 p-3">
-      <p className="font-medium">{describeProposal(proposal.action, city)}</p>
+      <p className="font-medium">{describeProposal(proposal.action, city, war)}</p>
       <p className="text-sm text-text-muted">
         {t("council.proposedBy", { house: proposal.proposer.name })} ·{" "}
         {t("council.closesIn", { time: formatDuration(proposal.closesAt - now) })}
@@ -198,6 +199,7 @@ function Fortifications({ city, now }: { city: CityView; now: number }) {
 export function CouncilCard({ house }: { house: HouseView }) {
   const council = useAtomValue(councilAtom);
   const city = useAtomValue(cityAtom);
+  const war = useAtomValue(warAtom);
   const now = useServerNow();
   const [creating, setCreating] = useState(false);
   if (!council || !city) return null;
@@ -234,7 +236,7 @@ export function CouncilCard({ house }: { house: HouseView }) {
           <ul className="flex flex-col gap-1 text-sm">
             {council.recent.map((p) => (
               <li key={p.id} className="flex justify-between gap-2">
-                <span>{describeProposal(p.action, city)}</span>
+                <span>{describeProposal(p.action, city, war)}</span>
                 <span className={p.status === "passed" ? "text-shared" : "text-text-muted"} title={p.failure ? t(`error.${p.failure}`) : undefined}>
                   {t(`council.status.${p.status as "passed" | "rejected" | "failed"}`)}
                 </span>

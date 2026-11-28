@@ -21,6 +21,9 @@ export function TopBar({ city, house, onLogout }: { city: CityView; house: House
           </li>
         ))}
       </ul>
+      {city.overlord && (
+        <span className="rounded bg-card/15 px-2 py-1 text-sm text-card">{t("top.vassal", { city: city.overlord.name })}</span>
+      )}
       <span className={`rounded px-2 py-1 text-sm font-medium ${siege ? "bg-danger text-card" : "bg-card/15 text-card"}`}>
         {t(`city.state.${city.state}`)}
       </span>

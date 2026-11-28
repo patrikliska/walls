@@ -7,6 +7,7 @@ import type { Db } from "../db/client.ts";
 import { houses } from "../db/schema.ts";
 import type { CouncilService } from "../game/council.ts";
 import type { GameService } from "../game/service.ts";
+import type { WarService } from "../game/war.ts";
 import type { LiveHub } from "../live/hub.ts";
 
 export interface GameContext {
@@ -14,6 +15,7 @@ export interface GameContext {
   clock: Clock;
   service: GameService;
   council: CouncilService;
+  war: WarService;
   accounts: Accounts;
   hub: LiveHub;
   /** The world new players join and play in. */

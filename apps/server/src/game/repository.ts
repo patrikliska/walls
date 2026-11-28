@@ -37,6 +37,7 @@ function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[]): Hou
     resources: withResources(row.resources),
     settledAt: row.settledAt.getTime(),
     retinue: row.retinue,
+    away: row.retinueAway,
     buildings: buildingRows.map(toBuildingState),
     taxRate: city.taxRate,
     // Tax is handed to the treasury on every save, so a stored house never owes any.
@@ -51,6 +52,16 @@ function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[]): Hou
 export async function lockCity(db: DbOrTx, cityId: string): Promise<CityRow | null> {
   const [row] = await db.select().from(cities).where(eq(cities.id, cityId)).for("update");
   return row ?? null;
+}
+
+/** Locks several cities in id order (a siege touches two), before any of their houses. */
+export async function lockCities(db: DbOrTx, cityIds: readonly string[]): Promise<Map<string, CityRow>> {
+  const result = new Map<string, CityRow>();
+  for (const id of [...new Set(cityIds)].toSorted()) {
+    const row = await lockCity(db, id);
+    if (row) result.set(id, row);
+  }
+  return result;
 }
 
 /** Loads a house and its buildings; with `lock` the house row stays locked until the transaction ends. */
@@ -120,7 +131,7 @@ export async function flushTreasury(db: DbOrTx, cityId: string, now: number): Pr
 export async function saveHouse(db: DbOrTx, row: HouseRow, state: HouseState): Promise<void> {
   await db
     .update(houses)
-    .set({ resources: state.resources, settledAt: new Date(state.settledAt), retinue: state.retinue })
+    .set({ resources: state.resources, settledAt: new Date(state.settledAt), retinue: state.retinue, retinueAway: state.away })
     .where(eq(houses.id, row.id));
 
   if (RESOURCE_IDS.some((r) => state.taxOwed[r] > 0)) {

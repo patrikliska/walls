@@ -30,6 +30,7 @@ import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
 import { flushTreasury, loadHouse, lockCity, saveHouse, type CityRow } from "./repository.ts";
 import type { ServiceResult } from "./service.ts";
+import { acceptPeace, isUnderSiege, startCampaign, validateCampaign, validatePeace } from "./war.ts";
 
 export const PROPOSAL_CLOSE = "proposal_close";
 export const SHARED_CONSTRUCTION_COMPLETE = "shared_construction_complete";
@@ -103,6 +104,10 @@ async function validateProposal(tx: Tx, action: ProposalAction, city: CityRow): 
     case "grant_resources":
       if (!(await houseInCity(tx, action.houseId, city.id))) return "house_not_in_city";
       return Object.values(action.resources).some((n) => (n ?? 0) > 0) ? null : "nothing_to_grant";
+    case "campaign":
+      return validateCampaign(tx, city, action);
+    case "accept_peace":
+      return validatePeace(tx, city, action);
   }
 }
 
@@ -198,6 +203,12 @@ async function execute(tx: Tx, proposal: ProposalRow, city: CityRow, now: number
       await saveHouse(tx, loaded.row, credit(settle(loaded.state, now), action.resources));
       return { ok: true, houses: [action.houseId] };
     }
+
+    case "campaign":
+      return { ok: true, scheduled: await startCampaign(tx, city, action, now) };
+
+    case "accept_peace":
+      return { ok: true, scheduled: await acceptPeace(tx, city, action, now) };
   }
 }
 
@@ -251,7 +262,7 @@ async function resolve(
     .where(eq(proposals.id, proposalId));
   return {
     cityId: city.id,
-    city: status === "passed" ? ["council", "city", "treasury", "house"] : ["council"],
+    city: status === "passed" ? ["council", "city", "treasury", "house", "war"] : ["council"],
     houses: touched,
   };
 }
@@ -266,7 +277,8 @@ export function councilEventHandlers(onScheduled: (dueAt: number) => void = () =
     [SHARED_CONSTRUCTION_COMPLETE]: async (tx, event) => {
       const { buildingId } = event.payload as { buildingId: string };
       const [b] = await tx.select().from(buildings).where(eq(buildings.id, buildingId));
-      if (!b) throw new Error(`Shared building ${buildingId} missing`);
+      // A siege may have razed the building meanwhile; then there is nothing to finish.
+      if (!b) return;
       await lockCity(tx, b.cityId);
       if (b.status !== "active") {
         await tx.update(buildings).set({ level: b.level + 1, status: "active", completesAt: null }).where(eq(buildings.id, b.id));
@@ -362,8 +374,7 @@ export class CouncilService {
       const invalid = await validateProposal(tx, action, city);
       if (invalid) return { ok: false as const, error: invalid };
 
-      // No city is under siege before M4.
-      const closesAt = now + voteDuration(false);
+      const closesAt = now + voteDuration(await isUnderSiege(tx, city.id));
       const [row] = await tx
         .insert(proposals)
         .values({

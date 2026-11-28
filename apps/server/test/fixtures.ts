@@ -9,6 +9,7 @@ import { processDueEvents } from "../src/events/queue.ts";
 import { CouncilService, councilEventHandlers } from "../src/game/council.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
 import { createCity, createWorld } from "../src/game/setup.ts";
+import { WarService, warEventHandlers } from "../src/game/war.ts";
 import { LiveHub, type Change } from "../src/live/hub.ts";
 import { testDatabaseUrl } from "./db-url.ts";
 
@@ -39,18 +40,19 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   };
   const service = new GameService(db, clock, publish);
   const council = new CouncilService(db, clock, publish);
-  const handlers = { ...gameEventHandlers, ...councilEventHandlers() };
+  const war = new WarService(db, clock, service, publish);
+  const handlers = { ...gameEventHandlers, ...councilEventHandlers(), ...warEventHandlers() };
   // The test clock does not move on its own, so catch up on each request instead of arming timers.
   const catchUp = async () => {
     await processDueEvents(db, clock, handlers, publish);
   };
   const app = await buildApp({
     logger: false,
-    game: { db, clock, service, council, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
+    game: { db, clock, service, council, war, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
   });
 
-  /** Registers a fresh user, joins the world and returns a client that sends its session cookie. */
-  async function player(houseName = `Rod ${++counter}`) {
+  /** Registers a fresh user, joins the world (the given city, or the oldest with room) and returns a client. */
+  async function player(houseName = `Rod ${++counter}`, cityId?: string) {
     const username = `hrac_${Date.now().toString(36)}_${++counter}`;
     const register = await app.inject({
       method: "POST",
@@ -59,7 +61,12 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
     });
     expect(register.statusCode).toBe(200);
     const cookie = sessionCookie(register);
-    const join = await app.inject({ method: "POST", url: "/api/world/join", headers: { cookie }, payload: { houseName } });
+    const join = await app.inject({
+      method: "POST",
+      url: "/api/world/join",
+      headers: { cookie },
+      payload: cityId ? { houseName, cityId } : { houseName },
+    });
     expect(join.statusCode).toBe(200);
     const me: MeView = join.json();
     if (!me.house) throw new Error("Join returned no house");
@@ -81,8 +88,11 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
     published,
     service,
     council,
+    war,
     app,
     player,
+    /** Processes due events now (the test clock does not move on its own). */
+    catchUp,
     async close() {
       await app.close();
       await db.$client.end();

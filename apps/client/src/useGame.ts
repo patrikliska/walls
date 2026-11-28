@@ -1,5 +1,14 @@
 import type { BuildingType, ProposalAction, VoteChoice } from "@hradby/rules";
-import type { Credentials, HouseView, LiveMessage, LiveTopic, OrderPlacedView, OrderRequest } from "@hradby/shared";
+import type {
+  Credentials,
+  DefenseRequest,
+  HouseView,
+  LiveMessage,
+  LiveTopic,
+  OrderPlacedView,
+  OrderRequest,
+  RetinueRequest,
+} from "@hradby/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiRequestError } from "./api.ts";
@@ -12,8 +21,10 @@ import {
   marketAtom,
   meAtom,
   receiveHouseAtom,
+  replayAtom,
   resetGameAtom,
   treasuryAtom,
+  warAtom,
 } from "./state.ts";
 
 const errorKey = (error: unknown): MessageKey =>
@@ -50,7 +61,7 @@ export function useSession() {
     pending,
     login: (c: Credentials) => run(() => api.login(c)),
     register: (c: Credentials) => run(() => api.register(c)),
-    join: (houseName: string) => run(() => api.join({ houseName })),
+    join: (houseName: string, cityId?: string) => run(() => api.join(cityId ? { houseName, cityId } : { houseName })),
     logout: async () => {
       await api.logout().catch(() => {});
       reset();
@@ -73,6 +84,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   const setTreasury = useSetAtom(treasuryAtom);
   const setMarket = useSetAtom(marketAtom);
   const setCouncil = useSetAtom(councilAtom);
+  const setWar = useSetAtom(warAtom);
   const house = useAtomValue(houseAtom);
   const [state, setState] = useState<LoadState>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -85,9 +97,10 @@ export function useGameData(): { state: LoadState; reload: () => void } {
         topics.includes("treasury") && api.treasury().then(setTreasury),
         topics.includes("market") && api.market().then(setMarket),
         topics.includes("council") && api.council().then(setCouncil),
+        topics.includes("war") && api.war().then(setWar),
       ]);
     },
-    [setCity, setHouse, setTreasury, setMarket, setCouncil],
+    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar],
   );
 
   const refreshRef = useRef(refresh);
@@ -100,7 +113,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let failures = 0;
-    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council"];
+    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war"];
 
     refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
@@ -164,6 +177,8 @@ export function useActions() {
   const setTreasury = useSetAtom(treasuryAtom);
   const setCity = useSetAtom(cityAtom);
   const setMarket = useSetAtom(marketAtom);
+  const setWar = useSetAtom(warAtom);
+  const setReplay = useSetAtom(replayAtom);
   const setError = useSetAtom(actionErrorAtom);
   const [pending, setPending] = useState(false);
 
@@ -219,6 +234,33 @@ export function useActions() {
             setTreasury(treasury);
           }
         },
+      ),
+    changeRetinue: (body: RetinueRequest) =>
+      run(
+        () => api.retinue(body),
+        async (house: HouseView) => {
+          setHouse(house);
+          setWar(await api.war());
+        },
+      ),
+    setDefense: (body: DefenseRequest) =>
+      run(
+        () => api.defense(body),
+        async (house: HouseView) => {
+          setHouse(house);
+          setWar(await api.war());
+        },
+      ),
+    contribute: (campaignId: string, men: number) =>
+      run(
+        () => api.contribute(campaignId, men),
+        async () => setWar(await api.war()),
+      ),
+    /** Loads a siege log and starts replaying it. */
+    replay: (campaignId: string) =>
+      run(
+        () => api.siege(campaignId),
+        (siege) => setReplay({ siege, step: 0, playing: true }),
       ),
     cancelOrder: (orderId: string) =>
       run(

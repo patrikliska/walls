@@ -7,6 +7,7 @@ import { EventScheduler } from "./events/queue.ts";
 import { CouncilService, councilEventHandlers } from "./game/council.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
+import { WarService, warEventHandlers } from "./game/war.ts";
 import { LiveHub } from "./live/hub.ts";
 
 const config = loadConfig();
@@ -19,7 +20,7 @@ const notifyScheduler = (dueAt: number) => scheduler.notify(dueAt);
 const scheduler: EventScheduler = new EventScheduler(
   db,
   clock,
-  { ...gameEventHandlers, ...councilEventHandlers(notifyScheduler) },
+  { ...gameEventHandlers, ...councilEventHandlers(notifyScheduler), ...warEventHandlers(notifyScheduler) },
   (error) => console.error(error),
   (change) => hub.publish(change),
 );
@@ -30,6 +31,7 @@ const service = new GameService(
   (dueAt) => scheduler.notify(dueAt),
 );
 const council = new CouncilService(db, clock, (change) => hub.publish(change), notifyScheduler);
+const war = new WarService(db, clock, service, (change) => hub.publish(change));
 const accounts = new Accounts(db);
 
 const app = await buildApp({
@@ -38,6 +40,7 @@ const app = await buildApp({
     clock,
     service,
     council,
+    war,
     accounts,
     hub,
     worldId,

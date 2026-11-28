@@ -1,5 +1,16 @@
 import { emptyResources, generateCityLayout, withResources } from "@hradby/rules";
-import type { CityView, CouncilView, HouseBuildingView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
+import type {
+  CampaignView,
+  CityView,
+  CouncilView,
+  HouseBuildingView,
+  HouseView,
+  MarketView,
+  MeView,
+  SiegeView,
+  TreasuryView,
+  WarView,
+} from "@hradby/shared";
 
 export const HOUSE_ID = "11111111-1111-4111-8111-111111111111";
 export const HOME_PLOT = "22222222-2222-4222-8222-222222222221";
@@ -13,11 +24,12 @@ export function meView(withHouse = true): MeView {
   };
 }
 
-export function cityView(): CityView {
+export function cityView(overrides: Partial<CityView> = {}): CityView {
   return {
     id: "city",
     name: "Vranov",
     state: "peace",
+    overlord: null,
     layout: generateCityLayout(),
     plots: [
       { id: HOME_PLOT, x: 5, y: 5, kind: "city", district: 0, ownerHouseId: HOUSE_ID },
@@ -32,6 +44,7 @@ export function cityView(): CityView {
       { id: "other", name: "Rod Sousedů", district: 1 },
     ],
     fortifications: { walls: 1, gates: { north: 1, east: 2, south: 1, west: 1 }, work: null },
+    ...overrides,
   };
 }
 
@@ -49,6 +62,8 @@ export function houseView(overrides: Partial<HouseView> = {}): HouseView {
     residents: 12,
     workers: 8,
     retinue: 4,
+    away: 0,
+    defense: { post: "wall", sortie: false },
     fed: 1,
     taxRate: 0.15,
     tax: emptyResources(),
@@ -103,5 +118,78 @@ export function councilView(overrides: Partial<CouncilView> = {}): CouncilView {
     ],
     recent: [],
     ...overrides,
+  };
+}
+export const TARGET_CITY = "44444444-4444-4444-8444-444444444444";
+export const CAMPAIGN_ID = "55555555-5555-4555-8555-555555555555";
+
+export function campaignView(overrides: Partial<CampaignView> = {}): CampaignView {
+  return {
+    id: CAMPAIGN_ID,
+    attacker: { id: TARGET_CITY, name: "Lipník" },
+    target: { id: "city", name: "Vranov" },
+    gate: "north",
+    status: "besieging",
+    departsAt: Date.now() - 4 * 3_600_000,
+    arrivesAt: Date.now() - 600_000,
+    assaultAt: Date.now() + 3_000_000,
+    returnsAt: null,
+    men: 30,
+    myMen: 0,
+    outcome: null,
+    loot: null,
+    hasLog: false,
+    ...overrides,
+  };
+}
+
+export function warView(overrides: Partial<WarView> = {}): WarView {
+  return {
+    cityId: "city",
+    cities: [{ id: TARGET_CITY, name: "Lipník", houseCount: 3, distance: 12, marchMs: 3 * 3_600_000, overlordCityId: null }],
+    overlord: null,
+    vassals: [],
+    outgoing: [],
+    incoming: [],
+    history: [],
+    ...overrides,
+  };
+}
+
+export function siegeView(): SiegeView {
+  return {
+    campaign: campaignView({ status: "returning", outcome: "victory", hasLog: true }),
+    city: cityView(),
+    winner: "attackers",
+    log: {
+      gateMaxHp: 100,
+      start: { attackers: 30, defenders: { wall: 4, gate: 0, fire: 0, sortie: 0 } },
+      winner: "attackers",
+      breached: true,
+      rounds: [
+        {
+          round: 1,
+          phase: "gate",
+          attackers: 28,
+          defenders: { wall: 3, gate: 0, fire: 0, sortie: 0 },
+          attackersLost: 2,
+          defendersLost: 1,
+          gateHp: 0,
+          burned: [],
+          saved: [],
+        },
+        {
+          round: 2,
+          phase: "city",
+          attackers: 27,
+          defenders: { wall: 0, gate: 0, fire: 0, sortie: 0 },
+          attackersLost: 1,
+          defendersLost: 3,
+          gateHp: 0,
+          burned: [HOME_PLOT],
+          saved: [],
+        },
+      ],
+    },
   };
 }

@@ -1,4 +1,12 @@
-import { buildRequestSchema, orderRequestSchema, proposalActionSchema, voteRequestSchema } from "@hradby/shared";
+import {
+  buildRequestSchema,
+  contributionRequestSchema,
+  defenseRequestSchema,
+  orderRequestSchema,
+  proposalActionSchema,
+  retinueRequestSchema,
+  voteRequestSchema,
+} from "@hradby/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { ServiceResult } from "../game/service.ts";
@@ -7,6 +15,7 @@ import { currentUser, houseOf, sendError, statusFor, type GameContext, type Play
 const buildingParams = z.object({ buildingId: z.uuid() });
 const orderParams = z.object({ orderId: z.uuid() });
 const proposalParams = z.object({ proposalId: z.uuid() });
+const campaignParams = z.object({ campaignId: z.uuid() });
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -20,7 +29,7 @@ function send<T>(reply: FastifyReply, result: ServiceResult<T>) {
 
 /** Routes that act for the signed-in player's house in the current world. */
 export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
-  const { service, council } = ctx;
+  const { service, council, war } = ctx;
   app.decorateRequest("house", null as unknown as PlayerHouse);
 
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -90,6 +99,36 @@ export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
     const body = voteRequestSchema.safeParse(request.body);
     if (!params.success || !body.success) return sendError(reply, 400, "invalid_request");
     return send(reply, await council.vote(request.house.id, params.data.proposalId, body.data.choice));
+  });
+
+  app.get("/api/war", async (request, reply) => {
+    return reply.send(await war.getWar(request.house.cityId, request.house.id));
+  });
+
+  app.get("/api/war/sieges/:campaignId", async (request, reply) => {
+    const params = campaignParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    const siege = await war.getSiege(params.data.campaignId, request.house.cityId, request.house.id);
+    return siege ? reply.send(siege) : sendError(reply, 404, "not_found");
+  });
+
+  app.post("/api/house/retinue", async (request, reply) => {
+    const body = retinueRequestSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await war.changeRetinue(request.house.id, body.data));
+  });
+
+  app.post("/api/house/defense", async (request, reply) => {
+    const body = defenseRequestSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await war.setDefense(request.house.id, body.data));
+  });
+
+  app.post("/api/war/campaigns/:campaignId/contribution", async (request, reply) => {
+    const params = campaignParams.safeParse(request.params);
+    const body = contributionRequestSchema.safeParse(request.body);
+    if (!params.success || !body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await war.contribute(request.house.id, params.data.campaignId, body.data.men));
   });
 
   /** Live updates: the server says what changed, the client fetches it. */

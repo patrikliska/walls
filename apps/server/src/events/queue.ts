@@ -13,8 +13,8 @@ export interface NewEvent {
   payload: Record<string, unknown>;
 }
 
-/** Handles one event inside its transaction; the returned change is published after commit. */
-export type EventHandler = (tx: Tx, event: EventRow) => Promise<Change | void>;
+/** Handles one event inside its transaction; the returned changes are published after commit. */
+export type EventHandler = (tx: Tx, event: EventRow) => Promise<Change | Change[] | void>;
 export type EventHandlers = Record<string, EventHandler>;
 
 export async function scheduleEvent(db: DbOrTx, event: NewEvent): Promise<void> {
@@ -34,7 +34,7 @@ export async function processDueEvents(
   let processed = 0;
   for (;;) {
     const now = new Date(clock.now());
-    let change: Change | null = null;
+    let changes: Change[] = [];
     const handled = await db.transaction(async (tx) => {
       const [event] = await tx
         .select()
@@ -48,7 +48,7 @@ export async function processDueEvents(
       const handler = handlers[event.type];
       try {
         if (!handler) throw new Error(`No handler for event type "${event.type}"`);
-        change = (await tx.transaction(async (inner) => handler(inner, event))) ?? null;
+        changes = [(await tx.transaction(async (inner) => handler(inner, event))) ?? []].flat();
         await tx
           .update(scheduledEvents)
           .set({ status: "done", processedAt: now })
@@ -64,7 +64,7 @@ export async function processDueEvents(
     });
 
     if (!handled) return processed;
-    if (change !== null) onCommitted(change);
+    for (const change of changes) onCommitted(change);
     processed += 1;
   }
 }

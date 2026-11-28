@@ -1,16 +1,30 @@
 import { useAtom, useAtomValue } from "jotai";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { AuthScreen, JoinScreen } from "./components/AuthScreen.tsx";
 import { CityMap } from "./components/CityMap.tsx";
 import { CityPanel } from "./components/CityPanel.tsx";
 import { CouncilCard } from "./components/CouncilCard.tsx";
+import { DefenseStrip } from "./components/DefenseStrip.tsx";
 import { DistrictPanel } from "./components/DistrictPanel.tsx";
 import { MarketPanel } from "./components/MarketPanel.tsx";
 import { ProductionStrip } from "./components/ProductionStrip.tsx";
+import { SiegeCard } from "./components/SiegeCard.tsx";
+import { SiegeReplay, replayOverlay } from "./components/SiegeReplay.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { Button } from "./components/ui.tsx";
+import { WarPanel } from "./components/WarPanel.tsx";
 import { t } from "./i18n/index.ts";
-import { cityAtom, houseAtom, meAtom, panelTabAtom, selectedPlotIdAtom, type PanelTab } from "./state.ts";
+import type { SiegeOverlay } from "./map/drawCity.ts";
+import {
+  cityAtom,
+  houseAtom,
+  meAtom,
+  panelTabAtom,
+  replayAtom,
+  selectedPlotIdAtom,
+  warAtom,
+  type PanelTab,
+} from "./state.ts";
 import { useGameData, useSession } from "./useGame.ts";
 
 function Centered({ children }: { children: ReactNode }) {
@@ -34,12 +48,14 @@ export function App() {
   return <Game key={me.house.id} onLogout={() => void session.logout()} />;
 }
 
-const TABS: PanelTab[] = ["district", "market", "city"];
+const TABS: PanelTab[] = ["district", "market", "city", "war"];
 
 function Game({ onLogout }: { onLogout: () => void }) {
   const { state, reload } = useGameData();
   const city = useAtomValue(cityAtom);
   const house = useAtomValue(houseAtom);
+  const war = useAtomValue(warAtom);
+  const replay = useAtomValue(replayAtom);
   const [selectedPlotId, setSelectedPlotId] = useAtom(selectedPlotIdAtom);
   const [tab, setTab] = useAtom(panelTabAtom);
   const selectPlot = useCallback(
@@ -49,6 +65,20 @@ function Game({ onLogout }: { onLogout: () => void }) {
     },
     [setSelectedPlotId, setTab],
   );
+
+  // A replay shows the besieged city with what the log says; a live siege shows the army before the gate.
+  const besieging = war?.incoming.find((c) => c.status === "besieging");
+  const overlay = useMemo<SiegeOverlay | null>(() => {
+    if (replay) return replayOverlay(replay);
+    if (!besieging) return null;
+    return { gate: besieging.gate, attackers: besieging.men, burned: new Set(), saved: new Set(), breached: false };
+  }, [replay, besieging]);
+  // The replay moves the view to the attacked gate once, when it starts.
+  const replayed = replay?.siege;
+  const focus = useMemo(() => {
+    const gate = replayed?.city.layout.gates.find((g) => g.side === replayed.campaign.gate);
+    return gate ? { x: gate.rect.x + gate.rect.w / 2, y: gate.rect.y + gate.rect.h / 2 } : null;
+  }, [replayed]);
 
   if (!city || !house) {
     return (
@@ -70,16 +100,20 @@ function Game({ onLogout }: { onLogout: () => void }) {
     <div className="flex min-h-screen flex-col lg:h-screen">
       <TopBar city={city} house={house} onLogout={onLogout} />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:flex-row">
-        <main className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
+        <main className="relative aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
           <CityMap
-            city={city}
+            city={replay ? replay.siege.city : city}
+            siege={overlay}
+            focus={focus}
             houseId={house.id}
             selectedPlotId={selectedPlotId}
             onSelectPlot={selectPlot}
           />
+          <SiegeReplay />
         </main>
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
-          <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-card p-1">
+          <SiegeCard house={house} />
+          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-card p-1">
             {TABS.map((id) => (
               <button
                 key={id}
@@ -96,10 +130,11 @@ function Game({ onLogout }: { onLogout: () => void }) {
           {tab === "district" && <DistrictPanel house={house} />}
           {tab === "market" && <MarketPanel house={house} />}
           {tab === "city" && <CityPanel city={city} house={house} />}
+          {tab === "war" && <WarPanel house={house} />}
           <CouncilCard house={house} />
         </aside>
       </div>
-      <ProductionStrip house={house} />
+      {city.state === "siege" && besieging ? <DefenseStrip city={city} /> : <ProductionStrip house={house} />}
     </div>
   );
 }

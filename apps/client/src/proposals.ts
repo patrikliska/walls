@@ -1,5 +1,5 @@
 import { RESOURCE_IDS, type ProposalAction, type ResourceId } from "@hradby/rules";
-import type { CityView } from "@hradby/shared";
+import type { CityView, WarView } from "@hradby/shared";
 import { formatAmount } from "./format.ts";
 import { t } from "./i18n/index.ts";
 
@@ -10,7 +10,7 @@ export function formatResources(amounts: Partial<Record<ResourceId, number>>): s
 }
 
 /** One line saying what a proposal would do, in Czech. */
-export function describeProposal(action: ProposalAction, city: CityView | null): string {
+export function describeProposal(action: ProposalAction, city: CityView | null, war: WarView | null = null): string {
   const houseName = (id: string) => city?.houses.find((h) => h.id === id)?.name ?? "?";
   switch (action.type) {
     case "build_shared":
@@ -33,5 +33,14 @@ export function describeProposal(action: ProposalAction, city: CityView | null):
       return t("proposal.grant_plot", { house: houseName(action.houseId) });
     case "grant_resources":
       return t("proposal.grant_resources", { house: houseName(action.houseId), resources: formatResources(action.resources) });
+    case "campaign":
+      return t("proposal.campaign", {
+        city: war?.cities.find((c) => c.id === action.targetCityId)?.name ?? "?",
+        gate: t(`gate.${action.gate}`).toLowerCase(),
+      });
+    case "accept_peace": {
+      const campaign = [...(war?.incoming ?? []), ...(war?.history ?? [])].find((c) => c.id === action.campaignId);
+      return t("proposal.accept_peace", { city: campaign?.attacker.name ?? "?" });
+    }
   }
 }

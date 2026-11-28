@@ -1,7 +1,8 @@
-import { credentialsSchema, joinRequestSchema, type MeView } from "@hradby/shared";
+import { BALANCE } from "@hradby/rules";
+import { credentialsSchema, joinRequestSchema, type MeView, type WorldCityView } from "@hradby/shared";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { SESSION_COOKIE, SESSION_TTL_MS } from "../auth/accounts.ts";
-import { joinWorld } from "../game/setup.ts";
+import { joinWorld, listCities } from "../game/setup.ts";
 import { currentUser, houseOf, sendError, type GameContext } from "./context.ts";
 
 export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
@@ -52,13 +53,20 @@ export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
     return reply.send(await me(user.id, user.username));
   });
 
+  app.get("/api/world/cities", async (request, reply) => {
+    const user = await currentUser(ctx, request);
+    if (!user) return sendError(reply, 401, "unauthorized");
+    const rows = await listCities(ctx.db, ctx.worldId);
+    return reply.send(rows.map((c) => ({ ...c, maxHouses: BALANCE.city.maxHouses })) satisfies WorldCityView[]);
+  });
+
   app.post("/api/world/join", async (request, reply) => {
     const user = await currentUser(ctx, request);
     if (!user) return sendError(reply, 401, "unauthorized");
     const body = joinRequestSchema.safeParse(request.body);
     if (!body.success) return sendError(reply, 400, "invalid_request");
-    const joined = await joinWorld(ctx.db, ctx.worldId, user.id, body.data.houseName, ctx.clock.now());
-    if (!joined) return sendError(reply, 409, "already_joined");
+    const joined = await joinWorld(ctx.db, ctx.worldId, user.id, body.data.houseName, ctx.clock.now(), body.data.cityId);
+    if (!joined.ok) return sendError(reply, joined.error === "not_found" ? 404 : 409, joined.error);
     ctx.hub.publish({ cityId: joined.cityId, city: ["city", "treasury"] });
     return reply.send(await me(user.id, user.username));
   });

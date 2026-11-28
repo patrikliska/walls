@@ -5,13 +5,18 @@ import type {
   CityView,
   CouncilView,
   Credentials,
+  DefenseRequest,
   HouseView,
   JoinRequest,
   MarketView,
   MeView,
   OrderPlacedView,
   OrderRequest,
+  RetinueRequest,
+  SiegeView,
   TreasuryView,
+  WarView,
+  WorldCityView,
 } from "@hradby/shared";
 
 export class ApiRequestError extends Error {
@@ -47,6 +52,7 @@ export const api = {
   login: (body: Credentials) => request<MeView>("/api/auth/login", send("POST", body)),
   logout: () => request<void>("/api/auth/logout", send("POST")),
   join: (body: JoinRequest) => request<MeView>("/api/world/join", send("POST", body)),
+  worldCities: () => request<WorldCityView[]>("/api/world/cities"),
 
   city: () => request<CityView>("/api/city"),
   house: () => request<HouseView>("/api/house"),
@@ -62,4 +68,11 @@ export const api = {
   propose: (action: ProposalAction) => request<{ id: string }>("/api/council/proposals", send("POST", action)),
   vote: (proposalId: string, choice: VoteChoice) =>
     request<{ resolved: boolean }>(`/api/council/proposals/${proposalId}/vote`, send("POST", { choice })),
+
+  war: () => request<WarView>("/api/war"),
+  siege: (campaignId: string) => request<SiegeView>(`/api/war/sieges/${campaignId}`),
+  retinue: (body: RetinueRequest) => request<HouseView>("/api/house/retinue", send("POST", body)),
+  defense: (body: DefenseRequest) => request<HouseView>("/api/house/defense", send("POST", body)),
+  contribute: (campaignId: string, men: number) =>
+    request<{ men: number }>(`/api/war/campaigns/${campaignId}/contribution`, send("POST", { men })),
 };

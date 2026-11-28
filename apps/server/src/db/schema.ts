@@ -1,6 +1,29 @@
-import { BALANCE, GATE_SIDES, type FortificationTarget, type GateSide, type ProposalAction, type ResourceId } from "@hradby/rules";
+import {
+  BALANCE,
+  DEFENSE_POSTS,
+  GATE_SIDES,
+  type FortificationTarget,
+  type GateSide,
+  type ProposalAction,
+  type ResourceId,
+  type SiegeLog,
+  type SiegeResult,
+} from "@hradby/rules";
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  unique,
+  uuid,
+  type AnyPgColumn,
+} from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -58,6 +81,9 @@ export const cities = pgTable("cities", {
     .default(Object.fromEntries(GATE_SIDES.map((side) => [side, BALANCE.fortifications.startLevel])) as Record<GateSide, number>),
   /** Walls or a gate being raised, if any. */
   fortificationWork: jsonb("fortification_work").$type<{ target: FortificationTarget; completesAt: number } | null>(),
+  /** The city this one is a vassal of. */
+  overlordCityId: uuid("overlord_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
+  vassalSince: timestamp("vassal_since", { withTimezone: true }),
   ...timestamps,
 });
 
@@ -73,7 +99,14 @@ export const houses = pgTable(
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     district: integer("district").notNull(),
+    /** Men of the retinue at home. */
     retinue: integer("retinue").notNull(),
+    /** Men of the retinue away on a campaign. */
+    retinueAway: integer("retinue_away").notNull().default(0),
+    /** Where the retinue stands during a siege. */
+    defensePost: text("defense_post", { enum: DEFENSE_POSTS }).notNull().default("wall"),
+    /** Whether the retinue joins a sortie. */
+    sortie: boolean("sortie").notNull().default(false),
     /** Amounts as of settled_at; current amounts are computed on read (architecture rule 3). */
     resources: jsonb("resources").$type<Record<ResourceId, number>>().notNull(),
     settledAt: timestamp("settled_at", { withTimezone: true }).notNull(),
@@ -230,4 +263,52 @@ export const votes = pgTable(
     castAt: timestamp("cast_at", { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.proposalId, t.houseId] })],
+);
+
+/** An attack approved by a city's council, from mustering to the army's return; it holds the siege log. */
+export const campaigns = pgTable(
+  "campaigns",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    /** The attacking city. */
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    targetCityId: uuid("target_city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    gate: text("gate").$type<GateSide>().notNull(),
+    status: text("status", { enum: ["mustering", "marching", "besieging", "returning", "done", "disbanded"] }).notNull(),
+    /** Seed of the siege simulation (architecture rule 6). */
+    seed: integer("seed").notNull(),
+    departsAt: timestamp("departs_at", { withTimezone: true }).notNull(),
+    arrivesAt: timestamp("arrives_at", { withTimezone: true }),
+    assaultAt: timestamp("assault_at", { withTimezone: true }),
+    returnsAt: timestamp("returns_at", { withTimezone: true }),
+    outcome: text("outcome", { enum: ["victory", "defeat", "peace"] }),
+    log: jsonb("log").$type<SiegeLog>(),
+    /** Losses and damage, as the simulation returned them. */
+    result: jsonb("result").$type<Omit<SiegeResult, "log">>(),
+    loot: jsonb("loot").$type<Record<ResourceId, number>>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("campaigns_city_status_idx").on(t.cityId, t.status), index("campaigns_target_status_idx").on(t.targetCityId, t.status)],
+);
+
+/** Men a house pledged to a campaign; `survivors` is set once the siege is over. */
+export const campaignContributions = pgTable(
+  "campaign_contributions",
+  {
+    worldId: worldId(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campaigns.id, { onDelete: "cascade" }),
+    houseId: uuid("house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    men: integer("men").notNull(),
+    survivors: integer("survivors"),
+  },
+  (t) => [primaryKey({ columns: [t.campaignId, t.houseId] })],
 );

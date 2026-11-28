@@ -21,6 +21,7 @@ export function startingHouseState(
     resources: withResources(BALANCE.house.startingResources),
     settledAt: now,
     retinue: BALANCE.house.startingRetinue,
+    away: 0,
     buildings,
     taxRate,
     taxOwed: emptyResources(),
