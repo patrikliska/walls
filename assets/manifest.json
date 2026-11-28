@@ -916,7 +916,7 @@
     {
       "id": "mill-1-own",
       "type": "building",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na grain windmill: a tall tapering tower of stone and timber with four big latticed wooden sails and a small cap roof, sacks of flour at its door, no water wheel and no water, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -958,7 +958,7 @@
     {
       "id": "mill-2-own",
       "type": "building",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na grain windmill: a tall tapering tower of stone and timber with four big latticed wooden sails and a small cap roof, sacks of flour at its door, no water wheel and no water, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1000,7 +1000,7 @@
     {
       "id": "mill-3-own",
       "type": "building",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na grain windmill: a tall tapering tower of stone and timber with four big latticed wooden sails and a small cap roof, sacks of flour at its door, no water wheel and no water, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1042,7 +1042,7 @@
     {
       "id": "mill-4-own",
       "type": "building",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na grain windmill: a tall tapering tower of stone and timber with four big latticed wooden sails and a small cap roof, sacks of flour at its door, no water wheel and no water, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1084,7 +1084,7 @@
     {
       "id": "mill-5-own",
       "type": "building",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building standing directly on the ground, clean readable silhouette, transparent background all around. No base, no plot, no soil slab, no ground tile and no lawn under it; at most a few small bushes, barrels or a short fence hugging its walls. No other buildings.\na grain windmill: a tall tapering tower of stone and timber with four big latticed wooden sails and a small cap roof, sacks of flour at its door, no water wheel and no water, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -2431,71 +2431,76 @@
     {
       "id": "wall-1",
       "type": "wall",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne short straight section of a crenellated city wall, about as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, both ends cut off flat and straight so sections can be placed end to end, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is rough grey stone with simple square merlons.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a crenellated city wall, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, with many small, evenly spaced merlons all the same size along its whole length, a plain even stone face without brackets, windows or buttresses, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is rough grey stone with simple square merlons.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/wall-1.png",
       "trim": true,
-      "maxSize": 384,
+      "maxSize": 512,
       "referenceId": "gate-1",
+      "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
     {
       "id": "wall-2",
       "type": "wall",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne short straight section of a crenellated city wall, about as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, both ends cut off flat and straight so sections can be placed end to end, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is grey stone with neat square merlons.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a crenellated city wall, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, with many small, evenly spaced merlons all the same size along its whole length, a plain even stone face without brackets, windows or buttresses, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is grey stone with neat square merlons.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/wall-2.png",
       "trim": true,
-      "maxSize": 384,
+      "maxSize": 512,
       "referenceId": "gate-2",
+      "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
     {
       "id": "wall-3",
       "type": "wall",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne short straight section of a crenellated city wall, about as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, both ends cut off flat and straight so sections can be placed end to end, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is dressed light grey stone with crenellations and a wooden walkway roof edge.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a crenellated city wall, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, with many small, evenly spaced merlons all the same size along its whole length, a plain even stone face without brackets, windows or buttresses, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is dressed light grey stone with crenellations and a wooden walkway roof edge.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/wall-3.png",
       "trim": true,
-      "maxSize": 384,
+      "maxSize": 512,
       "referenceId": "gate-3",
+      "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
     {
       "id": "wall-4",
       "type": "wall",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne short straight section of a crenellated city wall, about as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, both ends cut off flat and straight so sections can be placed end to end, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is dressed light grey stone with crenellations and small arrow slits.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a crenellated city wall, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, with many small, evenly spaced merlons all the same size along its whole length, a plain even stone face without brackets, windows or buttresses, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is dressed light grey stone with crenellations and small arrow slits.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/wall-4.png",
       "trim": true,
-      "maxSize": 384,
+      "maxSize": 512,
       "referenceId": "gate-4",
+      "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
     {
       "id": "wall-5",
       "type": "wall",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne short straight section of a crenellated city wall, about as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, both ends cut off flat and straight so sections can be placed end to end, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is fine light grey ashlar stone with crenellations, arrow slits and a decorative cornice.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a crenellated city wall, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis, with many small, evenly spaced merlons all the same size along its whole length, a plain even stone face without brackets, windows or buttresses, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it. It is fine light grey ashlar stone with crenellations, arrow slits and a decorative cornice.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/wall-5.png",
       "trim": true,
-      "maxSize": 384,
+      "maxSize": 512,
       "referenceId": "gate-5",
+      "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
     {
@@ -2535,6 +2540,20 @@
         "height": 1024
       },
       "path": "apps/client/public/assets/map/decor-tree-3.png",
+      "trim": true,
+      "maxSize": 256,
+      "referencePath": "assets/reference/concept-valley.png",
+      "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
+    },
+    {
+      "id": "decor-bridge",
+      "type": "decor",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single short sturdy wooden plank bridge with low wooden railings on both sides, its planks running from the lower left to the upper right of the image, resting on two small stone abutments, empty, no water and no ground.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/decor-bridge.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2625,20 +2644,6 @@
       "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
     },
     {
-      "id": "decor-reeds-1",
-      "type": "decor",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single a small clump of green reeds and cattails.",
-      "size": {
-        "width": 1024,
-        "height": 1024
-      },
-      "path": "apps/client/public/assets/map/decor-reeds-1.png",
-      "trim": true,
-      "maxSize": 256,
-      "referencePath": "assets/reference/concept-valley.png",
-      "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
-    },
-    {
       "id": "decor-construction",
       "type": "decor",
       "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single building site of a small house: a half-built timber frame on a stone foundation, wooden scaffolding with ladders, a small wooden treadwheel crane, stacks of planks and cut stone blocks.",
@@ -2695,18 +2700,18 @@
       "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
     },
     {
-      "id": "ground-water",
+      "id": "ground-moat",
       "type": "ground",
-      "prompt": "Seamless tileable ground texture for a cozy, friendly mobile city-building game, seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects. Soft and calm: smooth painted gradients with only gentle, large-scale variation, low contrast, little fine detail, no individual grass blades, no flowers, no clutter: calm clear turquoise water of a castle moat with soft gentle ripples and a few soft light highlights.",
+      "prompt": "Seamless tileable texture of a straight castle moat seen exactly from above, flat orthographic top-down view, no perspective, no horizon, even soft lighting. The water channel runs straight from the left edge to the right edge and fills the middle half of the image height: calm deep teal-green water, darker along its edges, a few soft ripples and lily pads. Along both sides a narrow bank of rounded grey stones edged with lush grass and a few reeds, the top and bottom quarters of the image plain soft green grass. Tileable left to right.",
       "size": {
-        "width": 1024,
+        "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-water.png",
+      "path": "apps/client/public/assets/map/ground-moat.png",
       "background": "opaque",
-      "maxSize": 512,
+      "maxSize": 768,
       "referencePath": "assets/reference/concept-valley.png",
-      "referenceNote": "Match only the color and painting style of the water in the reference image; the result is a flat top-down texture."
+      "referenceNote": "Match only the colors and painting style of the moat and grass in the reference image; the result is a flat top-down texture."
     }
   ]
 }

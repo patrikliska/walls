@@ -13,7 +13,7 @@ export const DECOR_KINDS = [
   "bush-2",
   "rock-1",
   "flowers-1",
-  "reeds-1",
+  "bridge",
   "construction",
   "fountain",
   "stall",

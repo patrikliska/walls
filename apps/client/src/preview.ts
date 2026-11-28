@@ -10,6 +10,7 @@ import { generateCityLayout } from "@hradby/rules";
 import type { BuildingView, CityView, PlotView } from "@hradby/shared";
 import { MapView } from "./map/MapView.ts";
 import { hash } from "./map/scenery.ts";
+import * as style from "./map/style.ts";
 
 const params = new URLSearchParams(location.search);
 const fill = Number(params.get("fill") ?? 0.8);
@@ -76,6 +77,6 @@ if (host) {
     });
   draw();
   window.addEventListener("resize", () => map.resize());
-  // For driving the camera from the console: map.reset(), map.zoom(2), map.focusOn(12, 12).
-  Object.assign(window, { map });
+  // From the console: map.reset(), map.zoom(2), map.focusOn(12, 12); change style.WALL_TILE.height, then redraw().
+  Object.assign(window, { map, style, redraw: draw });
 }

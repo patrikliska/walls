@@ -5,7 +5,7 @@ import { DECOR_KINDS, type DecorKind } from "./scenery.ts";
  * Generated art for the city map (see assets/manifest.json). Anything missing stays undefined,
  * and the map draws its placeholder shape instead.
  */
-export const GROUND_KINDS = ["grass", "lawn", "street", "road", "square", "water"] as const;
+export const GROUND_KINDS = ["grass", "lawn", "street", "road", "square", "moat"] as const;
 export type GroundKind = (typeof GROUND_KINDS)[number];
 
 /** Walls, gates and towers have this many levels. */

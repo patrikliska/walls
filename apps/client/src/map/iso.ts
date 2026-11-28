@@ -99,6 +99,23 @@ export function groundTexture(size: number, cells: number, m: IsoMetrics = METRI
 }
 
 /**
+ * Lays a texture flat on the ground through a mapping from texture pixels (u, v) to grid points:
+ * grid = origin + u·along + v·across. Returns the texture-to-screen matrix.
+ */
+export function groundMapping(origin: Point, along: Point, across: Point, m: IsoMetrics = METRICS): Affine {
+  const hw = m.tileW / 2;
+  const hh = m.tileH / 2;
+  return {
+    a: hw * (along.x - along.y),
+    b: hh * (along.x + along.y),
+    c: hw * (across.x - across.y),
+    d: hh * (across.x + across.y),
+    tx: hw * (origin.x - origin.y),
+    ty: hh * (origin.x + origin.y),
+  };
+}
+
+/**
  * Stands a seamless wall tile (its foot level, at row `footV` of an image `textureHeight` pixels tall) upright along
  * a wall running along the x axis, or mirrored along the y axis, repeating sideways. The tile's foot at u = 0 lands
  * on `origin`, and the whole image is `height` map units tall on screen, `stretch` times taller than wide.

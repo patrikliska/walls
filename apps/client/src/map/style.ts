@@ -47,14 +47,24 @@ export const GATE_HEIGHT = 1.15;
 /** Walls and gates grow this much per level above the first. */
 export const FORTIFICATION_GROWTH = 0.18;
 /** One copy of a ground texture covers this many cells each way. */
-export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2, water: 2 } as const;
+export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2 } as const;
 /** Forest around the map, this many cells deep, so the map never ends in an empty background. */
 export const FOREST_BELT = 14;
 /**
- * The moat runs along the outside of the walls, from `inner` to `outer` cells beyond the wall's middle line;
- * `bank` is the width of its earthen edge in screen pixels.
+ * The moat runs along the outside of the walls, from `inner` to `outer` cells beyond the wall's middle line, so a
+ * strip of grass stays between the foot of the wall and the water. Of the painted moat image only `band` (shares
+ * of its height: the stone banks and the water between) is used; one copy runs `cells` cells along the wall.
+ * The bridge before each gate is `bridge` cells wide.
  */
-export const MOAT = { inner: 0.2, outer: 0.66, bank: 3 };
+export const MOAT = {
+  inner: 0.32,
+  outer: 0.9,
+  band: [0.235, 0.715] as const,
+  cells: 3,
+  bridge: 1.5,
+  bridgeShift: 0.22,
+  tint: 0xeef1e2,
+};
 /**
  * Building sprites: width in cell widths at level 1, growing by `growth` per level; the bottom of the image
  * stands this far (`margin`, in cells) inside the plot's front corner. Tuned by eye against the generated images.
@@ -71,7 +81,6 @@ export const DECOR_WIDTH: Record<string, number> = {
   bush: 0.3,
   rock: 0.28,
   flowers: 0.2,
-  reeds: 0.22,
   construction: 0.8,
   fountain: 1.05,
   stall: 0.5,
@@ -92,7 +101,7 @@ export const ROAD_WIDTH = 1.2;
  * front face stands this many cells out from the middle of its cells. `overhang`: runs reach this far under
  * the towers and gates at their ends, so no cut end shows. Tuned by eye against the generated images.
  */
-export const WALL_TILE = { height: 2.3, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
+export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
 /**
  * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
  * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.

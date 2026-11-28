@@ -11,6 +11,7 @@ import {
   box,
   depth,
   diamond,
+  groundMapping,
   groundTexture,
   roof,
   silhouette,
@@ -77,7 +78,7 @@ function overlap(a: Footprint, b: Footprint): Footprint | null {
 
 /** The ground as textured areas: meadow, the lawn inside the walls, roads, streets and the square. */
 function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
-  const paint = (f: Footprint, kind: GroundKind, fallback: number) => {
+  const paint = (f: Footprint, kind: Exclude<GroundKind, "moat">, fallback: number) => {
     const texture = art.ground[kind];
     if (!texture) {
       g.poly(area(f)).fill(fallback);
@@ -111,67 +112,68 @@ function drawSquare(objects: Container, shadows: Container, layout: CityView["la
 }
 
 /**
- * A moat around the outside of the walls (see MOAT), with an earthen bank, wooden bridges where the streets
- * cross it and reeds here and there along its outer bank.
+ * A moat around the outside of the walls (see MOAT): a painted strip of water between stone and grass banks,
+ * a little away from the foot of the walls, with a wooden bridge before each gate.
  */
 function drawMoat(g: Graphics, objects: Container, layout: CityView["layout"], art: MapArt) {
-  const water = art.ground.water;
-  if (!water) return;
+  const moat = art.ground.moat;
+  if (!moat) return;
   const near = layout.inner.x - 0.5;
   const far = layout.inner.x + layout.inner.w + 0.5;
-  const strips = (from: number, to: number): Footprint[] => [
-    { x0: near - to, y0: near - to, x1: far + to, y1: near - from },
-    { x0: near - to, y0: far + from, x1: far + to, y1: far + to },
-    { x0: near - to, y0: near - to, x1: near - from, y1: far + to },
-    { x0: far + from, y0: near - to, x1: far + to, y1: far + to },
+  // The ring between the inner and outer edge, cut into four sides with mitred corners; each side lays the painted
+  // moat strip along itself, its band of stones and water (MOAT.band of the image's height) across the moat.
+  const c = layout.size / 2;
+  const half = (far - near) / 2;
+  const ri = half + MOAT.inner;
+  const ro = half + MOAT.outer;
+  const vTop = MOAT.band[0] * moat.height;
+  const across = (ro - ri) / ((MOAT.band[1] - MOAT.band[0]) * moat.height);
+  const along = MOAT.cells / moat.width;
+  const sides = [
+    // [corners of the side in grid units, origin of the strip, along, across]
+    { at: [c - ri, c + ri, c + ri, c + ri, c + ro, c + ro, c - ro, c + ro], o: { x: 0, y: c + ri }, u: { x: 1, y: 0 }, v: { x: 0, y: 1 } },
+    { at: [c - ri, c - ri, c + ri, c - ri, c + ro, c - ro, c - ro, c - ro], o: { x: 0, y: c - ri }, u: { x: 1, y: 0 }, v: { x: 0, y: -1 } },
+    { at: [c + ri, c - ri, c + ri, c + ri, c + ro, c + ro, c + ro, c - ro], o: { x: c + ri, y: 0 }, u: { x: 0, y: 1 }, v: { x: 1, y: 0 } },
+    { at: [c - ri, c - ri, c - ri, c + ri, c - ro, c + ro, c - ro, c - ro], o: { x: c - ri, y: 0 }, u: { x: 0, y: 1 }, v: { x: -1, y: 0 } },
   ];
-  const bank = MOAT.bank / (METRICS.tileH / 2);
-  for (const f of strips(MOAT.inner - bank, MOAT.outer + bank)) g.poly(area(f)).fill(0x6f7f3c);
-  const fill = {
-    texture: water,
-    matrix: matrix(groundTexture(water.width, GROUND_TEXTURE_CELLS.water)),
-    textureSpace: "global" as const,
-    // Calmer than the painted texture, closer to the concept's moat.
-    color: 0xc4dcd6,
-  };
-  for (const f of strips(MOAT.inner, MOAT.outer)) g.poly(area(f)).fill(fill);
-
-  for (const s of layout.streets) {
-    const alongX = s.w > s.h;
-    for (const [from, to] of [
-      [near - MOAT.outer - bank, near - MOAT.inner + bank],
-      [far + MOAT.inner - bank, far + MOAT.outer + bank],
-    ] as const) {
-      const f = alongX
-        ? { x0: from, y0: s.y + 0.1, x1: to, y1: s.y + s.h - 0.1 }
-        : { x0: s.x + 0.1, y0: from, x1: s.x + s.w - 0.1, y1: to };
-      g.poly(area(f)).fill(0x9b6a3c);
-      // Planks across the bridge.
-      for (let t = 0.15; t < (alongX ? s.h : s.w) - 0.15; t += 0.22) {
-        const a = alongX ? toScreen(from, s.y + 0.1 + t) : toScreen(s.x + 0.1 + t, from);
-        const b = alongX ? toScreen(to, s.y + 0.1 + t) : toScreen(s.x + 0.1 + t, to);
-        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: 0x6e4524, alpha: 0.7 });
-      }
+  for (const side of sides) {
+    const points: number[] = [];
+    for (let i = 0; i < 8; i += 2) {
+      const p = toScreen(side.at[i] ?? 0, side.at[i + 1] ?? 0);
+      points.push(p.x, p.y);
     }
+    const t = groundMapping(
+      { x: side.o.x - side.v.x * vTop * across, y: side.o.y - side.v.y * vTop * across },
+      { x: side.u.x * along, y: side.u.y * along },
+      { x: side.v.x * across, y: side.v.y * across },
+    );
+    // Tinted less than the land: the water stays clear and bright.
+    g.poly(points).fill({ texture: moat, matrix: matrix(t), textureSpace: "global", color: MOAT.tint });
   }
 
-  // Reeds on the outer bank, now and then, clear of the bridges.
-  const onStreet = (x: number, y: number) => layout.streets.some((s) => inRect(Math.floor(x), Math.floor(y), s));
-  for (let k = Math.floor(near - 1); k <= far + 1; k++) {
-    for (const [side, line] of [
-      [0, near - MOAT.outer + 0.02],
-      [1, far + MOAT.outer - 0.02],
-    ] as const) {
-      for (const alongX of [true, false]) {
-        const r = hash(k, side, alongX ? 501 : 502);
-        if (r > 0.3) continue;
-        const along = k + hash(k, side, 503);
-        const [x, y] = alongX ? [along, line] : [line, along];
-        if (along < near - MOAT.outer || along > far + MOAT.outer || onStreet(x, y)) continue;
-        const sprite = decorSprite(art, { kind: "reeds-1", x, y, scale: 0.8 + r, flip: r < 0.15 }, null);
-        if (sprite) objects.addChild(sprite);
-      }
-    }
+  // A wooden bridge where each street crosses the moat.
+  const bridge = art.decor.bridge;
+  if (!bridge) return;
+  const mid = (MOAT.inner + MOAT.outer) / 2;
+  for (const gate of layout.gates) {
+    const alongX = gate.rect.w > gate.rect.h;
+    const gx = gate.rect.x + gate.rect.w / 2;
+    const gy = gate.rect.y + gate.rect.h / 2;
+    const out = gate.side === "north" || gate.side === "west" ? -1 : 1;
+    // The gate stands on the wall's middle line; the moat's middle lies `mid` beyond it.
+    // The gate's passage sits a little off the middle of its sprite, along the wall.
+    const x = alongX ? gx + MOAT.bridgeShift : gx + out * mid;
+    const y = alongX ? gy + out * mid : gy + MOAT.bridgeShift;
+    const at = toScreen(x, y);
+    const sprite = new Sprite(bridge);
+    const scale = (MOAT.bridge * METRICS.tileW) / bridge.width;
+    // Painted spanning the y axis; mirrored, it spans the x axis.
+    sprite.scale.set(alongX ? scale : -scale, scale);
+    sprite.anchor.set(0.5, 0.55);
+    sprite.position.set(at.x, at.y);
+    sprite.zIndex = depth(x - 0.5, y - 0.5) + 0.1;
+    sprite.eventMode = "none";
+    objects.addChild(sprite);
   }
 }
 
@@ -592,7 +594,8 @@ export function drawCity({
     if (!texture) continue;
     const { x, y, w, h } = gate.rect;
     const sprite = standing(texture, x + w / 2, y + h / 2, GATE_SPRITE.width, GATE_SPRITE.groundY, w < h);
-    sprite.zIndex = depth(x + w - 1, y + h - 1) + 0.55;
+    // Over the wall cells beside it too, which its towers overlap.
+    sprite.zIndex = depth(x + w - 1, y + h - 1) + 1.35;
     objects.addChild(sprite);
     const foot = toScreen(x + w / 2, y + h / 2);
     shadows.addChild(contactShadow(foot.x, foot.y, GATE_SPRITE.width * METRICS.tileW));
