@@ -30,13 +30,21 @@ export function validateSite(site: number, taken: ReadonlySet<number>): Founding
   return Number.isInteger(site) && site >= 0 && site < BALANCE.world.sites && !taken.has(site) ? null : "site_taken";
 }
 
-/** When a city founded by a player at `foundedAt` can first be attacked; starting cities are never protected. */
-export function protectedUntil(foundedAt: number | null): number | null {
-  return foundedAt === null ? null : foundedAt + BALANCE.world.foundingProtectionMs;
+/**
+ * When a city can be attacked again: after the protection of its founding (by a player, or with its world) and
+ * after the protection that follows its last siege (`lastSiegeAt`, the time of the assault). Null when neither
+ * applies.
+ */
+export function protectedUntil(foundedAt: number | null, lastSiegeAt: number | null = null): number | null {
+  const ends = [
+    foundedAt === null ? null : foundedAt + BALANCE.world.foundingProtectionMs,
+    lastSiegeAt === null ? null : lastSiegeAt + BALANCE.world.siegeProtectionMs,
+  ].filter((t): t is number => t !== null);
+  return ends.length > 0 ? Math.max(...ends) : null;
 }
 
-export function isProtected(foundedAt: number | null, now: number): boolean {
-  const until = protectedUntil(foundedAt);
+export function isProtected(foundedAt: number | null, now: number, lastSiegeAt: number | null = null): boolean {
+  const until = protectedUntil(foundedAt, lastSiegeAt);
   return until !== null && now < until;
 }
 
@@ -70,7 +78,10 @@ export interface RankedCity {
   name: string;
   vassals: number;
   houseCount: number;
-  /** Sum of its houses' scores; breaks ties between cities with as many vassals. */
+  /**
+   * Its houses' average score; breaks ties between cities with as many vassals. An average, not a sum, so a
+   * tie is not simply won by the city with the most houses.
+   */
   score: number;
   rank: number;
 }
@@ -88,7 +99,7 @@ export function rankHouses(houses: readonly HouseContribution[]): RankedHouse[] 
     .map((h, i) => ({ ...h, rank: i + 1 }));
 }
 
-/** The season's winner is the city with the most vassals; ties go to the higher score, then the older site. */
+/** The season's winner is the city with the most vassals; ties go to the higher average score, then the older site. */
 export function rankCities(cities: readonly CityStanding[]): RankedCity[] {
   return cities
     .map((c) => ({
@@ -97,7 +108,7 @@ export function rankCities(cities: readonly CityStanding[]): RankedCity[] {
       site: c.site,
       vassals: c.vassals,
       houseCount: c.houses.length,
-      score: c.houses.reduce((total, h) => total + houseScore(h), 0),
+      score: c.houses.length ? Math.round(c.houses.reduce((total, h) => total + houseScore(h), 0) / c.houses.length) : 0,
     }))
     .toSorted((a, b) => b.vassals - a.vassals || b.score - a.score || a.site - b.site)
     .map(({ site: _site, ...c }, i) => ({ ...c, rank: i + 1 }));

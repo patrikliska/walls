@@ -104,8 +104,8 @@ export const BALANCE = {
   },
   levels: {
     max: 5,
-    costGrowth: 1.6,
-    timeGrowth: 1.5,
+    costGrowth: 2,
+    timeGrowth: 2,
   },
   buildings: {
     field: {
@@ -211,6 +211,12 @@ export const BALANCE = {
   } satisfies Record<BuildingType, BuildingDefinition>,
   treasury: {
     defaultTaxRate: 0.15,
+    /**
+     * Share of the treasury, above what its granaries keep safe, spent on the city's upkeep once a day. Without it
+     * the treasury piled up all season (half a million goods per city in the simulations) and inflated loot.
+     */
+    upkeepShare: 0.05,
+    upkeepIntervalMs: DAY_MS,
   },
   market: {
     /** Prices are whole silver per unit. */
@@ -259,6 +265,11 @@ export const BALANCE = {
     citySpacing: 12,
     /** A city founded by a player cannot be attacked for this long. */
     foundingProtectionMs: 2 * DAY_MS,
+    /**
+     * A city that has been besieged, won or lost, cannot be besieged again for this long, so it can rebuild
+     * (the simulations showed cities conquering each other back and forth every day).
+     */
+    siegeProtectionMs: 3 * DAY_MS,
     cityNameMinLength: 2,
     cityNameMaxLength: 30,
   },
@@ -277,6 +288,8 @@ export const BALANCE = {
     maxRounds: 30,
     /** Attackers flee once they are down to this share of the men who arrived. */
     routShare: 0.25,
+    /** Once the gate is down, defenders give up when they are down to this share of their men; the city falls. */
+    defenderYieldShare: 0.35,
     /** Men killed per round per unit of strength. */
     lethality: 0.12,
     /** Losses of a round vary by this share up or down. */
@@ -284,7 +297,7 @@ export const BALANCE = {
     /** Strength added to every man of a city per level of its barracks. */
     barracksBonusPerLevel: 0.1,
     /** Strength added to wall defenders per wall level. */
-    wallBonusPerLevel: 0.25,
+    wallBonusPerLevel: 0.15,
     /** Share of the attackers' blows that reach men on the wall and at the gate. */
     wallCover: 0.4,
     gateHpPerLevel: 100,

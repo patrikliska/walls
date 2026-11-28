@@ -13,7 +13,7 @@ import { ProductionStrip } from "./components/ProductionStrip.tsx";
 import { SiegeCard } from "./components/SiegeCard.tsx";
 import { SiegeReplay, replayOverlay } from "./components/SiegeReplay.tsx";
 import { TopBar } from "./components/TopBar.tsx";
-import { Button } from "./components/ui.tsx";
+import { ActionError, Button } from "./components/ui.tsx";
 import { WarPanel } from "./components/WarPanel.tsx";
 import { t } from "./i18n/index.ts";
 import type { SiegeOverlay } from "./map/drawCity.ts";
@@ -149,6 +149,7 @@ function Game({ onLogout }: { onLogout: () => void }) {
         </main>
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
           <SiegeCard house={house} />
+          <ActionError />
           <div role="tablist" className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-card p-1">
             {TABS.map((id) => (
               <button

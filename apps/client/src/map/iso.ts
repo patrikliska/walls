@@ -54,17 +54,104 @@ export interface BoxFaces {
   right: number[];
 }
 
-/** The three visible faces of a box on a cell, from `base` up to `height` units. */
-export function box(x: number, y: number, inset: number, height: number, m: IsoMetrics = METRICS, base = 0): BoxFaces {
-  const x0 = x + inset;
-  const y0 = y + inset;
-  const x1 = x + 1 - inset;
-  const y1 = y + 1 - inset;
+/** A rectangle on the grid, from corner (x0, y0) to corner (x1, y1). */
+export interface Footprint {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** The three visible faces of an upright block on any footprint, from `base` up to `height` units. */
+export function prism(f: Footprint, height: number, base = 0, m: IsoMetrics = METRICS): BoxFaces {
+  const { x0, y0, x1, y1 } = f;
   return {
-    top: diamond(x, y, inset, height, m),
+    top: flat([toScreen(x0, y0, m, height), toScreen(x1, y0, m, height), toScreen(x1, y1, m, height), toScreen(x0, y1, m, height)]),
     left: flat([toScreen(x0, y1, m, height), toScreen(x1, y1, m, height), toScreen(x1, y1, m, base), toScreen(x0, y1, m, base)]),
     right: flat([toScreen(x1, y0, m, height), toScreen(x1, y1, m, height), toScreen(x1, y1, m, base), toScreen(x1, y0, m, base)]),
   };
+}
+
+/** The three visible faces of a box on a cell, from `base` up to `height` units. */
+export function box(x: number, y: number, inset: number, height: number, m: IsoMetrics = METRICS, base = 0): BoxFaces {
+  return prism({ x0: x + inset, y0: y + inset, x1: x + 1 - inset, y1: y + 1 - inset }, height, base, m);
+}
+
+/** The outline of a grid rectangle on the ground, e.g. a street or the square. */
+export function area(f: Footprint, m: IsoMetrics = METRICS): number[] {
+  return prism(f, 0, 0, m).top;
+}
+
+/** An affine map from texture pixels (u, v) to the screen, as PixiJS takes it: x = a·u + c·v + tx, y = b·u + d·v + ty. */
+export interface Affine {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  tx: number;
+  ty: number;
+}
+
+/** Lays a square texture of `size` pixels flat on the ground, one copy covering `cells` × `cells` cells. */
+export function groundTexture(size: number, cells: number, m: IsoMetrics = METRICS): Affine {
+  const k = cells / size;
+  return { a: (k * m.tileW) / 2, b: (k * m.tileH) / 2, c: (-k * m.tileW) / 2, d: (k * m.tileH) / 2, tx: 0, ty: 0 };
+}
+
+/**
+ * The mapping that puts image points `a` and `b` on screen points `p` and `q`, keeping vertical lines vertical and
+ * the image's height unstretched: a uniform scale (mirrored when q lies left of p) plus whatever slight vertical
+ * shear the painting needs to lie at the exact isometric slope.
+ */
+export function spriteBetween(a: Point, b: Point, p: Point, q: Point): Affine {
+  const du = b.x - a.x;
+  const sx = (q.x - p.x) / du;
+  const d = Math.abs(sx);
+  const sy = (q.y - p.y - d * (b.y - a.y)) / du;
+  return { a: sx, b: sy, c: 0, d, tx: p.x - sx * a.x, ty: p.y - sy * a.x - d * a.y };
+}
+
+/**
+ * Lays a texture flat on the ground through a mapping from texture pixels (u, v) to grid points:
+ * grid = origin + u·along + v·across. Returns the texture-to-screen matrix.
+ */
+export function groundMapping(origin: Point, along: Point, across: Point, m: IsoMetrics = METRICS): Affine {
+  const hw = m.tileW / 2;
+  const hh = m.tileH / 2;
+  return {
+    a: hw * (along.x - along.y),
+    b: hh * (along.x + along.y),
+    c: hw * (across.x - across.y),
+    d: hh * (across.x + across.y),
+    tx: hw * (origin.x - origin.y),
+    ty: hh * (origin.x + origin.y),
+  };
+}
+
+/**
+ * Stands a seamless wall tile (its foot level, at row `footV` of an image `textureHeight` pixels tall) upright along
+ * a wall running along the x axis, or mirrored along the y axis, repeating sideways. The tile's foot at u = 0 lands
+ * on `origin`, and the whole image is `height` map units tall on screen, `stretch` times taller than wide.
+ * Every pixel step along the tile drops half a pixel, the isometric slope.
+ */
+export function wallTexture(
+  alongX: boolean,
+  origin: Point,
+  textureHeight: number,
+  footV: number,
+  height: number,
+  stretch: number,
+  m: IsoMetrics = METRICS,
+): Affine {
+  const d = (height * m.unitH) / textureHeight;
+  const across = d / stretch;
+  const b = (across * m.tileH) / m.tileW;
+  return { a: alongX ? across : -across, b, c: 0, d, tx: origin.x, ty: origin.y - d * footV };
+}
+
+/** How many tile pixels one cell of wall takes up. */
+export function wallTileCell(t: Affine, m: IsoMetrics = METRICS): number {
+  return m.tileW / 2 / Math.abs(t.a);
 }
 
 export interface RoofFaces {

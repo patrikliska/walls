@@ -1,5 +1,5 @@
 import { BALANCE, withResources, type GateSide } from "@hradby/rules";
-import type { CityView, CouncilView, HouseView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
+import type { CityView, CouncilView, HouseView, RegionView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cities, houses, plots } from "../src/db/schema.ts";
@@ -220,6 +220,25 @@ describe("sieges", () => {
     const house = await houseOf(a);
     expect(house.away).toBe(0);
     expect(house.retinue).toBe(BALANCE.house.startingRetinue - 1);
+  });
+
+  it("a besieged city cannot be besieged again for a while, even after holding", async () => {
+    await game.db.update(houses).set({ retinue: 12 }).where(eq(houses.id, d.house.id));
+    await game.db.update(cities).set({ wallsLevel: 5 }).where(eq(cities.id, targetCityId));
+    const campaignId = await launch();
+    await pledge(a, campaignId, 1);
+    await advance(W.musterDurationMs + MARCH + W.siegeDurationMs + MARCH);
+    const siegeAt = (await get<SiegeView>(d, `/api/war/sieges/${campaignId}`)).campaign.assaultAt ?? 0;
+
+    const again = { type: "campaign", targetCityId, gate: "north" };
+    expect((await a.request("POST", "/api/council/proposals", again)).json()).toEqual({ error: "target_protected" });
+    const region = await get<RegionView>(a, "/api/world/region");
+    expect(region.cities.find((c) => c.id === targetCityId)?.protectedUntil).toBe(
+      siegeAt + BALANCE.world.siegeProtectionMs,
+    );
+
+    await advance(siegeAt + BALANCE.world.siegeProtectionMs - game.clock.now());
+    expect((await a.request("POST", "/api/council/proposals", again)).statusCode).toBe(200);
   });
 
   it("accepting peace ends the siege without a battle", async () => {

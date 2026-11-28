@@ -7,6 +7,7 @@ import { EventScheduler } from "./events/queue.ts";
 import { CouncilService, councilEventHandlers } from "./game/council.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
+import { upkeepEventHandlers } from "./game/upkeep.ts";
 import { WarService, warEventHandlers } from "./game/war.ts";
 import { WorldService, seasonEventHandlers } from "./game/world.ts";
 import { LiveHub } from "./live/hub.ts";
@@ -26,6 +27,7 @@ const scheduler: EventScheduler = new EventScheduler(
     ...councilEventHandlers(notifyScheduler),
     ...warEventHandlers(notifyScheduler),
     ...seasonEventHandlers(notifyScheduler),
+    ...upkeepEventHandlers(notifyScheduler),
   },
   (error) => console.error(error),
   (change) => hub.publish(change),

@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { box, depth, diamond, fit, mapBounds, silhouette, toGrid, toScreen, zoomAt } from "../src/map/iso.ts";
+import {
+  area,
+  box,
+  depth,
+  diamond,
+  fit,
+  groundTexture,
+  mapBounds,
+  prism,
+  silhouette,
+  toGrid,
+  toScreen,
+  wallTexture,
+  wallTileCell,
+  zoomAt,
+  type Affine,
+} from "../src/map/iso.ts";
+import { forLevel } from "../src/map/art.ts";
 import { shapeAt } from "../src/map/style.ts";
 
 describe("isometric projection", () => {
@@ -36,6 +53,34 @@ describe("isometric projection", () => {
     expect(Math.max(...ys)).toBe(toScreen(1, 1, undefined, 0.5).y);
   });
 
+  it("lays textures flat on the ground", () => {
+    const apply = (t: Affine, u: number, v: number) => ({ x: t.a * u + t.c * v + t.tx, y: t.b * u + t.d * v + t.ty });
+    // One copy of a 600 px texture covers 3 × 3 cells of ground.
+    const ground = groundTexture(600, 3);
+    expect(apply(ground, 600, 0)).toEqual(toScreen(3, 0));
+    expect(apply(ground, 600, 600)).toEqual(toScreen(3, 3));
+  });
+
+  it("stands a wall tile on its foot and runs it along the wall at the isometric slope", () => {
+    const apply = (t: Affine, u: number, v: number) => ({ x: t.a * u + t.c * v + t.tx, y: t.b * u + t.d * v + t.ty });
+    const origin = toScreen(3, 5.5);
+    // A 100 px tall tile with its foot at row 98, two map units tall, twice as tall as wide.
+    const alongX = wallTexture(true, origin, 100, 98, 2, 2);
+    expect(apply(alongX, 0, 98)).toEqual(origin);
+    expect(apply(alongX, 0, 0).y).toBeCloseTo(origin.y - (98 / 100) * 2 * 32);
+    // One cell further along the wall is one cell further along x, on the ground.
+    const cell = wallTileCell(alongX);
+    expect(apply(alongX, cell, 98)).toEqual(toScreen(4, 5.5));
+    // Along y the tile is mirrored and still follows the grid.
+    const alongY = wallTexture(false, origin, 100, 98, 2, 2);
+    expect(apply(alongY, wallTileCell(alongY), 98)).toEqual(toScreen(3, 6.5));
+  });
+
+  it("outlines any rectangle of cells, a single cell being its diamond", () => {
+    expect(area({ x0: 0, y0: 0, x1: 1, y1: 1 })).toEqual(diamond(0, 0));
+    expect(prism({ x0: 0, y0: 0, x1: 2, y1: 1 }, 1).top).toHaveLength(8);
+  });
+
   it("draws cells further back first", () => {
     expect(depth(2, 3)).toBeLessThan(depth(3, 3));
   });
@@ -63,6 +108,17 @@ describe("camera", () => {
     expect((300 - zoomed.x) / zoomed.scale).toBeCloseTo((300 - camera.x) / camera.scale);
     expect((200 - zoomed.y) / zoomed.scale).toBeCloseTo((200 - camera.y) / camera.scale);
     expect(zoomAt(camera, 100, 0, 0, { min: 0.5, max: 4 }).scale).toBe(4);
+  });
+});
+
+describe("map art", () => {
+  it("falls back to the highest level below that has art", () => {
+    const one = { label: "one" } as never;
+    const three = { label: "three" } as never;
+    expect(forLevel([one, undefined, three], 3)).toBe(three);
+    expect(forLevel([one, undefined, three], 2)).toBe(one);
+    expect(forLevel([one, undefined, three], 5)).toBe(three);
+    expect(forLevel([], 1)).toBeUndefined();
   });
 });
 

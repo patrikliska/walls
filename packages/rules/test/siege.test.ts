@@ -118,6 +118,18 @@ describe("simulateSiege", () => {
   });
 });
 
+describe("a fallen city", () => {
+  it("is not wiped out: its defenders give up while some are left", () => {
+    const defenders = [{ houseId: "d1", men: 40, post: "fire" as const, sortie: false }];
+    for (let seed = 1; seed <= 20; seed++) {
+      const result = simulateSiege(input({ seed, attackers: [{ houseId: "a1", men: 300 }], defenders }));
+      expect(result.winner).toBe("attackers");
+      expect(result.log.rounds.at(-1)?.defenders.fire).toBeGreaterThan(0);
+      expect(result.defenderLosses.d1 ?? 0).toBeLessThan(40);
+    }
+  });
+});
+
 describe("siegeTargets", () => {
   it("orders rural buildings at the gate and city buildings by distance to it", () => {
     const layout = generateCityLayout();

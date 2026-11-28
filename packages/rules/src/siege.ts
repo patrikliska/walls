@@ -99,6 +99,7 @@ function takeLosses(groups: readonly { men: number }[], count: number, ledger: R
 /**
  * Plays out a siege (architecture rule 6): pure and deterministic, the same input and seed always give the same log.
  * Order of events: the sortie, the ravaging of rural plots at the gate, the assault on the gate, the fight inside.
+ * Inside, the defenders give up once few of them are left: a defeated city is not destroyed.
  */
 export function simulateSiege(input: SiegeInput): SiegeResult {
   const w = BALANCE.war;
@@ -119,6 +120,7 @@ export function simulateSiege(input: SiegeInput): SiegeResult {
   const wallMult = 1 + w.wallBonusPerLevel * input.wallsLevel;
 
   const initialAttackers = sum(attackers);
+  const initialDefenders = sum(defenders);
   const routed = () => sum(attackers) < Math.max(1, initialAttackers * w.routShare);
   const at = (post: DefensePost) => defenders.filter((d) => d.post === post);
   const counts = (): DefenderCounts => ({
@@ -193,14 +195,17 @@ export function simulateSiege(input: SiegeInput): SiegeResult {
   // 4. Inside: the attackers fight whoever is left and set the buildings nearest the gate on fire.
   const queue = [...input.city];
   for (;;) {
-    if (sum(defenders) === 0) return finish("attackers", true);
+    // The city falls when nobody is left to defend it, or when the survivors give up.
+    if (sum(defenders) <= Math.floor(initialDefenders * w.defenderYieldShare)) return finish("attackers", true);
     if (assaultRounds >= w.maxRounds) return finish("defenders", true);
     assaultRounds += 1;
     const fighters = sum(at("wall")) + sum(at("gate"));
     const fireMen = sum(at("fire"));
     const before = sum(attackers);
     const killedA = Math.min(before, hits((fighters + fireMen * w.fireCombat) * defenseMult));
-    const killedD = Math.min(sum(defenders), hits(before * attackMult));
+    // Nobody dies past the point of giving up: the rest of the defenders surrender instead.
+    const yieldAt = Math.floor(initialDefenders * w.defenderYieldShare);
+    const killedD = Math.min(Math.max(0, sum(defenders) - yieldAt), hits(before * attackMult));
     const fires = queue.splice(0, w.burnPerRound);
     const putOut = Math.min(fires.length, whole(fireMen * w.firesPutOutPerMan));
     const saved = fires.slice(0, putOut).map((t) => t.plotId);

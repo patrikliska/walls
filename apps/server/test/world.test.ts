@@ -139,7 +139,7 @@ describe("season", () => {
     // Let the season end in an hour.
     const end = game.clock.now() + BALANCE.time.HOUR_MS;
     await game.db.update(worlds).set({ endsAt: new Date(end) }).where(eq(worlds.id, game.worldId));
-    await startSeason(game.db, game.worldId);
+    await startSeason(game.db, game.worldId, game.clock.now());
     game.clock.advance(BALANCE.time.HOUR_MS);
     await game.catchUp();
 

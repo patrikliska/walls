@@ -1,5 +1,7 @@
-import { Application, Container, type FederatedPointerEvent } from "pixi.js";
+import { Application, Container, Sprite, Texture, type FederatedPointerEvent } from "pixi.js";
 import { colors } from "../theme.ts";
+import { NO_ART, loadMapArt, type MapArt } from "./art.ts";
+import { drawScenery, type Scenery } from "./drawScenery.ts";
 import { drawCity, type DrawOptions } from "./drawCity.ts";
 import { METRICS, fit, mapBounds, toScreen, zoomAt } from "./iso.ts";
 import { MAX_HEIGHT } from "./style.ts";
@@ -8,6 +10,25 @@ interface Camera {
   scale: number;
   x: number;
   y: number;
+}
+
+/** A screen-sized overlay, clear in the middle and slightly darker towards the edges. */
+function vignette(): Sprite {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const gradient = ctx.createRadialGradient(size / 2, size / 2, size * 0.3, size / 2, size / 2, size * 0.72);
+    gradient.addColorStop(0, "rgba(16,28,12,0)");
+    gradient.addColorStop(1, "rgba(16,28,12,0.38)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const sprite = new Sprite(Texture.from(canvas));
+  sprite.eventMode = "none";
+  return sprite;
 }
 
 /** A drag shorter than this many pixels still counts as a tap. */
@@ -34,10 +55,29 @@ export class MapView {
   private dragStart: { x: number; y: number; camera: Camera } | null = null;
   private mapSize = 0;
   private pending: SceneOptions | null = null;
+  private art: MapArt = NO_ART;
+  private scenery: Scenery | null = null;
+  private vignette: Sprite | null = null;
+  private redrawQueued = false;
+
+  /** One redraw for however many sprites finish loading in the same frame. */
+  private redrawSoon(): void {
+    if (this.redrawQueued) return;
+    this.redrawQueued = true;
+    requestAnimationFrame(() => {
+      this.redrawQueued = false;
+      if (this.ready && this.pending && !this.destroyed) this.setScene(this.pending);
+    });
+  }
 
   constructor(host: HTMLElement) {
+    // The map draws placeholders until the art is in, then redraws with it, and again as building sprites arrive.
+    void loadMapArt(() => this.redrawSoon()).then((art) => {
+      this.art = art;
+      if (this.ready && this.pending) this.setScene(this.pending);
+    });
     void this.app
-      .init({ resizeTo: host, background: colors.bg, antialias: true, autoDensity: true, resolution: window.devicePixelRatio })
+      .init({ resizeTo: host, background: colors.forest, antialias: true, autoDensity: true, resolution: window.devicePixelRatio })
       .then(() => {
         if (this.destroyed) {
           this.app.destroy(true, { children: true });
@@ -58,16 +98,19 @@ export class MapView {
 
   /** Redraws the city; the camera stays where it is, except the first time when it fits the city. */
   setScene(options: SceneOptions): void {
-    if (!this.ready) {
-      this.pending = options;
-      return;
-    }
+    this.pending = options;
+    if (!this.ready || this.destroyed) return;
     this.mapSize = options.city.layout.size;
     if (this.world) {
       this.app.stage.removeChild(this.world);
+      // The scenery outlives the redraw: take it out before the rest goes.
+      if (this.scenery) for (const layer of Object.values(this.scenery)) layer.removeFromParent();
       this.world.destroy({ children: true });
     }
-    this.world = drawCity({ ...options, isDragging: () => this.dragging });
+    if (!this.scenery && Object.keys(this.art.ground).length > 0) {
+      this.scenery = drawScenery(options.city.layout, this.art);
+    }
+    this.world = drawCity({ ...options, art: this.art, scenery: this.scenery, isDragging: () => this.dragging });
     this.app.stage.addChild(this.world);
     this.camera ??= this.focused(options);
     this.apply();
@@ -127,6 +170,11 @@ export class MapView {
     if (!this.world || !this.camera) return;
     this.world.scale.set(this.camera.scale);
     this.world.position.set(this.camera.x, this.camera.y);
+    // A soft darkening towards the edges of the view, over the map and fixed to the screen.
+    this.vignette ??= vignette();
+    this.vignette.width = this.app.screen.width;
+    this.vignette.height = this.app.screen.height;
+    this.app.stage.addChild(this.vignette);
   }
 
   private listen(): void {

@@ -4,6 +4,7 @@ import {
   firstFreeSite,
   houseScore,
   isProtected,
+  protectedUntil,
   rankCities,
   rankHouses,
   regionSites,
@@ -36,6 +37,16 @@ describe("regional map", () => {
     expect(isProtected(1000, 1000 + BALANCE.world.foundingProtectionMs)).toBe(false);
     expect(isProtected(null, 0)).toBe(false);
   });
+
+  it("protects a city for a while after every siege, whatever its outcome", () => {
+    const siege = 10 * BALANCE.time.DAY_MS;
+    expect(isProtected(null, siege + BALANCE.world.siegeProtectionMs - 1, siege)).toBe(true);
+    expect(isProtected(null, siege + BALANCE.world.siegeProtectionMs, siege)).toBe(false);
+    // The later of the two protections counts.
+    expect(protectedUntil(0, siege)).toBe(siege + BALANCE.world.siegeProtectionMs);
+    expect(protectedUntil(siege, 0)).toBe(siege + BALANCE.world.foundingProtectionMs);
+    expect(protectedUntil(null, null)).toBeNull();
+  });
 });
 
 describe("season ranking", () => {
@@ -66,5 +77,16 @@ describe("season ranking", () => {
     ]);
     expect(ranked.map((c) => c.id)).toEqual(["lord", "rich", "twin"]);
     expect(ranked[0]).toMatchObject({ rank: 1, vassals: 2, houseCount: 1, score: 10 });
+  });
+
+  it("breaks a tie by the houses' average score, so a big city does not win by size alone", () => {
+    const houses = (n: number, produced: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `h${n}-${i}`, name: "h", produced, battle: 0 }));
+    const ranked = rankCities([
+      { id: "big", name: "Velká", site: 0, vassals: 0, houses: houses(12, 1000) },
+      { id: "small", name: "Malá", site: 1, vassals: 0, houses: houses(4, 1500) },
+    ]);
+    expect(ranked.map((c) => c.id)).toEqual(["small", "big"]);
+    expect(ranked[1]).toMatchObject({ houseCount: 12, score: 1000 });
   });
 });

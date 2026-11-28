@@ -148,10 +148,10 @@ Controls are at least 44 px tall, and the interface has to work at phone width.
 ## Assets
 
 - Until M6, use only placeholders drawn in code. Do not generate images earlier.
-- Generation goes through the Ludo CLI (`@ludoai/cli`). The owner handles login and the API key.
+- Generation goes through an image API paid per image: OpenAI GPT Image by default, Recraft as the alternative (the owner chose this over a Ludo subscription on 2026-11-28). The owner creates the accounts and puts the API keys in `.env`.
 - `assets/manifest.json` is the single source of truth: id, type, prompt, size, target path. `pnpm assets` generates only what is missing.
 - The shared style description sits in the manifest once and is added to every prompt.
-- Before generating the full set, make 10 buildings as a trial and have the owner confirm they hold one consistent style.
+- Before generating the full set, make 10 buildings as a trial (`pnpm assets --trial`) and have the owner confirm they hold one consistent style; then set `trialApproved` in the manifest.
 
 ## Milestones
 
