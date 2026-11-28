@@ -60,7 +60,7 @@
     {
       "id": "bakery-1-own",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -71,7 +71,7 @@
     {
       "id": "smelter-1-own",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -82,7 +82,7 @@
     {
       "id": "armory-1-own",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -765,7 +765,7 @@
     {
       "id": "bakery-1-brown",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -775,7 +775,7 @@
     {
       "id": "bakery-1-grey",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -785,7 +785,7 @@
     {
       "id": "bakery-2-own",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -795,7 +795,7 @@
     {
       "id": "bakery-2-brown",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -805,7 +805,7 @@
     {
       "id": "bakery-2-grey",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -815,7 +815,7 @@
     {
       "id": "bakery-3-own",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -825,7 +825,7 @@
     {
       "id": "bakery-3-brown",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -835,7 +835,7 @@
     {
       "id": "bakery-3-grey",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -845,7 +845,7 @@
     {
       "id": "bakery-4-own",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -855,7 +855,7 @@
     {
       "id": "bakery-4-brown",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -865,7 +865,7 @@
     {
       "id": "bakery-4-grey",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -875,7 +875,7 @@
     {
       "id": "bakery-5-own",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -885,7 +885,7 @@
     {
       "id": "bakery-5-brown",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -895,7 +895,7 @@
     {
       "id": "bakery-5-grey",
       "type": "building",
-      "prompt": "a squat stone bakery with a large domed brick oven bulging out of one wall, a tall smoking brick chimney and bread baskets at the door, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -905,7 +905,7 @@
     {
       "id": "smelter-1-brown",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -915,7 +915,7 @@
     {
       "id": "smelter-1-grey",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -925,7 +925,7 @@
     {
       "id": "smelter-2-own",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -935,7 +935,7 @@
     {
       "id": "smelter-2-brown",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -945,7 +945,7 @@
     {
       "id": "smelter-2-grey",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -955,7 +955,7 @@
     {
       "id": "smelter-3-own",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -965,7 +965,7 @@
     {
       "id": "smelter-3-brown",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -975,7 +975,7 @@
     {
       "id": "smelter-3-grey",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -985,7 +985,7 @@
     {
       "id": "smelter-4-own",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -995,7 +995,7 @@
     {
       "id": "smelter-4-brown",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1005,7 +1005,7 @@
     {
       "id": "smelter-4-grey",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1015,7 +1015,7 @@
     {
       "id": "smelter-5-own",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1025,7 +1025,7 @@
     {
       "id": "smelter-5-brown",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1035,7 +1035,7 @@
     {
       "id": "smelter-5-grey",
       "type": "building",
-      "prompt": "a dark stone iron smelter dominated by a tall conical furnace stack with a glowing orange mouth, piles of ore and charcoal, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1045,7 +1045,7 @@
     {
       "id": "armory-1-brown",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1055,7 +1055,7 @@
     {
       "id": "armory-1-grey",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1065,7 +1065,7 @@
     {
       "id": "armory-2-own",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1075,7 +1075,7 @@
     {
       "id": "armory-2-brown",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1085,7 +1085,7 @@
     {
       "id": "armory-2-grey",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1095,7 +1095,7 @@
     {
       "id": "armory-3-own",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1105,7 +1105,7 @@
     {
       "id": "armory-3-brown",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1115,7 +1115,7 @@
     {
       "id": "armory-3-grey",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1125,7 +1125,7 @@
     {
       "id": "armory-4-own",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1135,7 +1135,7 @@
     {
       "id": "armory-4-brown",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1145,7 +1145,7 @@
     {
       "id": "armory-4-grey",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1155,7 +1155,7 @@
     {
       "id": "armory-5-own",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1165,7 +1165,7 @@
     {
       "id": "armory-5-brown",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
@@ -1175,7 +1175,7 @@
     {
       "id": "armory-5-grey",
       "type": "building",
-      "prompt": "a sturdy stone forge with an open workshop front, an anvil, and racks of swords, spears and shields outside, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
