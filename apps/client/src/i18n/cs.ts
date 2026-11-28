@@ -7,6 +7,9 @@ export const cs = {
   "city.state.peace": "Mír",
   "city.state.siege": "Obléhání",
   "city.map": "Plán města",
+  "map.zoomIn": "Přiblížit",
+  "map.zoomOut": "Oddálit",
+  "map.reset": "Zobrazit celé město",
 
   "district.0": "Severozápadní čtvrť",
   "district.1": "Severovýchodní čtvrť",

@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from "jotai";
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { AuthScreen, JoinScreen } from "./components/AuthScreen.tsx";
 import { CityMap } from "./components/CityMap.tsx";
 import { CityPanel } from "./components/CityPanel.tsx";
@@ -42,6 +42,13 @@ function Game({ onLogout }: { onLogout: () => void }) {
   const house = useAtomValue(houseAtom);
   const [selectedPlotId, setSelectedPlotId] = useAtom(selectedPlotIdAtom);
   const [tab, setTab] = useAtom(panelTabAtom);
+  const selectPlot = useCallback(
+    (plotId: string) => {
+      setSelectedPlotId(plotId);
+      setTab("district");
+    },
+    [setSelectedPlotId, setTab],
+  );
 
   if (!city || !house) {
     return (
@@ -63,15 +70,12 @@ function Game({ onLogout }: { onLogout: () => void }) {
     <div className="flex min-h-screen flex-col lg:h-screen">
       <TopBar city={city} house={house} onLogout={onLogout} />
       <div className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:flex-row">
-        <main className="aspect-square w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
+        <main className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1">
           <CityMap
             city={city}
             houseId={house.id}
             selectedPlotId={selectedPlotId}
-            onSelectPlot={(plotId) => {
-              setSelectedPlotId(plotId);
-              setTab("district");
-            }}
+            onSelectPlot={selectPlot}
           />
         </main>
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
