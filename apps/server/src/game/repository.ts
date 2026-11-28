@@ -10,6 +10,7 @@ import {
 import { eq, inArray } from "drizzle-orm";
 import type { DbOrTx } from "../db/client.ts";
 import { buildings, cities, houses } from "../db/schema.ts";
+import { dividendIncome } from "./npc.ts";
 
 export type HouseRow = typeof houses.$inferSelect;
 export type BuildingRow = typeof buildings.$inferSelect;
@@ -32,7 +33,7 @@ export interface LoadedHouse {
   state: HouseState;
 }
 
-function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[]): HouseState {
+function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[], dividends = 0): HouseState {
   return {
     resources: withResources(row.resources),
     settledAt: row.settledAt.getTime(),
@@ -43,6 +44,8 @@ function toState(row: HouseRow, city: CityRow, buildingRows: BuildingRow[]): Hou
     // Tax is handed to the treasury on every save, so a stored house never owes any.
     taxOwed: emptyResources(),
     produced: row.produced,
+    // Dividends of NPC shares, derived from the holdings (M7).
+    ...(dividends > 0 ? { income: { silver: dividends } } : {}),
   };
 }
 
@@ -70,12 +73,13 @@ export async function loadHouse(db: DbOrTx, houseId: string, lock = false): Prom
   const query = db.select().from(houses).where(eq(houses.id, houseId));
   const [row] = lock ? await query.for("update") : await query;
   if (!row) return null;
-  const [[city], buildingRows] = await Promise.all([
+  const [[city], buildingRows, dividends] = await Promise.all([
     db.select().from(cities).where(eq(cities.id, row.cityId)),
     db.select().from(buildings).where(eq(buildings.houseId, houseId)),
+    dividendIncome(db, [houseId]),
   ]);
   if (!city) throw new Error(`City ${row.cityId} missing`);
-  return { row, state: toState(row, city, buildingRows) };
+  return { row, state: toState(row, city, buildingRows, dividends.get(houseId) ?? 0) };
 }
 
 /** Loads several houses, locking them in id order. */
@@ -92,16 +96,18 @@ export async function loadHousesLocked(db: DbOrTx, houseIds: readonly string[]):
 export async function loadCityHouses(db: DbOrTx, city: CityRow): Promise<LoadedHouse[]> {
   const rows = await db.select().from(houses).where(eq(houses.cityId, city.id));
   if (rows.length === 0) return [];
-  const buildingRows = await db
-    .select()
-    .from(buildings)
-    .where(inArray(buildings.houseId, rows.map((r) => r.id)));
+  const ids = rows.map((r) => r.id);
+  const [buildingRows, dividends] = await Promise.all([
+    db.select().from(buildings).where(inArray(buildings.houseId, ids)),
+    dividendIncome(db, ids),
+  ]);
   return rows.map((row) => ({
     row,
     state: toState(
       row,
       city,
       buildingRows.filter((b) => b.houseId === row.id),
+      dividends.get(row.id) ?? 0,
     ),
   }));
 }

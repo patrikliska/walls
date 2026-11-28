@@ -45,6 +45,7 @@ export function cityView(overrides: Partial<CityView> = {}): CityView {
       { id: HOUSE_ID, name: "Rod Vydrů", district: 0 },
       { id: "other", name: "Rod Sousedů", district: 1 },
     ],
+    npcs: [],
     fortifications: { walls: 1, gates: { north: 1, east: 2, south: 1, west: 1 }, work: null },
     ...overrides,
   };

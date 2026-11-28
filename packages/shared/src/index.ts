@@ -140,13 +140,17 @@ export interface PlotView {
   kind: PlotKind;
   district: DistrictIndex;
   ownerHouseId: string | null;
+  /** Set when an NPC house owns the plot (M7); a plot is free only without either owner. */
+  npcHouseId?: string | null;
 }
 
 export interface BuildingView {
   id: string;
   plotId: string;
-  /** Null for shared city buildings. */
+  /** Null for shared city buildings and buildings of NPC houses. */
   ownerHouseId: string | null;
+  /** Set for buildings of NPC houses (M7); their level grows with the NPC house's age. */
+  npcHouseId?: string | null;
   type: BuildingType | SharedBuildingType;
   level: number;
   status: BuildingStatus;
@@ -166,6 +170,8 @@ export interface CityView {
   plots: PlotView[];
   buildings: BuildingView[];
   houses: { id: string; name: string; district: DistrictIndex }[];
+  /** NPC houses still standing in the city (M7). */
+  npcs: { id: string; name: string; district: DistrictIndex }[];
   fortifications: FortificationsView;
   /** The city this one is a vassal of. */
   overlord: { id: string; name: string } | null;

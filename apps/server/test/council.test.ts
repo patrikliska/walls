@@ -167,7 +167,9 @@ describe("carrying out", () => {
   it("never gives a new house a plot that holds a shared building", async () => {
     // The fourth house goes to district 3; put a shared building on the plot it would get first.
     const view = await city(a);
-    const taken = new Set(view.plots.filter((p) => p.ownerHouseId !== null).map((p) => `${p.x},${p.y}`));
+    const taken = new Set(
+      view.plots.filter((p) => p.ownerHouseId !== null || p.npcHouseId).map((p) => `${p.x},${p.y}`),
+    );
     const [first] = pickStartingPlots(generateCityLayout(), 3, taken);
     const plot = view.plots.find((p) => p.x === first?.x && p.y === first?.y);
     if (!plot) throw new Error("No starting plot");

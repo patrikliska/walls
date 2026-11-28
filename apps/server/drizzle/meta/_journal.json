@@ -43,6 +43,13 @@
       "when": 1795832282389,
       "tag": "0005_quiet_leo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795909885820,
+      "tag": "0006_far_nomad",
+      "breakpoints": true
     }
   ]
 }

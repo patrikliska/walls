@@ -215,15 +215,16 @@ export interface NpcEstate {
 
 /**
  * The NPC houses a city starts with: one per district, owning the city plots of its district nearest the square
- * (the most valuable, so there is something to win) with the buildings of `BALANCE.npc.estate`.
+ * (the most valuable, so there is something to win) with the buildings of `BALANCE.npc.estate`. Plots in `taken`
+ * ("x,y", for a city that already has houses) are left out.
  */
-export function npcEstates(layout: CityLayout): NpcEstate[] {
+export function npcEstates(layout: CityLayout, taken: ReadonlySet<string> = new Set()): NpcEstate[] {
   const center = layout.size / 2;
   const distance = (p: PlotSpec) => Math.max(Math.abs(p.x + 0.5 - center), Math.abs(p.y + 0.5 - center));
   return Array.from({ length: BALANCE.npc.housesPerCity }, (_, i) => {
     const district = (i % BALANCE.city.districts) as DistrictIndex;
     const plots = layout.plots
-      .filter((p) => p.district === district && p.kind === "city")
+      .filter((p) => p.district === district && p.kind === "city" && !taken.has(`${p.x},${p.y}`))
       .toSorted((a, b) => distance(a) - distance(b) || a.y - b.y || a.x - b.x)
       .slice(0, BALANCE.npc.estate.length);
     return {

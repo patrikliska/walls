@@ -63,6 +63,7 @@ const city: CityView = {
   plots,
   buildings,
   houses,
+  npcs: [],
   fortifications: { walls, gates: { north: walls, east: walls, south: walls, west: walls }, work: null },
 };
 

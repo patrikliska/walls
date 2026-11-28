@@ -8,6 +8,7 @@ import {
   generateCityLayout,
   matchOrder,
   nextFlowChange,
+  npcLevel,
   placeOrder,
   settle,
   settleBuyer,
@@ -36,10 +37,10 @@ import type {
   PriceLevel,
   TreasuryView,
 } from "@hradby/shared";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import type { Db, Tx } from "../db/client.ts";
-import { buildings, cities, houses, marketOrders, plots, trades } from "../db/schema.ts";
+import { buildings, cities, houses, marketOrders, npcHouses, plots, trades } from "../db/schema.ts";
 import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
 import { isUnderSiege } from "./war.ts";
@@ -158,7 +159,8 @@ export class GameService {
   async getCity(cityId: string): Promise<CityView | null> {
     const [city] = await this.db.select().from(cities).where(eq(cities.id, cityId));
     if (!city) return null;
-    const [plotRows, buildingRows, houseRows, underSiege, overlordRows] = await Promise.all([
+    const now = this.clock.now();
+    const [plotRows, buildingRows, houseRows, underSiege, overlordRows, npcRows] = await Promise.all([
       this.db.select().from(plots).where(eq(plots.cityId, cityId)),
       this.db.select().from(buildings).where(eq(buildings.cityId, cityId)),
       this.db
@@ -170,7 +172,13 @@ export class GameService {
       city.overlordCityId
         ? this.db.select({ id: cities.id, name: cities.name }).from(cities).where(eq(cities.id, city.overlordCityId))
         : Promise.resolve([]),
+      this.db
+        .select()
+        .from(npcHouses)
+        .where(and(eq(npcHouses.cityId, cityId), isNull(npcHouses.takenByHouseId)))
+        .orderBy(npcHouses.district),
     ]);
+    const npcAge = new Map(npcRows.map((n) => [n.id, now - n.createdAt.getTime()]));
     return {
       id: city.id,
       name: city.name,
@@ -183,12 +191,16 @@ export class GameService {
         kind: p.kind,
         district: p.district as DistrictIndex,
         ownerHouseId: p.ownerHouseId,
+        npcHouseId: p.npcHouseId,
       })),
       buildings: buildingRows.map((row) => {
         const { order: _order, ...building } = toBuildingState(row);
-        return { ...building, ownerHouseId: row.houseId };
+        // NPC buildings grow with the NPC house's age (their stored level is where they started).
+        const level = row.npcHouseId ? npcLevel(row.level, npcAge.get(row.npcHouseId) ?? 0) : building.level;
+        return { ...building, level, ownerHouseId: row.houseId, npcHouseId: row.npcHouseId };
       }),
       houses: houseRows.map((h) => ({ ...h, district: h.district as DistrictIndex })),
+      npcs: npcRows.map((n) => ({ id: n.id, name: n.name, district: n.district as DistrictIndex })),
       fortifications: { walls: city.wallsLevel, gates: city.gateLevels, work: city.fortificationWork ?? null },
       overlord: overlordRows[0] ?? null,
     };

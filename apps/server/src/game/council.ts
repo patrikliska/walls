@@ -50,7 +50,7 @@ async function houseInCity(tx: Tx, houseId: string, cityId: string): Promise<boo
 
 async function freePlot(tx: Tx, plotId: string, cityId: string) {
   const [plot] = await tx.select().from(plots).where(and(eq(plots.id, plotId), eq(plots.cityId, cityId)));
-  if (!plot || plot.ownerHouseId !== null) return null;
+  if (!plot || plot.ownerHouseId !== null || plot.npcHouseId !== null) return null;
   const [occupied] = await tx.select({ id: buildings.id }).from(buildings).where(eq(buildings.plotId, plotId));
   return occupied ? null : plot;
 }
@@ -60,7 +60,9 @@ async function sharedSlotFree(tx: Tx, city: CityRow): Promise<boolean> {
   const [busy] = await tx
     .select({ n: count() })
     .from(buildings)
-    .where(and(eq(buildings.cityId, city.id), isNull(buildings.houseId), ne(buildings.status, "active")));
+    .where(
+      and(eq(buildings.cityId, city.id), isNull(buildings.houseId), isNull(buildings.npcHouseId), ne(buildings.status, "active")),
+    );
   return (busy?.n ?? 0) + (city.fortificationWork ? 1 : 0) < BALANCE.council.constructionSlots;
 }
 
@@ -98,7 +100,8 @@ async function validateProposal(
       return (await freePlot(tx, action.plotId, city.id)) ? null : "plot_not_free";
     case "upgrade_shared": {
       const [b] = await tx.select().from(buildings).where(and(eq(buildings.id, action.buildingId), eq(buildings.cityId, city.id)));
-      if (!b || b.houseId !== null) return "not_found";
+      // Shared buildings belong to nobody: neither a house nor an NPC house.
+      if (!b || b.houseId !== null || b.npcHouseId !== null) return "not_found";
       return b.level >= BALANCE.levels.max ? "max_level" : null;
     }
     case "upgrade_fortification":

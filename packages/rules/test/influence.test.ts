@@ -161,5 +161,8 @@ describe("NPC houses", () => {
     expect(npcLevel(2, BALANCE.npc.growthMs * 9)).toBe(BALANCE.levels.max);
     const keys = estates.flatMap((e) => e.plots.map((p) => `${p.plot.x},${p.plot.y}`));
     expect(new Set(keys).size).toBe(keys.length);
+    // In a city with houses already, they keep off the taken plots.
+    const again = npcEstates(layout, new Set(keys.slice(0, 3)));
+    expect(again.flatMap((e) => e.plots.map((p) => `${p.plot.x},${p.plot.y}`)).some((k) => keys.slice(0, 3).includes(k))).toBe(false);
   });
 });
