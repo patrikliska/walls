@@ -1,5 +1,6 @@
-import { HOUSE_NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@hradby/shared";
-import { useState, type ReactNode } from "react";
+import { HOUSE_NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH, type WorldCityView } from "@hradby/shared";
+import { useEffect, useState, type ReactNode } from "react";
+import { api } from "../api.ts";
 import { t } from "../i18n/index.ts";
 import type { useSession } from "../useGame.ts";
 import { Button, Card, Field } from "./ui.tsx";
@@ -75,6 +76,17 @@ export function AuthScreen({ session }: { session: Session }) {
 
 export function JoinScreen({ session }: { session: Session }) {
   const [name, setName] = useState("");
+  const [cities, setCities] = useState<WorldCityView[]>([]);
+  const [cityId, setCityId] = useState("");
+  useEffect(() => {
+    api.worldCities().then(
+      (list) => {
+        setCities(list);
+        setCityId((current) => current || (list.find((c) => c.houseCount < c.maxHouses)?.id ?? ""));
+      },
+      () => setCities([]),
+    );
+  }, []);
   return (
     <Shell>
       <Card>
@@ -82,7 +94,7 @@ export function JoinScreen({ session }: { session: Session }) {
           className="flex flex-col gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            void session.join(name.trim());
+            void session.join(name.trim(), cityId || undefined);
           }}
         >
           <h2 className="text-lg font-semibold">{t("join.title")}</h2>
@@ -96,6 +108,22 @@ export function JoinScreen({ session }: { session: Session }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
+          {cities.length > 1 && (
+            <label className="flex flex-col gap-1">
+              <span className="text-sm font-medium">{t("join.city")}</span>
+              <select
+                className="min-h-control rounded-md border border-border bg-card px-3"
+                value={cityId}
+                onChange={(e) => setCityId(e.target.value)}
+              >
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id} disabled={c.houseCount >= c.maxHouses}>
+                    {t("join.cityOption", { city: c.name, count: c.houseCount, max: c.maxHouses })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {session.error && (
             <p role="alert" className="text-danger">
               {t(session.error)}

@@ -1,8 +1,8 @@
-import { BALANCE, emptyResources, withResources } from "@hradby/rules";
+import { BALANCE, emptyResources, generateCityLayout, pickStartingPlots, withResources } from "@hradby/rules";
 import type { CityView, CouncilView, HouseView, TreasuryView } from "@hradby/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cities } from "../src/db/schema.ts";
+import { buildings, cities } from "../src/db/schema.ts";
 import { createTestGame, type TestGame, type TestPlayer } from "./fixtures.ts";
 
 let game: TestGame;
@@ -162,6 +162,33 @@ describe("carrying out", () => {
     const house: HouseView = (await c.request("GET", "/api/house")).json();
     expect(house.resources.grain).toBeCloseTo(BALANCE.house.startingResources.grain + 40);
     expect((await treasury(a)).resources.grain).toBeCloseTo(60);
+  });
+
+  it("never gives a new house a plot that holds a shared building", async () => {
+    // The fourth house goes to district 3; put a shared building on the plot it would get first.
+    const view = await city(a);
+    const taken = new Set(view.plots.filter((p) => p.ownerHouseId !== null).map((p) => `${p.x},${p.y}`));
+    const [first] = pickStartingPlots(generateCityLayout(), 3, taken);
+    const plot = view.plots.find((p) => p.x === first?.x && p.y === first?.y);
+    if (!plot) throw new Error("No starting plot");
+    await game.db.insert(buildings).values({
+      id: crypto.randomUUID(),
+      worldId: game.worldId,
+      cityId: game.cityId,
+      houseId: null,
+      plotId: plot.id,
+      type: "granary",
+      level: 1,
+      status: "active",
+      workOrder: 0,
+    });
+
+    const d = await game.player("Rod Déčko");
+    const after = await city(d);
+    expect(after.plots.find((p) => p.id === plot.id)?.ownerHouseId).toBeNull();
+    expect(after.plots.filter((p) => p.ownerHouseId === d.house.id)).toHaveLength(
+      BALANCE.house.startingCityPlots + BALANCE.house.startingRuralPlots,
+    );
   });
 
   it("collects all houses' tax into the treasury before spending it", async () => {

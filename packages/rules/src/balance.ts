@@ -248,6 +248,56 @@ export const BALANCE = {
   season: {
     durationMs: 8 * 7 * DAY_MS,
   },
+  world: {
+    /** Cities a new world starts with, so there is someone to fight before cities are founded in M5. */
+    startingCities: 2,
+    /** Distance between neighbouring cities on the provisional world map, in leagues. */
+    citySpacing: 12,
+  },
+  war: {
+    /** What one man of the retinue costs to recruit. */
+    recruitCost: { weapons: 2 } satisfies ResourceAmounts,
+    maxRecruitAtOnce: 1000,
+    /** Time between a campaign passing and the army setting out; houses pledge men meanwhile. */
+    musterDurationMs: 30 * MINUTE_MS,
+    marchLeaguesPerHour: 4,
+    /** Time from the army's arrival to the assault; defenders take their posts meanwhile. */
+    siegeDurationMs: 1 * HOUR_MS,
+    /** Rounds of the sortie, at most. */
+    sortieRounds: 3,
+    /** Rounds of the assault (gate and city together), at most; the attackers withdraw after them. */
+    maxRounds: 30,
+    /** Attackers flee once they are down to this share of the men who arrived. */
+    routShare: 0.25,
+    /** Men killed per round per unit of strength. */
+    lethality: 0.12,
+    /** Losses of a round vary by this share up or down. */
+    variance: 0.2,
+    /** Strength added to every man of a city per level of its barracks. */
+    barracksBonusPerLevel: 0.1,
+    /** Strength added to wall defenders per wall level. */
+    wallBonusPerLevel: 0.25,
+    /** Share of the attackers' blows that reach men on the wall and at the gate. */
+    wallCover: 0.4,
+    gateHpPerLevel: 100,
+    /** Gate damage per attacker per round. */
+    gateDamagePerMan: 1,
+    /** Gate damage each gate defender prevents per round. */
+    gateBlockPerMan: 2,
+    /** Strength of a firefighter in a fight, relative to a soldier. */
+    fireCombat: 0.5,
+    /** Buildings the attackers set on fire per round once inside. */
+    burnPerRound: 2,
+    /** Fires each firefighter puts out per round, on average. */
+    firesPutOutPerMan: 0.25,
+    /** Share of the defeated city's treasury the victors carry off. */
+    lootShare: 0.3,
+    /** Share of a vassal's treasury paid to its overlord once a day. */
+    tributeShare: 0.1,
+    tributeIntervalMs: DAY_MS,
+    /** Treasury goods per resource that each granary level keeps safe from loot and tribute. */
+    granaryProtectionPerLevel: 200,
+  },
 } as const;
 
 export type Balance = typeof BALANCE;

@@ -6,9 +6,9 @@ import {
   startingHouseState,
   type DistrictIndex,
 } from "@hradby/rules";
-import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db, DbOrTx } from "../db/client.ts";
-import { cities, houses, plots, worlds } from "../db/schema.ts";
+import { buildings, cities, houses, plots, worlds } from "../db/schema.ts";
 import { lockCity, saveHouse } from "./repository.ts";
 
 /** Placeholder names for cities created automatically until players found their own in M5. */
@@ -55,10 +55,11 @@ export async function createHouse(
   const district = ([0, 1, 2, 3] as const).reduce<DistrictIndex>((best, d) => (count(d) < count(best) ? d : best), 0);
 
   const cityPlots = await db.select().from(plots).where(eq(plots.cityId, cityId));
-  const taken = await db
-    .select({ x: plots.x, y: plots.y })
-    .from(plots)
-    .where(and(eq(plots.cityId, cityId), isNotNull(plots.ownerHouseId)));
+  // Taken: owned by a house, or holding a shared building (those plots have no owner).
+  const built = new Set(
+    (await db.select({ plotId: buildings.plotId }).from(buildings).where(eq(buildings.cityId, cityId))).map((b) => b.plotId),
+  );
+  const taken = cityPlots.filter((p) => p.ownerHouseId !== null || built.has(p.id));
   const picked = pickStartingPlots(generateCityLayout(), district, new Set(taken.map((p) => `${p.x},${p.y}`)));
   const pickedRows = picked.map((spec) => {
     const row = cityPlots.find((p) => p.x === spec.x && p.y === spec.y);
@@ -95,20 +96,43 @@ export async function createHouse(
   return row.id;
 }
 
-/** The world new players join: the most recent one. Created with its first city when none exists. */
+/**
+ * The world new players join: the most recent one, created when none exists. It always has at least
+ * the starting cities, so a city has someone to fight before founding cities arrives in M5.
+ */
 export async function ensureCurrentWorld(db: Db, now: number): Promise<string> {
-  const [existing] = await db.select({ id: worlds.id }).from(worlds).orderBy(desc(worlds.createdAt)).limit(1);
-  if (existing) return existing.id;
   return db.transaction(async (tx) => {
-    const worldId = await createWorld(tx, "Svět 1", now);
-    await createCity(tx, worldId, CITY_NAMES[0] ?? "Město");
+    const [existing] = await tx.select({ id: worlds.id }).from(worlds).orderBy(desc(worlds.createdAt)).limit(1);
+    const worldId = existing?.id ?? (await createWorld(tx, "Svět 1", now));
+    const present = await tx.select({ id: cities.id }).from(cities).where(eq(cities.worldId, worldId));
+    for (let i = present.length; i < BALANCE.world.startingCities; i++) {
+      await createCity(tx, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
+    }
     return worldId;
   });
 }
 
+/** The cities of a world with how many houses each has, oldest first. */
+export async function listCities(db: DbOrTx, worldId: string) {
+  return db
+    .select({
+      id: cities.id,
+      name: cities.name,
+      // Spelled out: inside a subquery drizzle leaves column names unqualified, which would compare houses.id.
+      houseCount: sql<number>`(select count(*)::int from "houses" where "houses"."city_id" = "cities"."id")`,
+    })
+    .from(cities)
+    .where(eq(cities.worldId, worldId))
+    .orderBy(asc(cities.createdAt), asc(cities.id));
+}
+
+export type JoinResult =
+  | { ok: true; houseId: string; cityId: string }
+  | { ok: false; error: "already_joined" | "city_full" | "not_found" };
+
 /**
- * Gives a user a house in the world: in the oldest city with room, or in a new city when all are full.
- * Returns null when the user already has a house there.
+ * Gives a user a house in the world: in the chosen city, or else in the oldest city with room, or in a new city
+ * when all are full.
  */
 export async function joinWorld(
   db: Db,
@@ -116,20 +140,22 @@ export async function joinWorld(
   userId: string,
   houseName: string,
   now: number,
-): Promise<{ houseId: string; cityId: string } | null> {
+  chosenCityId?: string,
+): Promise<JoinResult> {
   return db.transaction(async (tx) => {
     const [already] = await tx
       .select({ id: houses.id })
       .from(houses)
       .where(and(eq(houses.worldId, worldId), eq(houses.userId, userId)));
-    if (already) return null;
+    if (already) return { ok: false as const, error: "already_joined" as const };
 
-    const cityRows = await tx
-      .select({ id: cities.id, houses: sql<number>`(select count(*)::int from ${houses} where ${houses.cityId} = ${cities.id})` })
-      .from(cities)
-      .where(eq(cities.worldId, worldId))
-      .orderBy(asc(cities.createdAt));
-    let cityId = cityRows.find((c) => c.houses < BALANCE.city.maxHouses)?.id;
+    const cityRows = await listCities(tx, worldId);
+    if (chosenCityId) {
+      const chosen = cityRows.find((c) => c.id === chosenCityId);
+      if (!chosen) return { ok: false as const, error: "not_found" as const };
+      if (chosen.houseCount >= BALANCE.city.maxHouses) return { ok: false as const, error: "city_full" as const };
+    }
+    let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses)?.id;
     if (!cityId) {
       const name = CITY_NAMES[cityRows.length % CITY_NAMES.length] ?? "Město";
       cityId = await createCity(tx, worldId, cityRows.length < CITY_NAMES.length ? name : `${name} ${cityRows.length + 1}`);
@@ -141,9 +167,12 @@ export async function joinWorld(
       .select({ count: sql<number>`count(*)::int` })
       .from(houses)
       .where(eq(houses.cityId, cityId));
-    if (count >= BALANCE.city.maxHouses) throw new Error("City filled up during join; retry");
+    if (count >= BALANCE.city.maxHouses) {
+      if (chosenCityId) return { ok: false as const, error: "city_full" as const };
+      throw new Error("City filled up during join; retry");
+    }
 
     const houseId = await createHouse(tx, cityId, houseName, now, userId);
-    return { houseId, cityId };
+    return { ok: true as const, houseId, cityId };
   });
 }

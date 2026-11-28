@@ -75,3 +75,29 @@ One sentence per decision not covered by CLAUDE.md.
 - Before spending from the treasury or changing the tax, every house of the city is settled up to now so all owed tax is in the treasury and the old rate applies up to that moment.
 - Tax rates are whole percents from 0 to 50.
 - Fortification costs scale from the start level: raising walls or a gate from level 1 to 2 costs the base price.
+
+## M4
+
+- A world starts with two cities (`BALANCE.world.startingCities`), and the server adds missing ones to an existing world on start, so a city has someone to fight before founding cities arrives in M5.
+- A new player may pick a city on the join screen; without a choice they join the oldest city with room, as before.
+- Until the regional map of M5, cities stand on a square spiral in the order they were founded, `citySpacing` leagues apart; the position is computed, not stored, and a march takes distance divided by `marchLeaguesPerHour`.
+- Recruiting turns a free resident into a man of the retinue for 2 weapons and takes no time; dismissing is free and returns no weapons.
+- Men away on a campaign are kept in `houses.retinue_away`; they neither work nor defend.
+- A passed campaign musters for 30 minutes while houses pledge men (and may change the pledge); at departure each pledge is capped by the men the house has at home, and a campaign without men is disbanded.
+- A city leads one campaign at a time (until its army is home), and a city faces at most one army at a time (mustering, marching or besieging).
+- The gate is chosen in the campaign proposal, so the council votes on it.
+- A siege lasts 1 hour from the army's arrival; the assault is simulated once at its end with the posts and sortie choices of that moment, and council votes in the besieged city last 15 minutes meanwhile.
+- Each house puts its whole retinue on one post (wall, gate or firefighting) and decides whether all of it joins the sortie; the default is the wall without a sortie.
+- The simulation runs the sortie first, then ravages every rural building at the attacked gate, then assaults the gate, then fights inside where attackers set the buildings nearest the gate on fire; the attackers withdraw below 25% of their men or after 30 assault rounds.
+- Losses of a round are spread over the houses in proportion to their men (largest remainder), so the simulation stays deterministic for a given seed.
+- A building the attackers reach loses one level; a level-1 building or one still under construction is razed, and its plot stays with its owner.
+- Barracks add 10% strength per level to every man of their city, attacking or defending; walls strengthen men on the wall; a gate's level sets how much battering it takes; granaries keep 200 of each resource per level safe from loot and tribute.
+- The victors take 30% of the defeated city's treasury (above what its granaries protect) and split it by the men each house sent; houses' own stores are not plundered.
+- A defeated city becomes the attacker's vassal (replacing any earlier overlord) and pays 10% of its treasury every 24 hours from the conquest, through a chain of `tribute_due` events.
+- A vassal revolts by winning a campaign against its overlord, which frees it without making the overlord its vassal; a city cannot campaign against its own vassal.
+- Accepting peace is a proposal of the besieged city: it becomes a vassal at once, without a battle or loot, and the army marches home whole.
+- Accepted peace and tribute touch two cities, so they run as events that lock both cities in id order, like the assault.
+- Alliances move to M5, where cities meet on the regional map.
+- The siege log is stored on the campaign; the replay shows the besieged city as it is now, with the army, fires and put-out fires drawn from the log.
+- During a siege the bottom strip shows the defense instead of the production chain, and the siege status sits on top of the right panel from the moment an army sets out.
+- Live updates have a `war` topic, and an event handler may return one change per affected city.

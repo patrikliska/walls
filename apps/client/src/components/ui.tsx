@@ -22,15 +22,18 @@ export function Field({
   hint,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: ReactNode }) {
+  // The hint stays outside the label, so the field's accessible name is just the label.
   return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm font-medium">{label}</span>
-      <input
-        className="min-h-control rounded-md border border-border bg-card px-3 text-text focus:border-text focus:outline-none"
-        {...props}
-      />
+    <div className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1">
+        <span className="text-sm font-medium">{label}</span>
+        <input
+          className="min-h-control rounded-md border border-border bg-card px-3 text-text focus:border-text focus:outline-none"
+          {...props}
+        />
+      </label>
       {hint && <span className="text-xs text-text-muted">{hint}</span>}
-    </label>
+    </div>
   );
 }
 

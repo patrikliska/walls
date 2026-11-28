@@ -5,15 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { t } from "../src/i18n/index.ts";
 import {
+  CAMPAIGN_ID,
   FREE_PLOT,
   HOUSE_ID,
   PROPOSAL_ID,
+  TARGET_CITY,
+  campaignView,
   cityView,
   councilView,
   houseView,
   marketView,
   meView,
+  siegeView,
   treasuryView,
+  warView,
 } from "./fixtures.ts";
 
 // PixiJS needs WebGL, which jsdom lacks; the map is covered by the end-to-end test.
@@ -33,6 +38,7 @@ function routes(url: string): Reply {
   if (url === "/api/treasury") return { status: 200, body: treasuryView() };
   if (url === "/api/market") return { status: 200, body: marketView() };
   if (url === "/api/council") return { status: 200, body: councilView() };
+  if (url === "/api/war") return { status: 200, body: warView() };
   return { status: 404, body: { error: "not_found" } };
 }
 
@@ -216,6 +222,81 @@ describe("council", () => {
     await waitFor(() =>
       expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "set_tax", rate: 0.1 }),
     );
+  });
+});
+
+describe("war", () => {
+  it("recruits men and proposes a campaign from the war tab", async () => {
+    override = (url) => {
+      if (url === "/api/house/retinue") return { status: 200, body: houseView({ retinue: 6 }) };
+      if (url === "/api/council/proposals") return { status: 200, body: { id: "new" } };
+      return undefined;
+    };
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.war") }));
+    fireEvent.change(await screen.findByLabelText(t("war.men")), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: t("war.recruit") }));
+    await waitFor(() => expect(calls.find((c) => c.url === "/api/house/retinue")?.body).toEqual({ action: "recruit", men: 2 }));
+
+    expect(screen.getByText("Lipník")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t("war.gate")), { target: { value: "west" } });
+    fireEvent.click(screen.getByRole("button", { name: t("war.propose") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({
+        type: "campaign",
+        targetCityId: TARGET_CITY,
+        gate: "west",
+      }),
+    );
+    expect(await screen.findByText(t("war.proposed"))).toBeTruthy();
+  });
+
+  it("puts the siege on top, shows the defense strip and sets the retinue's post", async () => {
+    const besieging = { ...campaignView(), defense: { wall: 4, gate: 0, fire: 0, sortie: 0 } };
+    override = (url) => {
+      if (url === "/api/city") return { status: 200, body: cityView({ state: "siege" }) };
+      if (url === "/api/war") return { status: 200, body: warView({ incoming: [besieging] }) };
+      if (url === "/api/house/defense") return { status: 200, body: houseView({ defense: { post: "gate", sortie: false } }) };
+      if (url === "/api/council/proposals") return { status: 200, body: { id: "new" } };
+      return undefined;
+    };
+    renderApp();
+    expect(await screen.findByText(t("siege.besieged", { city: "Lipník" }))).toBeTruthy();
+    expect(screen.getByText(t("city.state.siege"))).toBeTruthy();
+    expect(screen.getByText(t("strip.defense"))).toBeTruthy();
+    expect(screen.queryByText(t("strip.title"))).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: t("war.post.gate") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/house/defense")?.body).toEqual({ post: "gate", sortie: false }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: t("siege.peace") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "accept_peace", campaignId: CAMPAIGN_ID }),
+    );
+  });
+
+  it("replays a siege round by round", async () => {
+    const done = campaignView({ status: "done", outcome: "victory", hasLog: true });
+    override = (url) => {
+      if (url === "/api/war") return { status: 200, body: warView({ history: [done] }) };
+      if (url === `/api/war/sieges/${CAMPAIGN_ID}`) return { status: 200, body: siegeView() };
+      return undefined;
+    };
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.war") }));
+    fireEvent.click(await screen.findByRole("button", { name: t("war.replay") }));
+
+    const replay = await screen.findByRole("region", { name: t("replay.title", { city: "Vranov" }) });
+    expect(within(replay).getByText(t("replay.start"))).toBeTruthy();
+    fireEvent.click(within(replay).getByRole("button", { name: t("replay.next") }));
+    expect(within(replay).getByText(`${t("replay.round", { round: 1 })} · ${t("replay.phase.gate")}`)).toBeTruthy();
+    expect(within(replay).getByText(t("replay.gate", { hp: 0, max: 100 }))).toBeTruthy();
+    fireEvent.click(within(replay).getByRole("button", { name: t("replay.next") }));
+    expect(within(replay).getByText(t("replay.burned", { count: 1 }))).toBeTruthy();
+    expect(within(replay).getByText(t("replay.winner.attackers"))).toBeTruthy();
+    fireEvent.click(within(replay).getByRole("button", { name: t("replay.close") }));
+    expect(screen.queryByRole("region", { name: t("replay.title", { city: "Vranov" }) })).toBeNull();
   });
 });
 

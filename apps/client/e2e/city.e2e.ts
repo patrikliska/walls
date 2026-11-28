@@ -72,6 +72,18 @@ test("two houses trade on the market and the seller sees it live", async ({ brow
   await expect(seller.getByLabel("Rod Prodejců").getByText(/^160$/)).toBeVisible();
 });
 
+test("proposes a campaign against the neighbouring city", async ({ page }, testInfo) => {
+  await signUp(page, testInfo.project.name, "Rod Válečníků");
+  await page.getByRole("tab", { name: t("tab.war") }).click();
+  await expect(page.getByText(t("war.retinue"), { exact: true })).toBeVisible();
+  // The world starts with two cities, so there is a neighbour to march on.
+  const target = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: t("war.propose") }) }).first();
+  await target.getByLabel(t("war.gate")).selectOption("east");
+  await target.getByRole("button", { name: t("war.propose") }).click();
+  await expect(page.getByText(t("war.proposed"))).toBeVisible();
+  await expect(page.getByText(new RegExp(t("gate.east").toLowerCase())).first()).toBeVisible();
+});
+
 test("houses propose and vote in the council, live", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one council run is enough");
   // Earlier tests add houses to the same city, so the vote stays open; the test checks proposing and voting.

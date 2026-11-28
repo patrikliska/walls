@@ -37,11 +37,16 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## War
 
-- The council approves a campaign. Each house decides for itself how many men of its retinue to send. Loot is split by contribution.
-- The march takes hours, depending on distance. The target city sees the attack from the moment the army sets out.
+- The council approves a campaign against another city and picks the gate in the same vote. Each house decides for itself how many men of its retinue to send. Loot is split by contribution.
+- Houses recruit men for their retinue from free residents; each man costs weapons. Men away on a campaign do not work.
+- After the vote the army musters for a while, then sets out with the men pledged. The march takes hours, depending on distance. The target city sees the attack from the moment the army sets out.
+- A city leads one campaign at a time and faces one army at a time.
 - The attacker picks a gate. The siege plays out on the real layout of the city: first the rural plots at that gate, then the gate, then the buildings closest to it.
-- During a siege a house decides where its retinue stands (wall, gate, firefighting) and whether it joins a sortie.
-- A defeated city is not destroyed. It becomes a vassal, pays daily tribute and can revolt.
+- The siege lasts an hour from the army's arrival. During it a house decides where its retinue stands (wall, gate, firefighting) and whether it joins a sortie, and the council can vote to accept peace.
+- The assault: the sortie fights the besiegers in the field, the besiegers ravage the rural plots at the gate, storm the gate under fire from the wall, then fight inside and set the nearest buildings on fire while firefighters put fires out. A building that burns loses a level; at level 1 it is razed.
+- Walls strengthen the men on them, the gate's level decides how long it holds, barracks make the city's men stronger, granaries keep part of the treasury safe.
+- A defeated city is not destroyed. It becomes a vassal, pays daily tribute from its treasury and can revolt by defeating its overlord. Accepting peace makes the city a vassal without a battle.
+- The victors carry off part of the defeated city's treasury.
 
 ## Season
 

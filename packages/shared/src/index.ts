@@ -1,6 +1,7 @@
 import {
   BALANCE,
   BUILDING_TYPES,
+  DEFENSE_POSTS,
   GATE_SIDES,
   RESOURCE_IDS,
   SHARED_BUILDING_TYPES,
@@ -10,6 +11,9 @@ import {
   type SharedBuildingType,
   type VoteChoice,
   type CouncilError,
+  type DefensePost,
+  type SiegeLog,
+  type SiegeWinner,
   type BuildingStatus,
   type BuildingType,
   type CityLayout,
@@ -45,6 +49,8 @@ export type Credentials = z.infer<typeof credentialsSchema>;
 export const HOUSE_NAME_MAX_LENGTH = 40;
 export const joinRequestSchema = z.object({
   houseName: z.string().trim().min(2).max(HOUSE_NAME_MAX_LENGTH),
+  /** The city to join; without it the oldest city with room. */
+  cityId: z.uuid().optional(),
 });
 export type JoinRequest = z.infer<typeof joinRequestSchema>;
 
@@ -52,6 +58,14 @@ export interface MeView {
   user: { id: string; username: string };
   /** Null until the user joins the current world. */
   house: { id: string; name: string; cityId: string } | null;
+}
+
+/** A city of the current world as the join screen lists it. */
+export interface WorldCityView {
+  id: string;
+  name: string;
+  houseCount: number;
+  maxHouses: number;
 }
 
 // ---- City and house
@@ -90,6 +104,8 @@ export interface CityView {
   buildings: BuildingView[];
   houses: { id: string; name: string; district: DistrictIndex }[];
   fortifications: FortificationsView;
+  /** The city this one is a vassal of. */
+  overlord: { id: string; name: string } | null;
 }
 
 export interface FortificationsView {
@@ -120,7 +136,12 @@ export interface HouseView {
   capacity: number;
   residents: number;
   workers: number;
+  /** Men of the retinue at home. */
   retinue: number;
+  /** Men of the retinue away on a campaign. */
+  away: number;
+  /** Where the retinue stands during a siege and whether it joins a sortie. */
+  defense: { post: DefensePost; sortie: boolean };
   fed: number;
   taxRate: number;
   /** Tax paid per hour. */
@@ -208,6 +229,8 @@ export const proposalActionSchema = z.discriminatedUnion("type", [
     houseId: uuid,
     resources: z.partialRecord(z.enum(RESOURCE_IDS), z.number().int().min(1).max(1_000_000)),
   }),
+  z.object({ type: z.literal("campaign"), targetCityId: uuid, gate: z.enum(GATE_SIDES) }),
+  z.object({ type: z.literal("accept_peace"), campaignId: uuid }),
 ]) satisfies z.ZodType<ProposalAction>;
 
 export const voteRequestSchema = z.object({ choice: z.enum(["yes", "no"]) });
@@ -238,9 +261,96 @@ export interface CouncilView {
   recent: ProposalView[];
 }
 
+// ---- War
+
+export const retinueRequestSchema = z.object({
+  action: z.enum(["recruit", "dismiss"]),
+  men: z.number().int().min(1).max(BALANCE.war.maxRecruitAtOnce),
+});
+export type RetinueRequest = z.infer<typeof retinueRequestSchema>;
+
+export const defenseRequestSchema = z.object({ post: z.enum(DEFENSE_POSTS), sortie: z.boolean() });
+export type DefenseRequest = z.infer<typeof defenseRequestSchema>;
+
+/** Men a house pledges to a mustering campaign; 0 withdraws the pledge. */
+export const contributionRequestSchema = z.object({ men: z.number().int().min(0).max(100_000) });
+export type ContributionRequest = z.infer<typeof contributionRequestSchema>;
+
+export type CampaignStatus = "mustering" | "marching" | "besieging" | "returning" | "done" | "disbanded";
+export type CampaignOutcome = "victory" | "defeat" | "peace";
+
+export interface CampaignView {
+  id: string;
+  attacker: { id: string; name: string };
+  target: { id: string; name: string };
+  gate: GateSide;
+  status: CampaignStatus;
+  departsAt: Millis;
+  arrivesAt: Millis | null;
+  assaultAt: Millis | null;
+  returnsAt: Millis | null;
+  /** Men pledged while mustering, men who set out afterwards. */
+  men: number;
+  /** Men the viewing house pledged or sent (attackers only). */
+  myMen: number;
+  outcome: CampaignOutcome | null;
+  /** What the victors carry home. */
+  loot: Record<ResourceId, number> | null;
+  /** Whether a siege log can be replayed. */
+  hasLog: boolean;
+}
+
+/** Where the besieged city's men stand, summed over its houses. */
+export interface DefenseTotals {
+  wall: number;
+  gate: number;
+  fire: number;
+  sortie: number;
+}
+
+export interface WarCityView {
+  id: string;
+  name: string;
+  houseCount: number;
+  /** Leagues from the viewer's city. */
+  distance: number;
+  marchMs: Millis;
+  overlordCityId: string | null;
+}
+
+export interface VassalView {
+  id: string;
+  name: string;
+  since: Millis;
+  nextTributeAt: Millis;
+}
+
+export interface WarView {
+  cityId: string;
+  /** The other cities of the world. */
+  cities: WarCityView[];
+  overlord: VassalView | null;
+  vassals: VassalView[];
+  /** The city's own campaigns that are not over yet. */
+  outgoing: CampaignView[];
+  /** Armies marching on the city or besieging it. */
+  incoming: (CampaignView & { defense: DefenseTotals })[];
+  /** Finished campaigns and sieges the city took part in, newest first. */
+  history: CampaignView[];
+}
+
+/** One siege for the replay. */
+export interface SiegeView {
+  campaign: CampaignView;
+  /** The besieged city, as it is now. */
+  city: CityView;
+  log: SiegeLog;
+  winner: SiegeWinner;
+}
+
 // ---- Live updates
 
-export type LiveTopic = "city" | "house" | "market" | "treasury" | "council";
+export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war";
 
 export interface LiveMessage {
   type: "changed";
@@ -258,6 +368,7 @@ export type ApiErrorCode =
   | "invalid_credentials"
   | "no_house"
   | "already_joined"
+  | "city_full"
   | CouncilError;
 
 export interface ApiError {

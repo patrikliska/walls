@@ -10,14 +10,18 @@ import type { GateSide } from "./layout.ts";
 
 export type FortificationTarget = "walls" | GateSide;
 
-/** Everything the council can vote on in M3. Alliances, campaigns and peace arrive with war. */
+/** Everything the council can vote on. Alliances arrive with the regional map in M5. */
 export type ProposalAction =
   | { type: "build_shared"; buildingType: SharedBuildingType; plotId: string }
   | { type: "upgrade_shared"; buildingId: string }
   | { type: "upgrade_fortification"; target: FortificationTarget }
   | { type: "set_tax"; rate: number }
   | { type: "grant_plot"; plotId: string; houseId: string }
-  | { type: "grant_resources"; houseId: string; resources: ResourceAmounts };
+  | { type: "grant_resources"; houseId: string; resources: ResourceAmounts }
+  /** Attack another city through one of its gates. Against the city's own overlord it is a revolt. */
+  | { type: "campaign"; targetCityId: string; gate: GateSide }
+  /** Give in to the army besieging the city: it becomes a vassal without a battle. */
+  | { type: "accept_peace"; campaignId: string };
 
 export type ProposalType = ProposalAction["type"];
 export type VoteChoice = "yes" | "no";
@@ -32,7 +36,12 @@ export type CouncilError =
   | "shared_building_busy"
   | "max_level"
   | "proposal_closed"
-  | "nothing_to_grant";
+  | "nothing_to_grant"
+  | "same_city"
+  | "target_is_vassal"
+  | "campaign_active"
+  | "target_busy"
+  | "no_siege";
 
 export interface Tally {
   yes: number;

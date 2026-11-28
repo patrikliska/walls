@@ -42,6 +42,7 @@ import type { Db, Tx } from "../db/client.ts";
 import { buildings, cities, houses, marketOrders, plots, trades } from "../db/schema.ts";
 import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
+import { isUnderSiege } from "./war.ts";
 import {
   loadCityHouses,
   loadHouse,
@@ -62,7 +63,7 @@ interface ConstructionPayload {
 }
 
 /** Loads a house under its city's lock (city first, see `lockCity`). */
-async function lockHouse(tx: Tx, houseId: string): Promise<LoadedHouse | null> {
+export async function lockHouse(tx: Tx, houseId: string): Promise<LoadedHouse | null> {
   const [row] = await tx.select({ cityId: houses.cityId }).from(houses).where(eq(houses.id, houseId));
   if (!row) return null;
   await lockCity(tx, row.cityId);
@@ -75,6 +76,8 @@ export const gameEventHandlers: EventHandlers = {
     const loaded = await lockHouse(tx, houseId);
     if (!loaded) throw new Error(`House ${houseId} not found`);
     const result = completeConstruction(loaded.state, buildingId, event.dueAt.getTime());
+    // A siege may have razed the building meanwhile; then there is nothing to finish.
+    if (!result.ok && result.error === "building_not_found") return;
     if (!result.ok) throw new Error(result.error);
     await saveHouse(tx, loaded.row, result.value);
     return { cityId: loaded.row.cityId, city: ["city", "treasury"], houses: [houseId] } satisfies Change;
@@ -97,6 +100,8 @@ export function toHouseView(row: HouseRow, state: HouseState, now: number): Hous
     residents: totalResidents(settled),
     workers: flows.workers,
     retinue: settled.retinue,
+    away: settled.away,
+    defense: { post: row.defensePost, sortie: row.sortie },
     fed: flows.fed,
     taxRate: settled.taxRate,
     tax: flows.tax,
@@ -153,7 +158,7 @@ export class GameService {
   async getCity(cityId: string): Promise<CityView | null> {
     const [city] = await this.db.select().from(cities).where(eq(cities.id, cityId));
     if (!city) return null;
-    const [plotRows, buildingRows, houseRows] = await Promise.all([
+    const [plotRows, buildingRows, houseRows, underSiege, overlordRows] = await Promise.all([
       this.db.select().from(plots).where(eq(plots.cityId, cityId)),
       this.db.select().from(buildings).where(eq(buildings.cityId, cityId)),
       this.db
@@ -161,11 +166,15 @@ export class GameService {
         .from(houses)
         .where(eq(houses.cityId, cityId))
         .orderBy(houses.createdAt),
+      isUnderSiege(this.db, cityId),
+      city.overlordCityId
+        ? this.db.select({ id: cities.id, name: cities.name }).from(cities).where(eq(cities.id, city.overlordCityId))
+        : Promise.resolve([]),
     ]);
     return {
       id: city.id,
       name: city.name,
-      state: "peace",
+      state: underSiege ? "siege" : "peace",
       layout: generateCityLayout(),
       plots: plotRows.map((p) => ({
         id: p.id,
@@ -181,6 +190,7 @@ export class GameService {
       }),
       houses: houseRows.map((h) => ({ ...h, district: h.district as DistrictIndex })),
       fortifications: { walls: city.wallsLevel, gates: city.gateLevels, work: city.fortificationWork ?? null },
+      overlord: overlordRows[0] ?? null,
     };
   }
 

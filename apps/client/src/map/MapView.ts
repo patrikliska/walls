@@ -15,6 +15,8 @@ const DRAG_THRESHOLD = 6;
 export const ZOOM_STEP = 1.25;
 /** How much closer than the whole city the first view shows the player's own district. */
 const FOCUS_ZOOM = 2.6;
+/** Zoom of the view on a gate during a siege replay: the gate, the road before it and the nearest streets. */
+const GATE_ZOOM = 2;
 
 export type SceneOptions = Omit<DrawOptions, "isDragging">;
 
@@ -88,6 +90,18 @@ export class MapView {
   reset(): void {
     if (!this.ready) return;
     this.camera = this.fitted();
+    this.apply();
+  }
+
+  /** Centers the view on a grid point, zoomed in enough to see what happens around it. */
+  focusOn(gx: number, gy: number): void {
+    if (!this.ready || this.mapSize === 0) return;
+    const fitted = this.fitted();
+    const scale = fitted.scale * GATE_ZOOM;
+    const point = toScreen(gx, gy, METRICS, 0.5);
+    const { width, height } = this.app.screen;
+    // A little right of and below the middle, so the replay panel in the top left corner does not hide it.
+    this.camera = { scale, x: width * 0.6 - point.x * scale, y: height * 0.6 - point.y * scale };
     this.apply();
   }
 

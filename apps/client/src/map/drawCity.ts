@@ -1,11 +1,24 @@
+import type { GateSide } from "@hradby/rules";
 import type { BuildingView, CityView } from "@hradby/shared";
 import { Container, Graphics, Polygon } from "pixi.js";
 import { colors } from "../theme.ts";
 import { box, depth, diamond, roof, silhouette, toScreen } from "./iso.ts";
 import { FORTIFICATION_GROWTH, GATE_HEIGHT, WALL_HEIGHT, shade, shapeAt } from "./style.ts";
 
+/** What a siege adds to the map: the army before the gate and the fires inside. Display only. */
+export interface SiegeOverlay {
+  gate: GateSide;
+  attackers: number;
+  /** Plots hit by fire or plunder so far. */
+  burned: ReadonlySet<string>;
+  /** Plots whose fire was put out. */
+  saved: ReadonlySet<string>;
+  breached: boolean;
+}
+
 export interface DrawOptions {
   city: CityView;
+  siege?: SiegeOverlay | null;
   houseId: string;
   selectedPlotId: string | null;
   onSelectPlot: (plotId: string) => void;
@@ -124,8 +137,87 @@ function drawBuilding(g: Graphics, x: number, y: number, building: BuildingView,
   return top;
 }
 
+/** Most soldiers drawn before the gate; one figure stands for several men. */
+const MAX_FIGURES = 24;
+const MEN_PER_FIGURE = 3;
+
+/** The cells of the road outside a gate, nearest to the gate first. */
+function roadOutside(gate: CityView["layout"]["gates"][number], depthCells: number): { x: number; y: number }[] {
+  const cells: { x: number; y: number }[] = [];
+  const { x, y, w, h } = gate.rect;
+  for (let k = 1; k <= depthCells; k++) {
+    for (let i = 0; i < Math.max(w, h); i++) {
+      if (gate.side === "north") cells.push({ x: x + i, y: y - k });
+      if (gate.side === "south") cells.push({ x: x + i, y: y + k });
+      if (gate.side === "west") cells.push({ x: x - k, y: y + i });
+      if (gate.side === "east") cells.push({ x: x + k, y: y + i });
+    }
+  }
+  return cells;
+}
+
+function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
+  const gate = city.layout.gates.find((g) => g.side === siege.gate);
+  if (!gate) return;
+  const figures = Math.min(MAX_FIGURES, Math.ceil(siege.attackers / MEN_PER_FIGURE));
+  const spots = roadOutside(gate, city.layout.inner.x - 1).flatMap((cell) =>
+    [0.25, 0.75].flatMap((dy) => [0.25, 0.75].map((dx) => ({ x: cell.x + dx, y: cell.y + dy }))),
+  );
+  for (const spot of spots.slice(0, figures)) {
+    const g = new Graphics();
+    g.eventMode = "none";
+    g.zIndex = depth(spot.x, spot.y) + 0.6;
+    // A box of 0.2 x 0.2 centered on the spot, with a lighter head.
+    drawBox(g, spot.x - 0.5, spot.y - 0.5, 0.4, 0.4, colors.danger);
+    drawBox(g, spot.x - 0.5, spot.y - 0.5, 0.44, 0.52, 0xe3c9a8, 1, 0.4);
+    objects.addChild(g);
+  }
+  if (siege.breached) {
+    for (let gx = gate.rect.x; gx < gate.rect.x + gate.rect.w; gx++) {
+      for (let gy = gate.rect.y; gy < gate.rect.y + gate.rect.h; gy++) {
+        const g = new Graphics();
+        g.eventMode = "none";
+        g.zIndex = depth(gx, gy) + 0.7;
+        drawBox(g, gx, gy, 0.02, 0.25, shade(colors.gate, 0.7));
+        objects.addChild(g);
+      }
+    }
+  }
+
+  const plotById = new Map(city.plots.map((p) => [p.id, p]));
+  for (const plotId of siege.burned) {
+    const plot = plotById.get(plotId);
+    if (!plot) continue;
+    const g = new Graphics();
+    g.eventMode = "none";
+    g.zIndex = depth(plot.x, plot.y) + 0.8;
+    g.poly(diamond(plot.x, plot.y, 0.08)).fill({ color: 0xd9531e, alpha: 0.45 });
+    // Three tongues of flame.
+    for (const [dx, dy, height] of [
+      [0.35, 0.45, 0.9],
+      [0.6, 0.4, 1.2],
+      [0.5, 0.7, 0.8],
+    ] as const) {
+      const base = toScreen(plot.x + dx, plot.y + dy);
+      const tip = toScreen(plot.x + dx, plot.y + dy, undefined, height);
+      g.poly([base.x - 7, base.y, tip.x, tip.y, base.x + 7, base.y]).fill({ color: 0xf08a24, alpha: 0.85 });
+      g.poly([base.x - 3, base.y, tip.x, tip.y + 10, base.x + 3, base.y]).fill({ color: 0xffd166, alpha: 0.9 });
+    }
+    objects.addChild(g);
+  }
+  for (const plotId of siege.saved) {
+    const plot = plotById.get(plotId);
+    if (!plot) continue;
+    const g = new Graphics();
+    g.eventMode = "none";
+    g.zIndex = depth(plot.x, plot.y) + 0.8;
+    g.poly(diamond(plot.x, plot.y, 0.1)).stroke({ width: 3, color: colors.shared, alpha: 0.9 });
+    objects.addChild(g);
+  }
+}
+
 /** Builds the whole isometric scene. Objects further back are drawn first (sorted by depth). */
-export function drawCity({ city, houseId, selectedPlotId, onSelectPlot, isDragging }: DrawOptions): Container {
+export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, isDragging }: DrawOptions): Container {
   const { layout } = city;
   const scene = new Container();
   const ground = new Graphics();
@@ -223,5 +315,6 @@ export function drawCity({ city, houseId, selectedPlotId, onSelectPlot, isDraggi
     objects.addChild(g);
   }
 
+  if (siege) drawSiege(objects, city, siege);
   return scene;
 }
