@@ -43,7 +43,8 @@ const option = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.s
 const providerName = option("provider") ?? process.env.ASSET_PROVIDER ?? "openai";
 
 const REFERENCE_NOTE =
-  "Match the reference image exactly in art style, isometric angle, scale of the plot, lighting and palette.";
+  "Match the reference image in art style, rendering, palette, lighting, isometric angle and scale of the plot only. " +
+  "Do not copy its building: the shape and silhouette must follow the description above.";
 
 function requireKey(name: string): string {
   const key = process.env[name];
