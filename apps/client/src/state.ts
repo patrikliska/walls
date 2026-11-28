@@ -1,4 +1,4 @@
-import type { CityView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
+import type { CityView, CouncilView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
 import { atom } from "jotai";
 import type { MessageKey } from "./i18n/index.ts";
 
@@ -9,6 +9,7 @@ export const cityAtom = atom<CityView | null>(null);
 export const houseAtom = atom<HouseView | null>(null);
 export const treasuryAtom = atom<TreasuryView | null>(null);
 export const marketAtom = atom<MarketView | null>(null);
+export const councilAtom = atom<CouncilView | null>(null);
 
 /** Server time minus local time, measured when the last house view arrived. Used only for display. */
 export const serverOffsetAtom = atom(0);
@@ -31,6 +32,7 @@ export const resetGameAtom = atom(null, (_get, set) => {
   set(houseAtom, null);
   set(treasuryAtom, null);
   set(marketAtom, null);
+  set(councilAtom, null);
   set(selectedPlotIdAtom, null);
   set(actionErrorAtom, null);
   set(panelTabAtom, "district");

@@ -96,7 +96,7 @@ function Game({ onLogout }: { onLogout: () => void }) {
           {tab === "district" && <DistrictPanel house={house} />}
           {tab === "market" && <MarketPanel house={house} />}
           {tab === "city" && <CityPanel city={city} house={house} />}
-          <CouncilCard />
+          <CouncilCard house={house} />
         </aside>
       </div>
       <ProductionStrip house={house} />

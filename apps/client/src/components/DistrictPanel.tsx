@@ -1,10 +1,21 @@
-import { BALANCE, BUILDING_TYPES, RESOURCE_IDS, levelBuildTime, levelCost, type BuildingType } from "@hradby/rules";
-import type { BuildingView, HouseView, PlotView } from "@hradby/shared";
+import {
+  BALANCE,
+  BUILDING_TYPES,
+  RESOURCE_IDS,
+  SHARED_BUILDING_TYPES,
+  levelBuildTime,
+  levelCost,
+  type BuildingType,
+  type ProposalAction,
+} from "@hradby/rules";
+import { useState } from "react";
+import type { BuildingView, HouseBuildingView, HouseView, PlotView } from "@hradby/shared";
 import { useAtom, useAtomValue } from "jotai";
 import { formatAmount, formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
 import { actionErrorAtom, cityAtom, myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
 import { useActions } from "../useGame.ts";
+import { Button } from "./ui.tsx";
 import { useServerNow } from "../useNow.ts";
 
 function CostList({ type, level, house }: { type: BuildingType; level: number; house: HouseView }) {
@@ -23,7 +34,7 @@ function CostList({ type, level, house }: { type: BuildingType; level: number; h
 const button =
   "min-h-control rounded-md px-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
-function BuildingDetail({ building, house }: { building: BuildingView; house: HouseView }) {
+function BuildingDetail({ building, house }: { building: HouseBuildingView; house: HouseView }) {
   const { upgrade, pending } = useActions();
   const flow = house.flows.find((f) => f.buildingId === building.id);
   const nextLevel = building.level + 1;
@@ -99,7 +110,7 @@ function PlotRow({
   now,
 }: {
   plot: PlotView;
-  building: BuildingView | null;
+  building: HouseBuildingView | null;
   house: HouseView;
   now: number;
 }) {
@@ -139,6 +150,64 @@ function PlotRow({
   );
 }
 
+/** A plot that belongs to no house: the council can grant it or build a shared building on it. */
+function CityPlot({
+  plotId,
+  kind,
+  building,
+  house,
+}: {
+  plotId: string;
+  kind: PlotView["kind"];
+  building: BuildingView | null;
+  house: HouseView;
+}) {
+  const { propose, pending } = useActions();
+  const [sent, setSent] = useState(false);
+  if (building) {
+    return (
+      <div className="rounded-md border border-shared/40 p-3">
+        <p className="font-medium text-shared">{t(`building.${building.type}`)}</p>
+        <p className="text-sm text-text-muted">
+          {t("plot.shared")} ·{" "}
+          {building.status === "active" ? t("panel.level", { level: building.level }) : t(`status.${building.status}`)}
+        </p>
+      </div>
+    );
+  }
+  const run = async (action: ProposalAction) => {
+    if (await propose(action)) setSent(true);
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-shared/40 p-3">
+      <p className="font-medium text-shared">{t("plot.free")}</p>
+      <p className="text-sm text-text-muted">{t("plot.freeText")}</p>
+      {sent ? (
+        <p role="status" className="text-sm">
+          {t("council.proposed")}
+        </p>
+      ) : (
+        <>
+          <Button variant="shared" disabled={pending} onClick={() => void run({ type: "grant_plot", plotId, houseId: house.id })}>
+            {t("plot.proposeGrant")}
+          </Button>
+          {kind === "city" &&
+            SHARED_BUILDING_TYPES.map((type) => (
+              <Button
+                key={type}
+                variant="secondary"
+                disabled={pending}
+                onClick={() => void run({ type: "build_shared", buildingType: type, plotId })}
+              >
+                {t("plot.proposeShared", { building: t(`building.${type}`) })}
+              </Button>
+            ))}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function DistrictPanel({ house }: { house: HouseView }) {
   const plots = useAtomValue(myPlotsAtom);
   const city = useAtomValue(cityAtom);
@@ -146,8 +215,9 @@ export function DistrictPanel({ house }: { house: HouseView }) {
   const [error, setError] = useAtom(actionErrorAtom);
   const now = useServerNow();
 
-  const selectedForeign =
-    selectedId !== null && city?.plots.find((p) => p.id === selectedId && p.ownerHouseId !== house.id);
+  const selected = selectedId === null ? undefined : city?.plots.find((p) => p.id === selectedId);
+  const selectedForeign = selected && selected.ownerHouseId !== null && selected.ownerHouseId !== house.id;
+  const selectedBuilding = selected && city?.buildings.find((b) => b.plotId === selected.id);
 
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
@@ -167,8 +237,12 @@ export function DistrictPanel({ house }: { house: HouseView }) {
         </p>
       )}
       {selectedForeign && <p className="text-sm text-text-muted">{t("plot.notOwned")}</p>}
+      {selected && selected.ownerHouseId === null && (
+        <CityPlot plotId={selected.id} kind={selected.kind} building={selectedBuilding ?? null} house={house} />
+      )}
       <h3 className="text-sm font-semibold">{t("panel.plots")}</h3>
-      <ul className="flex flex-col gap-2">
+      {/* On wide screens the list scrolls on its own so the council below stays in view. */}
+      <ul className="flex flex-col gap-2 lg:max-h-[38vh] lg:overflow-y-auto lg:pr-1">
         {plots.map(({ plot, building }) => (
           <PlotRow key={plot.id} plot={plot} building={building} house={house} now={now} />
         ))}

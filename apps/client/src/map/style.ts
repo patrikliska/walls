@@ -1,4 +1,4 @@
-import type { BuildingType } from "@hradby/rules";
+import type { BuildingType, SharedBuildingType } from "@hradby/rules";
 
 /**
  * How each building looks on the isometric map: placeholder shapes until the art pass in M6.
@@ -15,10 +15,14 @@ export interface BuildingShape {
   /** Plaster or material of the walls. */
   walls: number;
   /** Extra feature drawn on top. */
-  feature?: "chimney" | "wheel" | "logs" | "entrance";
+  feature?: "chimney" | "wheel" | "logs" | "entrance" | "tower" | "awning";
 }
 
-export const SHAPES: Record<BuildingType, BuildingShape> = {
+export const SHAPES: Record<BuildingType | SharedBuildingType, BuildingShape> = {
+  town_hall: { kind: "house", height: 0.8, roof: 0.45, inset: 0.1, walls: 0xefe6d2, feature: "tower" },
+  granary: { kind: "house", height: 0.7, roof: 0.4, inset: 0.08, walls: 0xd9c9a3 },
+  market: { kind: "flat", height: 0.2, roof: 0, inset: 0.08, walls: 0xcbb994, feature: "awning" },
+  barracks: { kind: "house", height: 0.55, roof: 0.3, inset: 0.06, walls: 0xbcae96 },
   home: { kind: "house", height: 0.45, roof: 0.35, inset: 0.22, walls: 0xe9dcc3 },
   mill: { kind: "house", height: 0.75, roof: 0.4, inset: 0.24, walls: 0xe4d6b8, feature: "wheel" },
   bakery: { kind: "house", height: 0.5, roof: 0.35, inset: 0.2, walls: 0xeadfc8, feature: "chimney" },
@@ -40,10 +44,12 @@ export const MIN_INSET = 0.06;
 
 export const WALL_HEIGHT = 0.8;
 export const GATE_HEIGHT = 1.15;
+/** Walls and gates grow this much per level above the first. */
+export const FORTIFICATION_GROWTH = 0.18;
 /** Tallest object on the map, for fitting the view. */
-export const MAX_HEIGHT = 2.6;
+export const MAX_HEIGHT = 3;
 
-export function shapeAt(type: BuildingType, level: number) {
+export function shapeAt(type: BuildingType | SharedBuildingType, level: number) {
   const shape = SHAPES[type];
   const extra = Math.max(0, level - 1);
   return {

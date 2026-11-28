@@ -5,6 +5,7 @@ import { SESSION_COOKIE, type Accounts, type User } from "../auth/accounts.ts";
 import type { Clock } from "../clock.ts";
 import type { Db } from "../db/client.ts";
 import { houses } from "../db/schema.ts";
+import type { CouncilService } from "../game/council.ts";
 import type { GameService } from "../game/service.ts";
 import type { LiveHub } from "../live/hub.ts";
 
@@ -12,6 +13,7 @@ export interface GameContext {
   db: Db;
   clock: Clock;
   service: GameService;
+  council: CouncilService;
   accounts: Accounts;
   hub: LiveHub;
   /** The world new players join and play in. */

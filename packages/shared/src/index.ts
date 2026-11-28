@@ -1,6 +1,15 @@
 import {
   BALANCE,
   BUILDING_TYPES,
+  GATE_SIDES,
+  RESOURCE_IDS,
+  SHARED_BUILDING_TYPES,
+  type FortificationTarget,
+  type GateSide,
+  type ProposalAction,
+  type SharedBuildingType,
+  type VoteChoice,
+  type CouncilError,
   type BuildingStatus,
   type BuildingType,
   type CityLayout,
@@ -61,10 +70,15 @@ export interface BuildingView {
   plotId: string;
   /** Null for shared city buildings. */
   ownerHouseId: string | null;
-  type: BuildingType;
+  type: BuildingType | SharedBuildingType;
   level: number;
   status: BuildingStatus;
   completesAt: Millis | null;
+}
+
+/** A building of one house. */
+export interface HouseBuildingView extends BuildingView {
+  type: BuildingType;
 }
 
 export interface CityView {
@@ -75,6 +89,14 @@ export interface CityView {
   plots: PlotView[];
   buildings: BuildingView[];
   houses: { id: string; name: string; district: DistrictIndex }[];
+  fortifications: FortificationsView;
+}
+
+export interface FortificationsView {
+  walls: number;
+  gates: Record<GateSide, number>;
+  /** Walls or a gate being raised. */
+  work: { target: FortificationTarget; completesAt: Millis } | null;
 }
 
 export interface BuildingFlowView {
@@ -103,7 +125,7 @@ export interface HouseView {
   taxRate: number;
   /** Tax paid per hour. */
   tax: Record<ResourceId, number>;
-  buildings: BuildingView[];
+  buildings: HouseBuildingView[];
   flows: BuildingFlowView[];
 }
 
@@ -172,9 +194,53 @@ export interface OrderPlacedView {
   order: OrderView | null;
 }
 
+// ---- Council
+
+const uuid = z.uuid();
+export const proposalActionSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("build_shared"), buildingType: z.enum(SHARED_BUILDING_TYPES), plotId: uuid }),
+  z.object({ type: z.literal("upgrade_shared"), buildingId: uuid }),
+  z.object({ type: z.literal("upgrade_fortification"), target: z.enum(["walls", ...GATE_SIDES]) }),
+  z.object({ type: z.literal("set_tax"), rate: z.number().min(0).max(1) }),
+  z.object({ type: z.literal("grant_plot"), plotId: uuid, houseId: uuid }),
+  z.object({
+    type: z.literal("grant_resources"),
+    houseId: uuid,
+    resources: z.partialRecord(z.enum(RESOURCE_IDS), z.number().int().min(1).max(1_000_000)),
+  }),
+]) satisfies z.ZodType<ProposalAction>;
+
+export const voteRequestSchema = z.object({ choice: z.enum(["yes", "no"]) });
+
+export interface ProposalView {
+  id: string;
+  proposer: { id: string; name: string };
+  action: ProposalAction;
+  status: "open" | "passed" | "rejected" | "failed";
+  createdAt: Millis;
+  closesAt: Millis;
+  resolvedAt: Millis | null;
+  yes: number;
+  no: number;
+  myVote: VoteChoice | null;
+  /** Why a passed proposal could not be carried out. */
+  failure: CouncilError | null;
+  /** What it takes from the treasury, if anything. */
+  cost: Record<ResourceId, number> | null;
+}
+
+export interface CouncilView {
+  cityId: string;
+  houseCount: number;
+  quorum: number;
+  open: ProposalView[];
+  /** Recently closed proposals, newest first. */
+  recent: ProposalView[];
+}
+
 // ---- Live updates
 
-export type LiveTopic = "city" | "house" | "market" | "treasury";
+export type LiveTopic = "city" | "house" | "market" | "treasury" | "council";
 
 export interface LiveMessage {
   type: "changed";
@@ -191,7 +257,8 @@ export type ApiErrorCode =
   | "username_taken"
   | "invalid_credentials"
   | "no_house"
-  | "already_joined";
+  | "already_joined"
+  | CouncilError;
 
 export interface ApiError {
   error: ApiErrorCode;

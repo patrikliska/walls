@@ -1,6 +1,7 @@
 import {
   RESOURCE_IDS,
   emptyResources,
+  settle,
   withResources,
   type BuildingState,
   type BuildingType,
@@ -91,6 +92,25 @@ export async function loadCityHouses(db: DbOrTx, city: CityRow): Promise<LoadedH
       buildingRows.filter((b) => b.houseId === row.id),
     ),
   }));
+}
+
+/**
+ * Settles every house of a city up to `now`, moving all tax owed into the stored treasury, and returns
+ * the city row with the full treasury. Needed before spending from the treasury or changing the tax rate.
+ * The caller must hold the city lock.
+ */
+export async function flushTreasury(db: DbOrTx, cityId: string, now: number): Promise<CityRow> {
+  const rows = await db.select({ id: houses.id }).from(houses).where(eq(houses.cityId, cityId));
+  const loaded = await loadHousesLocked(
+    db,
+    rows.map((r) => r.id),
+  );
+  for (const { row, state } of loaded.values()) {
+    await saveHouse(db, row, settle(state, now));
+  }
+  const [city] = await db.select().from(cities).where(eq(cities.id, cityId));
+  if (!city) throw new Error(`City ${cityId} missing`);
+  return city;
 }
 
 /**

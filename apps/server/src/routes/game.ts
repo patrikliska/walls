@@ -1,4 +1,4 @@
-import { buildRequestSchema, orderRequestSchema } from "@hradby/shared";
+import { buildRequestSchema, orderRequestSchema, proposalActionSchema, voteRequestSchema } from "@hradby/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { ServiceResult } from "../game/service.ts";
@@ -6,6 +6,7 @@ import { currentUser, houseOf, sendError, statusFor, type GameContext, type Play
 
 const buildingParams = z.object({ buildingId: z.uuid() });
 const orderParams = z.object({ orderId: z.uuid() });
+const proposalParams = z.object({ proposalId: z.uuid() });
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -19,7 +20,7 @@ function send<T>(reply: FastifyReply, result: ServiceResult<T>) {
 
 /** Routes that act for the signed-in player's house in the current world. */
 export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
-  const { service } = ctx;
+  const { service, council } = ctx;
   app.decorateRequest("house", null as unknown as PlayerHouse);
 
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -72,6 +73,23 @@ export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
     const params = orderParams.safeParse(request.params);
     if (!params.success) return sendError(reply, 400, "invalid_request");
     return send(reply, await service.cancelOrder(request.house.id, params.data.orderId));
+  });
+
+  app.get("/api/council", async (request, reply) => {
+    return reply.send(await council.getCouncil(request.house.cityId, request.house.id));
+  });
+
+  app.post("/api/council/proposals", async (request, reply) => {
+    const body = proposalActionSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await council.propose(request.house.id, body.data));
+  });
+
+  app.post("/api/council/proposals/:proposalId/vote", async (request, reply) => {
+    const params = proposalParams.safeParse(request.params);
+    const body = voteRequestSchema.safeParse(request.body);
+    if (!params.success || !body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await council.vote(request.house.id, params.data.proposalId, body.data.choice));
   });
 
   /** Live updates: the server says what changed, the client fetches it. */

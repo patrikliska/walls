@@ -18,6 +18,7 @@ import {
   totalResidents,
   withResources,
   type BuildingType,
+  type CouncilError,
   type DistrictIndex,
   type HouseState,
   type MarketOrder,
@@ -131,7 +132,7 @@ function toMarketOrder(row: OrderRow): MarketOrder {
   return { ...toOrderView(row) };
 }
 
-export type ServiceError = RuleError | "not_found";
+export type ServiceError = RuleError | CouncilError | "not_found";
 export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
 export class GameService {
@@ -179,6 +180,7 @@ export class GameService {
         return { ...building, ownerHouseId: row.houseId };
       }),
       houses: houseRows.map((h) => ({ ...h, district: h.district as DistrictIndex })),
+      fortifications: { walls: city.wallsLevel, gates: city.gateLevels, work: city.fortificationWork ?? null },
     };
   }
 

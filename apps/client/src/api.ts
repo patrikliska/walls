@@ -1,7 +1,9 @@
+import type { ProposalAction, VoteChoice } from "@hradby/rules";
 import type {
   ApiErrorCode,
   BuildRequest,
   CityView,
+  CouncilView,
   Credentials,
   HouseView,
   JoinRequest,
@@ -55,4 +57,9 @@ export const api = {
   upgrade: (buildingId: string) => request<HouseView>(`/api/house/buildings/${buildingId}/upgrade`, send("POST")),
   placeOrder: (body: OrderRequest) => request<OrderPlacedView>("/api/market/orders", send("POST", body)),
   cancelOrder: (orderId: string) => request<HouseView>(`/api/market/orders/${orderId}`, send("DELETE")),
+
+  council: () => request<CouncilView>("/api/council"),
+  propose: (action: ProposalAction) => request<{ id: string }>("/api/council/proposals", send("POST", action)),
+  vote: (proposalId: string, choice: VoteChoice) =>
+    request<{ resolved: boolean }>(`/api/council/proposals/${proposalId}/vote`, send("POST", { choice })),
 };

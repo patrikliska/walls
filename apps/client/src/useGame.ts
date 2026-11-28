@@ -1,4 +1,4 @@
-import type { BuildingType } from "@hradby/rules";
+import type { BuildingType, ProposalAction, VoteChoice } from "@hradby/rules";
 import type { Credentials, HouseView, LiveMessage, LiveTopic, OrderPlacedView, OrderRequest } from "@hradby/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,6 +7,7 @@ import type { MessageKey } from "./i18n/index.ts";
 import {
   actionErrorAtom,
   cityAtom,
+  councilAtom,
   houseAtom,
   marketAtom,
   meAtom,
@@ -71,6 +72,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   const setHouse = useSetAtom(receiveHouseAtom);
   const setTreasury = useSetAtom(treasuryAtom);
   const setMarket = useSetAtom(marketAtom);
+  const setCouncil = useSetAtom(councilAtom);
   const house = useAtomValue(houseAtom);
   const [state, setState] = useState<LoadState>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -82,9 +84,10 @@ export function useGameData(): { state: LoadState; reload: () => void } {
         topics.includes("house") && api.house().then(setHouse),
         topics.includes("treasury") && api.treasury().then(setTreasury),
         topics.includes("market") && api.market().then(setMarket),
+        topics.includes("council") && api.council().then(setCouncil),
       ]);
     },
-    [setCity, setHouse, setTreasury, setMarket],
+    [setCity, setHouse, setTreasury, setMarket, setCouncil],
   );
 
   const refreshRef = useRef(refresh);
@@ -97,7 +100,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let failures = 0;
-    const all: LiveTopic[] = ["city", "house", "treasury", "market"];
+    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council"];
 
     refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
@@ -157,6 +160,8 @@ function nextChangeOf(house: HouseView | null): number | null {
 
 export function useActions() {
   const setHouse = useSetAtom(receiveHouseAtom);
+  const setCouncil = useSetAtom(councilAtom);
+  const setTreasury = useSetAtom(treasuryAtom);
   const setCity = useSetAtom(cityAtom);
   const setMarket = useSetAtom(marketAtom);
   const setError = useSetAtom(actionErrorAtom);
@@ -195,6 +200,24 @@ export function useActions() {
         async (placed: OrderPlacedView) => {
           setHouse(placed.house);
           setMarket(await api.market());
+        },
+      ),
+    propose: (action: ProposalAction) =>
+      run(
+        () => api.propose(action),
+        async () => setCouncil(await api.council()),
+      ),
+    vote: (proposalId: string, choice: VoteChoice) =>
+      run(
+        () => api.vote(proposalId, choice),
+        async ({ resolved }) => {
+          setCouncil(await api.council());
+          if (resolved) {
+            const [city, house, treasury] = await Promise.all([api.city(), api.house(), api.treasury()]);
+            setCity(city);
+            setHouse(house);
+            setTreasury(treasury);
+          }
         },
       ),
     cancelOrder: (orderId: string) =>

@@ -6,6 +6,7 @@ import { Accounts } from "../src/auth/accounts.ts";
 import type { Clock } from "../src/clock.ts";
 import { createDb, type Db } from "../src/db/client.ts";
 import { processDueEvents } from "../src/events/queue.ts";
+import { CouncilService, councilEventHandlers } from "../src/game/council.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
 import { createCity, createWorld } from "../src/game/setup.ts";
 import { LiveHub, type Change } from "../src/live/hub.ts";
@@ -37,13 +38,15 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
     hub.publish(change);
   };
   const service = new GameService(db, clock, publish);
+  const council = new CouncilService(db, clock, publish);
+  const handlers = { ...gameEventHandlers, ...councilEventHandlers() };
   // The test clock does not move on its own, so catch up on each request instead of arming timers.
   const catchUp = async () => {
-    await processDueEvents(db, clock, gameEventHandlers, publish);
+    await processDueEvents(db, clock, handlers, publish);
   };
   const app = await buildApp({
     logger: false,
-    game: { db, clock, service, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
+    game: { db, clock, service, council, accounts: new Accounts(db), hub, worldId, catchUp, secureCookies: false },
   });
 
   /** Registers a fresh user, joins the world and returns a client that sends its session cookie. */
@@ -77,6 +80,7 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
     hub,
     published,
     service,
+    council,
     app,
     player,
     async close() {
