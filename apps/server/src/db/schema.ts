@@ -1,6 +1,6 @@
-import { BALANCE, type ResourceId } from "@hradby/rules";
+import { BALANCE, GATE_SIDES, type FortificationTarget, type GateSide, type ProposalAction, type ResourceId } from "@hradby/rules";
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgTable, real, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, primaryKey, real, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -51,6 +51,13 @@ export const cities = pgTable("cities", {
   taxRate: real("tax_rate").notNull().default(BALANCE.treasury.defaultTaxRate),
   /** Resources in the city's treasury; tax still owed by houses is added on read. */
   treasury: jsonb("treasury").$type<Partial<Record<ResourceId, number>>>().notNull().default(sql`'{}'::jsonb`),
+  wallsLevel: integer("walls_level").notNull().default(BALANCE.fortifications.startLevel),
+  gateLevels: jsonb("gate_levels")
+    .$type<Record<GateSide, number>>()
+    .notNull()
+    .default(Object.fromEntries(GATE_SIDES.map((side) => [side, BALANCE.fortifications.startLevel])) as Record<GateSide, number>),
+  /** Walls or a gate being raised, if any. */
+  fortificationWork: jsonb("fortification_work").$type<{ target: FortificationTarget; completesAt: number } | null>(),
   ...timestamps,
 });
 
@@ -181,4 +188,46 @@ export const trades = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   },
   (t) => [index("trades_city_idx").on(t.cityId, t.createdAt)],
+);
+/** A council proposal; `action` holds what happens if it passes. */
+export const proposals = pgTable(
+  "proposals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    proposerHouseId: uuid("proposer_house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    type: text("type").$type<ProposalAction["type"]>().notNull(),
+    action: jsonb("action").$type<ProposalAction>().notNull(),
+    status: text("status", { enum: ["open", "passed", "rejected", "failed"] }).notNull(),
+    closesAt: timestamp("closes_at", { withTimezone: true }).notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    /** Votes as counted at the close. */
+    yes: integer("yes"),
+    no: integer("no"),
+    /** Why a passed proposal could not be carried out. */
+    failure: text("failure"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("proposals_city_status_idx").on(t.cityId, t.status, t.closesAt)],
+);
+
+export const votes = pgTable(
+  "votes",
+  {
+    worldId: worldId(),
+    proposalId: uuid("proposal_id")
+      .notNull()
+      .references(() => proposals.id, { onDelete: "cascade" }),
+    houseId: uuid("house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    choice: text("choice", { enum: ["yes", "no"] }).notNull(),
+    castAt: timestamp("cast_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.proposalId, t.houseId] })],
 );

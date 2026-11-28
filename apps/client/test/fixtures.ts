@@ -1,5 +1,5 @@
 import { emptyResources, generateCityLayout, withResources } from "@hradby/rules";
-import type { CityView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
+import type { CityView, CouncilView, HouseBuildingView, HouseView, MarketView, MeView, TreasuryView } from "@hradby/shared";
 
 export const HOUSE_ID = "11111111-1111-4111-8111-111111111111";
 export const HOME_PLOT = "22222222-2222-4222-8222-222222222221";
@@ -31,6 +31,7 @@ export function cityView(): CityView {
       { id: HOUSE_ID, name: "Rod Vydrů", district: 0 },
       { id: "other", name: "Rod Sousedů", district: 1 },
     ],
+    fortifications: { walls: 1, gates: { north: 1, east: 2, south: 1, west: 1 }, work: null },
   };
 }
 
@@ -51,7 +52,7 @@ export function houseView(overrides: Partial<HouseView> = {}): HouseView {
     fed: 1,
     taxRate: 0.15,
     tax: emptyResources(),
-    buildings: cityView().buildings,
+    buildings: cityView().buildings as HouseBuildingView[],
     flows: [{ buildingId: "home", staffing: 1, efficiency: 1 }],
     ...overrides,
   };
@@ -73,6 +74,34 @@ export function marketView(overrides: Partial<MarketView> = {}): MarketView {
     books: [{ resource: "grain", bids: [], asks: [{ price: 2, quantity: 40, orders: 1 }], lastPrice: 3 }],
     myOrders: [],
     recentTrades: [],
+    ...overrides,
+  };
+}
+
+export const PROPOSAL_ID = "33333333-3333-4333-8333-333333333333";
+
+export function councilView(overrides: Partial<CouncilView> = {}): CouncilView {
+  return {
+    cityId: "city",
+    houseCount: 2,
+    quorum: 1,
+    open: [
+      {
+        id: PROPOSAL_ID,
+        proposer: { id: "other", name: "Rod Sousedů" },
+        action: { type: "set_tax", rate: 0.2 },
+        status: "open",
+        createdAt: Date.now(),
+        closesAt: Date.now() + 3_600_000,
+        resolvedAt: null,
+        yes: 1,
+        no: 0,
+        myVote: null,
+        failure: null,
+        cost: null,
+      },
+    ],
+    recent: [],
     ...overrides,
   };
 }

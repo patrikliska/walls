@@ -31,6 +31,9 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 - Each house has one vote. The council votes on: spending from the treasury, the tax rate, granting plots, alliances, campaigns, accepting peace.
 - Provisional rule: a majority of votes cast decides, a vote lasts 4 hours (15 minutes during a siege), and quorum is 20% of houses.
+- A vote ends early once every house has voted. A house can change its vote until the end.
+- A passed proposal that cannot be carried out (for example the treasury is short) fails and spends nothing.
+- The city builds one shared construction at a time.
 
 ## War
 

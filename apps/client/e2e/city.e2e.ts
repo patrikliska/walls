@@ -71,3 +71,31 @@ test("two houses trade on the market and the seller sees it live", async ({ brow
   await expect(seller.getByText(t("market.level", { quantity: "20", price: 2 }))).toBeVisible();
   await expect(seller.getByLabel("Rod Prodejců").getByText(/^160$/)).toBeVisible();
 });
+
+test("houses propose and vote in the council, live", async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "one council run is enough");
+  // Earlier tests add houses to the same city, so the vote stays open; the test checks proposing and voting.
+  const first = await (await browser.newContext()).newPage();
+  const second = await (await browser.newContext()).newPage();
+  await signUp(first, testInfo.project.name, "Rod Radních");
+  await signUp(second, testInfo.project.name, "Rod Poslanců");
+
+  await first.getByRole("button", { name: t("council.new") }).click();
+  await first.getByLabel(t("council.taxPercent")).fill("20");
+  await first.getByRole("button", { name: t("council.submit") }).click();
+
+  // The other house sees the proposal live and both vote for it.
+  const proposal = t("proposal.set_tax", { percent: 20 });
+  await expect(second.getByText(proposal).first()).toBeVisible();
+  await expect(first.getByText(proposal).first()).toBeVisible();
+  for (const page of [first, second]) {
+    const item = page.getByRole("listitem").filter({ hasText: proposal }).first();
+    const yes = item.getByRole("button", { name: t("council.yes"), exact: true });
+    await yes.click();
+    await expect(yes).toHaveAttribute("aria-pressed", "true");
+  }
+  // Each sees the other's vote arrive live.
+  for (const page of [first, second]) {
+    await expect(page.getByText(t("council.votes", { yes: 2, no: 0 })).first()).toBeVisible();
+  }
+});

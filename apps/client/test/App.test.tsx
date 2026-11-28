@@ -1,10 +1,20 @@
-import type { BuildingView, LiveMessage, MeView } from "@hradby/shared";
+import type { HouseBuildingView, LiveMessage, MeView } from "@hradby/shared";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { t } from "../src/i18n/index.ts";
-import { FREE_PLOT, HOUSE_ID, cityView, houseView, marketView, meView, treasuryView } from "./fixtures.ts";
+import {
+  FREE_PLOT,
+  HOUSE_ID,
+  PROPOSAL_ID,
+  cityView,
+  councilView,
+  houseView,
+  marketView,
+  meView,
+  treasuryView,
+} from "./fixtures.ts";
 
 // PixiJS needs WebGL, which jsdom lacks; the map is covered by the end-to-end test.
 vi.mock("../src/components/CityMap.tsx", () => ({ CityMap: () => <div data-testid="map" /> }));
@@ -22,6 +32,7 @@ function routes(url: string): Reply {
   if (url === "/api/house") return { status: 200, body: houseView() };
   if (url === "/api/treasury") return { status: 200, body: treasuryView() };
   if (url === "/api/market") return { status: 200, body: marketView() };
+  if (url === "/api/council") return { status: 200, body: councilView() };
   return { status: 404, body: { error: "not_found" } };
 }
 
@@ -113,11 +124,11 @@ describe("city screen", () => {
     expect(screen.getByText(t("district.0"))).toBeTruthy();
     expect(screen.getByText(t("building.home"))).toBeTruthy();
     expect(screen.getByText(t("strip.title"))).toBeTruthy();
-    expect(screen.getByText(t("council.noVote"))).toBeTruthy();
+    expect(screen.getByRole("heading", { name: t("council.title") })).toBeTruthy();
   });
 
   it("offers only city buildings on a city plot and sends the build request", async () => {
-    const constructing: BuildingView = {
+    const constructing: HouseBuildingView = {
       id: "mill",
       plotId: FREE_PLOT,
       ownerHouseId: HOUSE_ID,
@@ -179,6 +190,32 @@ describe("market and city tabs", () => {
     fireEvent.click(await screen.findByRole("tab", { name: t("tab.city") }));
     expect(screen.getByText("Rod Sousedů")).toBeTruthy();
     expect(screen.getByText(t("treasury.tax", { percent: 15 }))).toBeTruthy();
+  });
+});
+
+describe("council", () => {
+  it("shows an open vote and sends my vote", async () => {
+    override = (url) =>
+      url === `/api/council/proposals/${PROPOSAL_ID}/vote` ? { status: 200, body: { resolved: false } } : undefined;
+    renderApp();
+    expect(await screen.findByText(t("proposal.set_tax", { percent: 20 }))).toBeTruthy();
+    expect(screen.getByText(t("council.votes", { yes: 1, no: 0 }))).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: t("council.yes") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === `/api/council/proposals/${PROPOSAL_ID}/vote`)?.body).toEqual({ choice: "yes" }),
+    );
+  });
+
+  it("proposes a tax change from the form", async () => {
+    override = (url) => (url === "/api/council/proposals" ? { status: 200, body: { id: "new" } } : undefined);
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: t("council.new") }));
+    fireEvent.change(screen.getByLabelText(t("council.taxPercent")), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: t("council.submit") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "set_tax", rate: 0.1 }),
+    );
   });
 });
 

@@ -61,3 +61,17 @@ One sentence per decision not covered by CLAUDE.md.
 - Building shapes and heights are placeholder geometry in `apps/client/src/map/style.ts`; they are visual, not gameplay constants, so they live in the client and not in `balance.ts`.
 - The map opens zoomed on the player's own district; drag pans, the wheel and the +/− buttons zoom (no pinch gesture yet), and ⤢ shows the whole city.
 - PixiJS drawing and the camera live in a plain `MapView` class outside React; React only creates it and passes new state in.
+
+## M3
+
+- M3 council proposals cover building and upgrading shared buildings, raising walls or a gate, the tax rate, granting a free plot to a house and giving a house goods from the treasury; alliances, campaigns and peace arrive with war, and the proposal model is a tagged union so they can be added.
+- Shared buildings (town hall, granary, market, barracks) stand on free city plots chosen in the proposal; walls and the four gates are levels on the city, not plots.
+- Shared buildings have no effect yet; their effects arrive with the systems that use them (walls, gates, barracks and granary in the siege of M4; market and town hall are still open).
+- A city runs one shared construction at a time (buildings and fortifications together).
+- The proposer does not vote automatically.
+- A house may change its vote until the vote closes; a vote closes early once every house has voted, because the result can no longer change.
+- A passed proposal is carried out at the close in a savepoint; if it cannot be (for example the treasury is short), it is marked failed and nothing is spent.
+- The treasury is checked only when a proposal passes, not when it is made; the proposal shows its expected cost.
+- Before spending from the treasury or changing the tax, every house of the city is settled up to now so all owed tax is in the treasury and the old rate applies up to that moment.
+- Tax rates are whole percents from 0 to 50.
+- Fortification costs scale from the start level: raising walls or a gate from level 1 to 2 costs the base price.

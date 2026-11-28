@@ -2,7 +2,7 @@ import type { BuildingView, CityView } from "@hradby/shared";
 import { Container, Graphics, Polygon } from "pixi.js";
 import { colors } from "../theme.ts";
 import { box, depth, diamond, roof, silhouette, toScreen } from "./iso.ts";
-import { GATE_HEIGHT, WALL_HEIGHT, shade, shapeAt } from "./style.ts";
+import { FORTIFICATION_GROWTH, GATE_HEIGHT, WALL_HEIGHT, shade, shapeAt } from "./style.ts";
 
 export interface DrawOptions {
   city: CityView;
@@ -91,6 +91,23 @@ function drawBuilding(g: Graphics, x: number, y: number, building: BuildingView,
       const b = toScreen(x + 0.62, y + 0.82 - i * 0.05, undefined, 0.05 + i * 0.06);
       g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 4, color: 0x8a6239, alpha });
     }
+  } else if (s.feature === "tower") {
+    // A bell tower at the front corner, taller with each level.
+    const towerTop = top + 0.5 + 0.12 * (level - 1);
+    drawBox(g, x + 0.5, y + 0.5, 0.12, towerTop, shade(s.walls, 0.95), alpha, s.height);
+    const r = roof(x + 0.5, y + 0.5, 0.1, towerTop, 0.3);
+    g.poly(r.right).fill({ color: shade(roofTint, 0.78), alpha });
+    g.poly(r.left).fill({ color: roofTint, alpha });
+    g.moveTo(r.ridge[0].x, r.ridge[0].y).lineTo(r.ridge[1].x, r.ridge[1].y).stroke({ width: 2, color: ridge, alpha });
+    top = towerTop + 0.3;
+  } else if (s.feature === "awning") {
+    // Market stalls: striped awnings in a row.
+    for (let i = 0; i < 3; i++) {
+      const stall = box(x + 0.08 + i * 0.28, y + 0.25, 0.04, s.height + 0.25, undefined, s.height + 0.15);
+      g.poly(stall.top).fill({ color: i % 2 ? 0xf4ecd8 : roofTint, alpha });
+      g.poly(stall.left).fill({ color: shade(i % 2 ? 0xf4ecd8 : roofTint, 0.85), alpha });
+    }
+    top += 0.25;
   } else if (s.feature === "entrance") {
     const a = toScreen(x + 1 - s.inset, y + 0.38, undefined, 0);
     const b = toScreen(x + 1 - s.inset, y + 0.62, undefined, s.height * 0.8);
@@ -117,17 +134,19 @@ export function drawCity({ city, houseId, selectedPlotId, onSelectPlot, isDraggi
   scene.addChild(ground, objects);
 
   const square = layout.square;
-  const wallNear = layout.inner.x - 1;
-  const wallFar = layout.inner.x + layout.inner.w;
-  const gateCells = new Set(
+  const fort = city.fortifications;
+  const wallHeight = WALL_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.walls - 1));
+  const gateSideOf = new Map(
     layout.gates.flatMap((gate) => {
-      const cells: string[] = [];
-      for (let x = gate.rect.x; x < gate.rect.x + gate.rect.w; x++) {
-        for (let y = gate.rect.y; y < gate.rect.y + gate.rect.h; y++) cells.push(`${x},${y}`);
+      const cells: [string, typeof gate.side][] = [];
+      for (let gx = gate.rect.x; gx < gate.rect.x + gate.rect.w; gx++) {
+        for (let gy = gate.rect.y; gy < gate.rect.y + gate.rect.h; gy++) cells.push([`${gx},${gy}`, gate.side]);
       }
       return cells;
     }),
   );
+  const wallNear = layout.inner.x - 1;
+  const wallFar = layout.inner.x + layout.inner.w;
 
   // Ground: every cell is a diamond, with a light checker for texture.
   for (let y = 0; y < layout.size; y++) {
@@ -165,16 +184,18 @@ export function drawCity({ city, houseId, selectedPlotId, onSelectPlot, isDraggi
       const g = new Graphics();
       g.eventMode = "none";
       g.zIndex = depth(x, y);
-      if (gateCells.has(`${x},${y}`)) {
-        drawBox(g, x, y, 0.02, GATE_HEIGHT, colors.gate);
+      const side = gateSideOf.get(`${x},${y}`);
+      if (side) {
+        const gateHeight = GATE_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.gates[side] - 1));
+        drawBox(g, x, y, 0.02, gateHeight, colors.gate);
         // The gate opening on both visible faces.
         const front = box(x, y, 0.3, GATE_HEIGHT * 0.65);
         g.poly(front.left).fill(0x1d1a16);
         g.poly(front.right).fill(0x1d1a16);
       } else {
-        drawBox(g, x, y, 0.08, WALL_HEIGHT, colors.wall);
+        drawBox(g, x, y, 0.08, wallHeight, colors.wall);
         // Crenellations.
-        drawBox(g, x, y, 0.32, WALL_HEIGHT + 0.15, shade(colors.wall, 1.08));
+        drawBox(g, x, y, 0.32, wallHeight + 0.15, shade(colors.wall, 1.08), 1, wallHeight);
       }
       objects.addChild(g);
     }

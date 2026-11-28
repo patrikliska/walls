@@ -35,6 +35,16 @@ export const BUILDING_TYPES = [
 ] as const;
 export type BuildingType = (typeof BUILDING_TYPES)[number];
 
+/** Buildings owned by the whole city, paid from the treasury. */
+export const SHARED_BUILDING_TYPES = ["town_hall", "granary", "market", "barracks"] as const;
+export type SharedBuildingType = (typeof SHARED_BUILDING_TYPES)[number];
+
+export interface SharedBuildingDefinition {
+  /** Cost of level 1, paid from the treasury; higher levels multiply it by `levels.costGrowth`. */
+  cost: ResourceAmounts;
+  buildTimeMs: number;
+}
+
 export type PlotKind = "city" | "rural";
 export type ResourceAmounts = Partial<Record<ResourceId, number>>;
 
@@ -214,7 +224,26 @@ export const BALANCE = {
   council: {
     voteDurationMs: 4 * HOUR_MS,
     siegeVoteDurationMs: 15 * MINUTE_MS,
+    /** Share of the city's houses that must vote for a result to count. */
     quorumShare: 0.2,
+    maxOpenProposalsPerHouse: 3,
+    minTaxRate: 0,
+    maxTaxRate: 0.5,
+    /** Shared constructions (buildings and fortifications) the city can run at once. */
+    constructionSlots: 1,
+  },
+  sharedBuildings: {
+    town_hall: { cost: { wood: 300, stone: 300 }, buildTimeMs: 2 * HOUR_MS },
+    granary: { cost: { wood: 250, stone: 150 }, buildTimeMs: 90 * MINUTE_MS },
+    market: { cost: { wood: 200, stone: 100 }, buildTimeMs: 1 * HOUR_MS },
+    barracks: { cost: { wood: 250, stone: 200, iron: 30 }, buildTimeMs: 2 * HOUR_MS },
+  } satisfies Record<SharedBuildingType, SharedBuildingDefinition>,
+  fortifications: {
+    /** Walls and every gate start at this level. */
+    startLevel: 1,
+    maxLevel: 5,
+    walls: { cost: { stone: 400, wood: 100 }, buildTimeMs: 3 * HOUR_MS } satisfies SharedBuildingDefinition,
+    gate: { cost: { wood: 200, stone: 150, iron: 20 }, buildTimeMs: 2 * HOUR_MS } satisfies SharedBuildingDefinition,
   },
   season: {
     durationMs: 8 * 7 * DAY_MS,

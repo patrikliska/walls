@@ -1,0 +1,121 @@
+import {
+  BALANCE,
+  RESOURCE_IDS,
+  type ResourceAmounts,
+  type ResourceId,
+  type SharedBuildingType,
+} from "./balance.ts";
+import type { RuleResult } from "./house.ts";
+import type { GateSide } from "./layout.ts";
+
+export type FortificationTarget = "walls" | GateSide;
+
+/** Everything the council can vote on in M3. Alliances, campaigns and peace arrive with war. */
+export type ProposalAction =
+  | { type: "build_shared"; buildingType: SharedBuildingType; plotId: string }
+  | { type: "upgrade_shared"; buildingId: string }
+  | { type: "upgrade_fortification"; target: FortificationTarget }
+  | { type: "set_tax"; rate: number }
+  | { type: "grant_plot"; plotId: string; houseId: string }
+  | { type: "grant_resources"; houseId: string; resources: ResourceAmounts };
+
+export type ProposalType = ProposalAction["type"];
+export type VoteChoice = "yes" | "no";
+
+export type CouncilError =
+  | "too_many_proposals"
+  | "invalid_tax_rate"
+  | "plot_not_free"
+  | "house_not_in_city"
+  | "treasury_short"
+  | "no_shared_slot"
+  | "shared_building_busy"
+  | "max_level"
+  | "proposal_closed"
+  | "nothing_to_grant";
+
+export interface Tally {
+  yes: number;
+  no: number;
+  cast: number;
+  /** Votes needed for the result to count. */
+  quorum: number;
+  quorumMet: boolean;
+  /** Majority of the votes cast said yes and the quorum was met. */
+  passed: boolean;
+}
+
+export function quorumFor(houseCount: number): number {
+  return Math.max(1, Math.ceil(houseCount * BALANCE.council.quorumShare));
+}
+
+export function tally(votes: readonly { choice: VoteChoice }[], houseCount: number): Tally {
+  const yes = votes.filter((v) => v.choice === "yes").length;
+  const no = votes.length - yes;
+  const quorum = quorumFor(houseCount);
+  const quorumMet = votes.length >= quorum;
+  return { yes, no, cast: votes.length, quorum, quorumMet, passed: quorumMet && yes > no };
+}
+
+/** A vote may end before its time once every house has voted; the result can no longer change. */
+export function everyoneVoted(votesCast: number, houseCount: number): boolean {
+  return houseCount > 0 && votesCast >= houseCount;
+}
+
+export function voteDuration(underSiege: boolean): number {
+  return underSiege ? BALANCE.council.siegeVoteDurationMs : BALANCE.council.voteDurationMs;
+}
+
+export function validateTaxRate(rate: number): CouncilError | null {
+  const { minTaxRate, maxTaxRate } = BALANCE.council;
+  // Whole percents only, so the rate reads cleanly in the UI.
+  const whole = Math.abs(rate * 100 - Math.round(rate * 100)) < 1e-9;
+  return Number.isFinite(rate) && whole && rate >= minTaxRate && rate <= maxTaxRate ? null : "invalid_tax_rate";
+}
+
+function scaled(cost: ResourceAmounts, level: number): Record<ResourceId, number> {
+  const factor = BALANCE.levels.costGrowth ** (level - 1);
+  const result = {} as Record<ResourceId, number>;
+  for (const r of RESOURCE_IDS) result[r] = Math.ceil((cost[r] ?? 0) * factor);
+  return result;
+}
+
+function scaledTime(ms: number, level: number): number {
+  return Math.round(ms * BALANCE.levels.timeGrowth ** (level - 1));
+}
+
+export function sharedBuildingCost(type: SharedBuildingType, level: number): Record<ResourceId, number> {
+  return scaled(BALANCE.sharedBuildings[type].cost, level);
+}
+
+export function sharedBuildingTime(type: SharedBuildingType, level: number): number {
+  return scaledTime(BALANCE.sharedBuildings[type].buildTimeMs, level);
+}
+
+function fortificationDefinition(target: FortificationTarget) {
+  return target === "walls" ? BALANCE.fortifications.walls : BALANCE.fortifications.gate;
+}
+
+/** Cost of raising walls or a gate to `level`. */
+export function fortificationCost(target: FortificationTarget, level: number): Record<ResourceId, number> {
+  // Level 1 is where they start, so the first upgrade (to 2) costs the base price.
+  return scaled(fortificationDefinition(target).cost, level - BALANCE.fortifications.startLevel);
+}
+
+export function fortificationTime(target: FortificationTarget, level: number): number {
+  return scaledTime(fortificationDefinition(target).buildTimeMs, level - BALANCE.fortifications.startLevel);
+}
+
+/** Takes a cost out of the treasury, or says it is short. */
+export function payFromTreasury(
+  treasury: Record<ResourceId, number>,
+  cost: ResourceAmounts,
+): RuleResult<Record<ResourceId, number>> | { ok: false; error: CouncilError } {
+  const after = { ...treasury };
+  for (const r of RESOURCE_IDS) {
+    const amount = cost[r] ?? 0;
+    if (after[r] + 1e-6 < amount) return { ok: false, error: "treasury_short" };
+    after[r] = Math.max(0, after[r] - amount);
+  }
+  return { ok: true, value: after };
+}

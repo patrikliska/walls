@@ -4,6 +4,7 @@ import { systemClock } from "./clock.ts";
 import { loadConfig } from "./config.ts";
 import { createDb } from "./db/client.ts";
 import { EventScheduler } from "./events/queue.ts";
+import { CouncilService, councilEventHandlers } from "./game/council.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
 import { LiveHub } from "./live/hub.ts";
@@ -14,10 +15,11 @@ const clock = systemClock;
 const hub = new LiveHub();
 
 const worldId = await ensureCurrentWorld(db, clock.now());
-const scheduler = new EventScheduler(
+const notifyScheduler = (dueAt: number) => scheduler.notify(dueAt);
+const scheduler: EventScheduler = new EventScheduler(
   db,
   clock,
-  gameEventHandlers,
+  { ...gameEventHandlers, ...councilEventHandlers(notifyScheduler) },
   (error) => console.error(error),
   (change) => hub.publish(change),
 );
@@ -27,6 +29,7 @@ const service = new GameService(
   (change) => hub.publish(change),
   (dueAt) => scheduler.notify(dueAt),
 );
+const council = new CouncilService(db, clock, (change) => hub.publish(change), notifyScheduler);
 const accounts = new Accounts(db);
 
 const app = await buildApp({
@@ -34,6 +37,7 @@ const app = await buildApp({
     db,
     clock,
     service,
+    council,
     accounts,
     hub,
     worldId,
