@@ -1,5 +1,6 @@
 import { Application, Container, type FederatedPointerEvent } from "pixi.js";
 import { colors } from "../theme.ts";
+import { NO_ART, loadMapArt, type MapArt } from "./art.ts";
 import { drawCity, type DrawOptions } from "./drawCity.ts";
 import { METRICS, fit, mapBounds, toScreen, zoomAt } from "./iso.ts";
 import { MAX_HEIGHT } from "./style.ts";
@@ -34,8 +35,14 @@ export class MapView {
   private dragStart: { x: number; y: number; camera: Camera } | null = null;
   private mapSize = 0;
   private pending: SceneOptions | null = null;
+  private art: MapArt = NO_ART;
 
   constructor(host: HTMLElement) {
+    // The map draws placeholders until the art is in, then redraws with it.
+    void loadMapArt().then((art) => {
+      this.art = art;
+      if (this.ready && this.pending) this.setScene(this.pending);
+    });
     void this.app
       .init({ resizeTo: host, background: colors.bg, antialias: true, autoDensity: true, resolution: window.devicePixelRatio })
       .then(() => {
@@ -58,16 +65,14 @@ export class MapView {
 
   /** Redraws the city; the camera stays where it is, except the first time when it fits the city. */
   setScene(options: SceneOptions): void {
-    if (!this.ready) {
-      this.pending = options;
-      return;
-    }
+    this.pending = options;
+    if (!this.ready || this.destroyed) return;
     this.mapSize = options.city.layout.size;
     if (this.world) {
       this.app.stage.removeChild(this.world);
       this.world.destroy({ children: true });
     }
-    this.world = drawCity({ ...options, isDragging: () => this.dragging });
+    this.world = drawCity({ ...options, art: this.art, isDragging: () => this.dragging });
     this.app.stage.addChild(this.world);
     this.camera ??= this.focused(options);
     this.apply();

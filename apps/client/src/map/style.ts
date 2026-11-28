@@ -46,6 +46,24 @@ export const WALL_HEIGHT = 0.8;
 export const GATE_HEIGHT = 1.15;
 /** Walls and gates grow this much per level above the first. */
 export const FORTIFICATION_GROWTH = 0.18;
+/** With generated art: wall height at level 1, as high as the wall stubs painted on the gate sprites. */
+export const ART_WALL_HEIGHT = 1.05;
+/** Wall thickness across its line, in cells. */
+export const ART_WALL_THICKNESS = 0.5;
+/** Height of the merlons on top of a wall. */
+export const ART_MERLON_HEIGHT = 0.2;
+/** One copy of a ground texture covers this many cells each way; one copy of the masonry this many cells. */
+export const GROUND_TEXTURE_CELLS = { grass: 3, earth: 3, street: 1.25, road: 2, square: 2 } as const;
+export const WALL_TEXTURE_CELLS = 1.25;
+/**
+ * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
+ * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.
+ */
+export const GATE_SPRITE = { width: 1.9, groundY: 0.77 };
+export const TOWER_SPRITE = { width: 0.95, groundY: 0.9 };
+/** Towers grow this much wider per wall level above the first. */
+export const TOWER_GROWTH = 0.06;
+
 /** Tallest object on the map, for fitting the view. */
 export const MAX_HEIGHT = 3;
 

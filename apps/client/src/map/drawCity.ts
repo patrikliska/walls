@@ -1,9 +1,38 @@
-import type { GateSide } from "@hradby/rules";
+import type { GateSide, Rect } from "@hradby/rules";
 import type { BuildingView, CityView } from "@hradby/shared";
-import { Container, Graphics, Polygon } from "pixi.js";
+import { Container, Graphics, Matrix, Polygon, Sprite, type Texture } from "pixi.js";
 import { colors } from "../theme.ts";
-import { box, depth, diamond, roof, silhouette, toScreen } from "./iso.ts";
-import { FORTIFICATION_GROWTH, GATE_HEIGHT, WALL_HEIGHT, shade, shapeAt } from "./style.ts";
+import { NO_ART, forLevel, type GroundKind, type MapArt } from "./art.ts";
+import {
+  METRICS,
+  area,
+  box,
+  depth,
+  diamond,
+  faceTexture,
+  groundTexture,
+  prism,
+  roof,
+  silhouette,
+  toScreen,
+  type Affine,
+  type Footprint,
+} from "./iso.ts";
+import {
+  ART_MERLON_HEIGHT,
+  ART_WALL_HEIGHT,
+  ART_WALL_THICKNESS,
+  FORTIFICATION_GROWTH,
+  GATE_HEIGHT,
+  GATE_SPRITE,
+  GROUND_TEXTURE_CELLS,
+  TOWER_GROWTH,
+  TOWER_SPRITE,
+  WALL_HEIGHT,
+  WALL_TEXTURE_CELLS,
+  shade,
+  shapeAt,
+} from "./style.ts";
 
 /** What a siege adds to the map: the army before the gate and the fires inside. Display only. */
 export interface SiegeOverlay {
@@ -24,6 +53,100 @@ export interface DrawOptions {
   onSelectPlot: (plotId: string) => void;
   /** True while the user drags the map, so the end of a drag does not select a plot. */
   isDragging: () => boolean;
+  /** Generated art; whatever is missing is drawn as a placeholder shape. */
+  art?: MapArt;
+}
+
+function matrix(t: Affine): Matrix {
+  return new Matrix(t.a, t.b, t.c, t.d, t.tx, t.ty);
+}
+
+function footprint(r: Rect): Footprint {
+  return { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h };
+}
+
+function overlap(a: Footprint, b: Footprint): Footprint | null {
+  const f = { x0: Math.max(a.x0, b.x0), y0: Math.max(a.y0, b.y0), x1: Math.min(a.x1, b.x1), y1: Math.min(a.y1, b.y1) };
+  return f.x0 < f.x1 && f.y0 < f.y1 ? f : null;
+}
+
+/** The ground as textured areas: meadow, the earth inside the walls, roads, streets and the square. */
+function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
+  const paint = (f: Footprint, kind: GroundKind, fallback: number) => {
+    const texture = art.ground[kind];
+    if (!texture) {
+      g.poly(area(f)).fill(fallback);
+      return;
+    }
+    g.poly(area(f)).fill({
+      texture,
+      matrix: matrix(groundTexture(texture.width, GROUND_TEXTURE_CELLS[kind])),
+      textureSpace: "global",
+    });
+  };
+  const inner = footprint(layout.inner);
+  paint({ x0: 0, y0: 0, x1: layout.size, y1: layout.size }, "grass", colors.rural);
+  paint(inner, "earth", colors.city);
+  for (const street of layout.streets) {
+    const f = footprint(street);
+    paint(f, "road", colors.street);
+    const inside = overlap(f, inner);
+    if (inside) paint(inside, "street", colors.street);
+  }
+  paint(footprint(layout.square), "square", colors.square);
+}
+
+/** The ground as a checker of flat cells, for when there is no ground art. */
+function drawGroundPlaceholder(g: Graphics, layout: CityView["layout"]) {
+  for (let y = 0; y < layout.size; y++) {
+    for (let x = 0; x < layout.size; x++) {
+      const inside = inRect(x, y, layout.inner);
+      const street = layout.streets.some((s) => inRect(x, y, s));
+      let color: number = inside ? colors.city : colors.rural;
+      if (street) color = colors.street;
+      if (inRect(x, y, layout.square)) color = colors.square;
+      if ((x + y) % 2 === 1) color = shade(color, 0.97);
+      g.poly(diamond(x, y)).fill(color);
+    }
+  }
+}
+
+/** Fills the visible faces of a block with masonry, darker on the faces turned from the light. */
+function drawMasonry(g: Graphics, f: Footprint, height: number, base: number, texture: Texture) {
+  const faces = prism(f, height, base);
+  const size = texture.width;
+  const fill = (face: number[], t: Affine, light: number) =>
+    g.poly(face).fill({ texture, matrix: matrix(t), textureSpace: "global", color: shade(0xffffff, light) });
+  fill(faces.left, faceTexture("x", f.y1, size, WALL_TEXTURE_CELLS), 0.9);
+  fill(faces.right, faceTexture("y", f.x1, size, WALL_TEXTURE_CELLS), 0.72);
+  fill(faces.top, groundTexture(size, WALL_TEXTURE_CELLS), 1);
+}
+
+/** One cell of wall with two merlons, running along the x or the y axis. */
+function drawWallArt(g: Graphics, x: number, y: number, alongX: boolean, height: number, texture: Texture) {
+  const side = (1 - ART_WALL_THICKNESS) / 2;
+  const body: Footprint = alongX
+    ? { x0: x, y0: y + side, x1: x + 1, y1: y + 1 - side }
+    : { x0: x + side, y0: y, x1: x + 1 - side, y1: y + 1 };
+  drawMasonry(g, body, height, 0, texture);
+  for (const start of [0.1, 0.6]) {
+    const merlon: Footprint = alongX
+      ? { ...body, x0: x + start, x1: x + start + 0.3 }
+      : { ...body, y0: y + start, y1: y + start + 0.3 };
+    drawMasonry(g, merlon, height + ART_MERLON_HEIGHT, height, texture);
+  }
+}
+
+/** A sprite standing on the ground point (gx, gy), `width` cells wide, mirrored for walls along the y axis. */
+function standing(texture: Texture, gx: number, gy: number, width: number, groundY: number, mirrored = false): Sprite {
+  const sprite = new Sprite(texture);
+  const scale = (width * METRICS.tileW) / texture.width;
+  sprite.anchor.set(0.5, groundY);
+  sprite.scale.set(mirrored ? -scale : scale, scale);
+  const at = toScreen(gx, gy);
+  sprite.position.set(at.x, at.y);
+  sprite.eventMode = "none";
+  return sprite;
 }
 
 function roofColor(building: BuildingView, houseId: string, houseIndex: Map<string, number>): number {
@@ -217,7 +340,7 @@ function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
 }
 
 /** Builds the whole isometric scene. Objects further back are drawn first (sorted by depth). */
-export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, isDragging }: DrawOptions): Container {
+export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, isDragging, art = NO_ART }: DrawOptions): Container {
   const { layout } = city;
   const scene = new Container();
   const ground = new Graphics();
@@ -225,9 +348,9 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
   objects.sortableChildren = true;
   scene.addChild(ground, objects);
 
-  const square = layout.square;
   const fort = city.fortifications;
-  const wallHeight = WALL_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.walls - 1));
+  const growth = 1 + FORTIFICATION_GROWTH * (fort.walls - 1);
+  const wallHeight = (art.wall ? ART_WALL_HEIGHT : WALL_HEIGHT) * growth;
   const gateSideOf = new Map(
     layout.gates.flatMap((gate) => {
       const cells: [string, typeof gate.side][] = [];
@@ -240,26 +363,17 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
   const wallNear = layout.inner.x - 1;
   const wallFar = layout.inner.x + layout.inner.w;
 
-  // Ground: every cell is a diamond, with a light checker for texture.
-  for (let y = 0; y < layout.size; y++) {
-    for (let x = 0; x < layout.size; x++) {
-      const inside = inRect(x, y, layout.inner);
-      const street = layout.streets.some((s) => inRect(x, y, s));
-      let color: number = inside ? colors.city : colors.rural;
-      if (street) color = colors.street;
-      if (inRect(x, y, square)) color = colors.square;
-      if ((x + y) % 2 === 1) color = shade(color, 0.97);
-      ground.poly(diamond(x, y)).fill(color);
-    }
-  }
+  const textured = Object.keys(art.ground).length > 0;
+  if (textured) drawGroundArt(ground, layout, art);
+  else drawGroundPlaceholder(ground, layout);
 
   // Plot outlines; own plots in the house color, the selected one darker.
   for (const plot of city.plots) {
     const mine = plot.ownerHouseId === houseId;
     ground.poly(diamond(plot.x, plot.y, 0.02)).stroke({
       width: mine ? 2 : 1,
-      color: mine ? colors.own : colors.border,
-      alpha: mine ? 0.8 : 0.6,
+      color: mine ? colors.own : textured ? colors.text : colors.border,
+      alpha: mine ? 0.8 : textured ? 0.12 : 0.6,
     });
   }
   const selected = city.plots.find((p) => p.id === selectedPlotId);
@@ -268,15 +382,43 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
     ground.poly(diamond(selected.x, selected.y, 0.04)).stroke({ width: 3, color: colors.text });
   }
 
+  // Gates and corner towers as sprites, where the art exists.
+  const gateSprites = new Set<GateSide>();
+  for (const gate of layout.gates) {
+    const texture = forLevel(art.gates, fort.gates[gate.side]);
+    if (!texture) continue;
+    const { x, y, w, h } = gate.rect;
+    const sprite = standing(texture, x + w / 2, y + h / 2, GATE_SPRITE.width, GATE_SPRITE.groundY, w < h);
+    sprite.zIndex = depth(x + w - 1, y + h - 1) + 0.55;
+    objects.addChild(sprite);
+    gateSprites.add(gate.side);
+  }
+  const tower = forLevel(art.towers, fort.walls);
+  const corner = (x: number, y: number) => (x === wallNear || x === wallFar) && (y === wallNear || y === wallFar);
+  if (tower) {
+    const width = TOWER_SPRITE.width * (1 + TOWER_GROWTH * (fort.walls - 1));
+    for (const [x, y] of [
+      [wallNear, wallNear],
+      [wallFar, wallNear],
+      [wallFar, wallFar],
+      [wallNear, wallFar],
+    ] as const) {
+      const sprite = standing(tower, x + 0.5, y + 0.5, width, TOWER_SPRITE.groundY);
+      sprite.zIndex = depth(x, y) + 0.55;
+      objects.addChild(sprite);
+    }
+  }
+
   // Walls and gates: a ring of stone blocks around the inner city.
   for (let y = wallNear; y <= wallFar; y++) {
     for (let x = wallNear; x <= wallFar; x++) {
       const onRing = x === wallNear || x === wallFar || y === wallNear || y === wallFar;
       if (!onRing) continue;
+      const side = gateSideOf.get(`${x},${y}`);
+      if ((side && gateSprites.has(side)) || (tower && corner(x, y))) continue;
       const g = new Graphics();
       g.eventMode = "none";
       g.zIndex = depth(x, y);
-      const side = gateSideOf.get(`${x},${y}`);
       if (side) {
         const gateHeight = GATE_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.gates[side] - 1));
         drawBox(g, x, y, 0.02, gateHeight, colors.gate);
@@ -284,6 +426,8 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
         const front = box(x, y, 0.3, GATE_HEIGHT * 0.65);
         g.poly(front.left).fill(0x1d1a16);
         g.poly(front.right).fill(0x1d1a16);
+      } else if (art.wall) {
+        drawWallArt(g, x, y, y === wallNear || y === wallFar, wallHeight, art.wall);
       } else {
         drawBox(g, x, y, 0.08, wallHeight, colors.wall);
         // Crenellations.

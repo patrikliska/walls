@@ -1,1516 +1,2015 @@
 {
-  "style": "Stylized chunky cartoon 3D like a bright mobile strategy game, thick exaggerated proportions, saturated colors, glossy soft shading. Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, soft daylight from the upper left, clean readable silhouette, transparent background outside the plot, no text, no people, no other buildings.",
+  "style": "Stylized chunky cartoon 3D like a bright mobile strategy game, thick exaggerated proportions, saturated colors, glossy soft shading, soft daylight from the upper left, no text, no people.",
   "anchor": "home-1-own",
+  "trialApproved": true,
   "assets": [
     {
       "id": "home-1-own",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/home-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "field-1-own",
       "type": "building",
-      "prompt": "a farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, small and modest, timber and plaster",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, small and modest, timber and plaster",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/field-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "sawmill-1-own",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/sawmill-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "home-3-own",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/home-3-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "mill-1-own",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/mill-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "bakery-1-own",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/bakery-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "smelter-1-own",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/smelter-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "armory-1-own",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/armory-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "warehouse-1-own",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/warehouse-1-own.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "town_hall-1-shared",
       "type": "building",
-      "prompt": "a town hall with a tall clock and bell tower, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na town hall with a tall clock and bell tower, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/buildings/town_hall-1-shared.png",
+      "trim": true,
+      "maxSize": 512,
       "trial": true
     },
     {
       "id": "field-2-own",
       "type": "building",
-      "prompt": "a farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, a little larger, with a stone foundation",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, a little larger, with a stone foundation",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-2-own.png"
+      "path": "apps/client/public/assets/buildings/field-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "field-3-own",
       "type": "building",
-      "prompt": "a farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, larger, partly stone, with an added wing",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, larger, partly stone, with an added wing",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-3-own.png"
+      "path": "apps/client/public/assets/buildings/field-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "field-4-own",
       "type": "building",
-      "prompt": "a farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, large and well built, stone walls, two storeys",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, large and well built, stone walls, two storeys",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-4-own.png"
+      "path": "apps/client/public/assets/buildings/field-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "field-5-own",
       "type": "building",
-      "prompt": "a farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, grand and prosperous, stone and fine timber, the biggest of its kind",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na farm field: rows of golden grain inside a low wooden fence and a tiny open shed at one corner, flat with almost no height, grand and prosperous, stone and fine timber, the biggest of its kind",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-5-own.png"
+      "path": "apps/client/public/assets/buildings/field-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-1-brown",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-1-brown.png"
+      "path": "apps/client/public/assets/buildings/sawmill-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-1-grey",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-1-grey.png"
+      "path": "apps/client/public/assets/buildings/sawmill-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-2-own",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-own.png"
+      "path": "apps/client/public/assets/buildings/sawmill-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-2-brown",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-brown.png"
+      "path": "apps/client/public/assets/buildings/sawmill-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-2-grey",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-grey.png"
+      "path": "apps/client/public/assets/buildings/sawmill-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-3-own",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-own.png"
+      "path": "apps/client/public/assets/buildings/sawmill-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-3-brown",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-brown.png"
+      "path": "apps/client/public/assets/buildings/sawmill-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-3-grey",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-grey.png"
+      "path": "apps/client/public/assets/buildings/sawmill-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-4-own",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-own.png"
+      "path": "apps/client/public/assets/buildings/sawmill-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-4-brown",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-brown.png"
+      "path": "apps/client/public/assets/buildings/sawmill-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-4-grey",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-grey.png"
+      "path": "apps/client/public/assets/buildings/sawmill-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-5-own",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-own.png"
+      "path": "apps/client/public/assets/buildings/sawmill-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-5-brown",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-brown.png"
+      "path": "apps/client/public/assets/buildings/sawmill-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "sawmill-5-grey",
       "type": "building",
-      "prompt": "an open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open-sided timber sawmill shed on posts with a big saw blade, long piles of logs and stacks of planks, wide and low, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-grey.png"
+      "path": "apps/client/public/assets/buildings/sawmill-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "quarry-1-own",
       "type": "building",
-      "prompt": "a stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, small and modest, timber and plaster",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, small and modest, timber and plaster",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-1-own.png"
+      "path": "apps/client/public/assets/buildings/quarry-1-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "quarry-2-own",
       "type": "building",
-      "prompt": "a stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, a little larger, with a stone foundation",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, a little larger, with a stone foundation",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-2-own.png"
+      "path": "apps/client/public/assets/buildings/quarry-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "quarry-3-own",
       "type": "building",
-      "prompt": "a stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, larger, partly stone, with an added wing",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, larger, partly stone, with an added wing",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-3-own.png"
+      "path": "apps/client/public/assets/buildings/quarry-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "quarry-4-own",
       "type": "building",
-      "prompt": "a stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, large and well built, stone walls, two storeys",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, large and well built, stone walls, two storeys",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-4-own.png"
+      "path": "apps/client/public/assets/buildings/quarry-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "quarry-5-own",
       "type": "building",
-      "prompt": "a stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, grand and prosperous, stone and fine timber, the biggest of its kind",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na stone quarry: a stepped pit cut into grey rock, cut stone blocks and a wooden lifting crane, grand and prosperous, stone and fine timber, the biggest of its kind",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-5-own.png"
+      "path": "apps/client/public/assets/buildings/quarry-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-1-own",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-1-own.png"
+      "path": "apps/client/public/assets/buildings/mine-1-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-1-brown",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-1-brown.png"
+      "path": "apps/client/public/assets/buildings/mine-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-1-grey",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-1-grey.png"
+      "path": "apps/client/public/assets/buildings/mine-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-2-own",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-2-own.png"
+      "path": "apps/client/public/assets/buildings/mine-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-2-brown",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-2-brown.png"
+      "path": "apps/client/public/assets/buildings/mine-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-2-grey",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-2-grey.png"
+      "path": "apps/client/public/assets/buildings/mine-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-3-own",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-3-own.png"
+      "path": "apps/client/public/assets/buildings/mine-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-3-brown",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-3-brown.png"
+      "path": "apps/client/public/assets/buildings/mine-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-3-grey",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-3-grey.png"
+      "path": "apps/client/public/assets/buildings/mine-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-4-own",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-4-own.png"
+      "path": "apps/client/public/assets/buildings/mine-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-4-brown",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-4-brown.png"
+      "path": "apps/client/public/assets/buildings/mine-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-4-grey",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-4-grey.png"
+      "path": "apps/client/public/assets/buildings/mine-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-5-own",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-5-own.png"
+      "path": "apps/client/public/assets/buildings/mine-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-5-brown",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-5-brown.png"
+      "path": "apps/client/public/assets/buildings/mine-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mine-5-grey",
       "type": "building",
-      "prompt": "a mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na mine entrance cut into a small rocky hill, a timber-framed tunnel mouth, a wooden headframe tower and an ore cart on rails, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-5-grey.png"
+      "path": "apps/client/public/assets/buildings/mine-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-1-brown",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-1-brown.png"
+      "path": "apps/client/public/assets/buildings/home-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-1-grey",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-1-grey.png"
+      "path": "apps/client/public/assets/buildings/home-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-2-own",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-2-own.png"
+      "path": "apps/client/public/assets/buildings/home-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-2-brown",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-2-brown.png"
+      "path": "apps/client/public/assets/buildings/home-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-2-grey",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-2-grey.png"
+      "path": "apps/client/public/assets/buildings/home-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-3-brown",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-3-brown.png"
+      "path": "apps/client/public/assets/buildings/home-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-3-grey",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-3-grey.png"
+      "path": "apps/client/public/assets/buildings/home-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-4-own",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-4-own.png"
+      "path": "apps/client/public/assets/buildings/home-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-4-brown",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-4-brown.png"
+      "path": "apps/client/public/assets/buildings/home-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-4-grey",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-4-grey.png"
+      "path": "apps/client/public/assets/buildings/home-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-5-own",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-5-own.png"
+      "path": "apps/client/public/assets/buildings/home-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-5-brown",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-5-brown.png"
+      "path": "apps/client/public/assets/buildings/home-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "home-5-grey",
       "type": "building",
-      "prompt": "a family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na family dwelling house with a pitched roof, a chimney and flower boxes, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-5-grey.png"
+      "path": "apps/client/public/assets/buildings/home-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-1-brown",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-1-brown.png"
+      "path": "apps/client/public/assets/buildings/mill-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-1-grey",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-1-grey.png"
+      "path": "apps/client/public/assets/buildings/mill-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-2-own",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-2-own.png"
+      "path": "apps/client/public/assets/buildings/mill-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-2-brown",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-2-brown.png"
+      "path": "apps/client/public/assets/buildings/mill-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-2-grey",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-2-grey.png"
+      "path": "apps/client/public/assets/buildings/mill-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-3-own",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-3-own.png"
+      "path": "apps/client/public/assets/buildings/mill-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-3-brown",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-3-brown.png"
+      "path": "apps/client/public/assets/buildings/mill-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-3-grey",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-3-grey.png"
+      "path": "apps/client/public/assets/buildings/mill-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-4-own",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-4-own.png"
+      "path": "apps/client/public/assets/buildings/mill-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-4-brown",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-4-brown.png"
+      "path": "apps/client/public/assets/buildings/mill-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-4-grey",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-4-grey.png"
+      "path": "apps/client/public/assets/buildings/mill-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-5-own",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-5-own.png"
+      "path": "apps/client/public/assets/buildings/mill-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-5-brown",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-5-brown.png"
+      "path": "apps/client/public/assets/buildings/mill-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "mill-5-grey",
       "type": "building",
-      "prompt": "a tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall narrow grain mill tower with a huge wooden water wheel on its side and a small mill race, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-5-grey.png"
+      "path": "apps/client/public/assets/buildings/mill-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-1-brown",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-1-brown.png"
+      "path": "apps/client/public/assets/buildings/bakery-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-1-grey",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-1-grey.png"
+      "path": "apps/client/public/assets/buildings/bakery-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-2-own",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-own.png"
+      "path": "apps/client/public/assets/buildings/bakery-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-2-brown",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-brown.png"
+      "path": "apps/client/public/assets/buildings/bakery-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-2-grey",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-grey.png"
+      "path": "apps/client/public/assets/buildings/bakery-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-3-own",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-own.png"
+      "path": "apps/client/public/assets/buildings/bakery-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-3-brown",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-brown.png"
+      "path": "apps/client/public/assets/buildings/bakery-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-3-grey",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-grey.png"
+      "path": "apps/client/public/assets/buildings/bakery-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-4-own",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-own.png"
+      "path": "apps/client/public/assets/buildings/bakery-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-4-brown",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-brown.png"
+      "path": "apps/client/public/assets/buildings/bakery-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-4-grey",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-grey.png"
+      "path": "apps/client/public/assets/buildings/bakery-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-5-own",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-own.png"
+      "path": "apps/client/public/assets/buildings/bakery-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-5-brown",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-brown.png"
+      "path": "apps/client/public/assets/buildings/bakery-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "bakery-5-grey",
       "type": "building",
-      "prompt": "a round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na round whitewashed stone bakery shaped like a squat tower with a conical roof, a big domed brick bread oven attached to its side and an outdoor stall with loaves under a small canopy, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-grey.png"
+      "path": "apps/client/public/assets/buildings/bakery-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-1-brown",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-1-brown.png"
+      "path": "apps/client/public/assets/buildings/smelter-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-1-grey",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-1-grey.png"
+      "path": "apps/client/public/assets/buildings/smelter-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-2-own",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-own.png"
+      "path": "apps/client/public/assets/buildings/smelter-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-2-brown",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-brown.png"
+      "path": "apps/client/public/assets/buildings/smelter-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-2-grey",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-grey.png"
+      "path": "apps/client/public/assets/buildings/smelter-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-3-own",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-own.png"
+      "path": "apps/client/public/assets/buildings/smelter-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-3-brown",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-brown.png"
+      "path": "apps/client/public/assets/buildings/smelter-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-3-grey",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-grey.png"
+      "path": "apps/client/public/assets/buildings/smelter-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-4-own",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-own.png"
+      "path": "apps/client/public/assets/buildings/smelter-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-4-brown",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-brown.png"
+      "path": "apps/client/public/assets/buildings/smelter-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-4-grey",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-grey.png"
+      "path": "apps/client/public/assets/buildings/smelter-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-5-own",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-own.png"
+      "path": "apps/client/public/assets/buildings/smelter-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-5-brown",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-brown.png"
+      "path": "apps/client/public/assets/buildings/smelter-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "smelter-5-grey",
       "type": "building",
-      "prompt": "not a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nnot a house: an open-air iron smelter dominated by a massive tall square stone blast furnace tower with a glowing orange mouth, only a small open lean-to roof over the bellows, piles of ore and charcoal and a dark slag heap, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-grey.png"
+      "path": "apps/client/public/assets/buildings/smelter-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-1-brown",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-1-brown.png"
+      "path": "apps/client/public/assets/buildings/armory-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-1-grey",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-1-grey.png"
+      "path": "apps/client/public/assets/buildings/armory-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-2-own",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-2-own.png"
+      "path": "apps/client/public/assets/buildings/armory-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-2-brown",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-2-brown.png"
+      "path": "apps/client/public/assets/buildings/armory-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-2-grey",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-2-grey.png"
+      "path": "apps/client/public/assets/buildings/armory-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-3-own",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-3-own.png"
+      "path": "apps/client/public/assets/buildings/armory-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-3-brown",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-3-brown.png"
+      "path": "apps/client/public/assets/buildings/armory-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-3-grey",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-3-grey.png"
+      "path": "apps/client/public/assets/buildings/armory-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-4-own",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-4-own.png"
+      "path": "apps/client/public/assets/buildings/armory-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-4-brown",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-4-brown.png"
+      "path": "apps/client/public/assets/buildings/armory-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-4-grey",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-4-grey.png"
+      "path": "apps/client/public/assets/buildings/armory-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-5-own",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-5-own.png"
+      "path": "apps/client/public/assets/buildings/armory-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-5-brown",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-5-brown.png"
+      "path": "apps/client/public/assets/buildings/armory-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "armory-5-grey",
       "type": "building",
-      "prompt": "a squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na squat fortified armory blockhouse of grey stone with thick walls, narrow arrow-slit windows, a crenellated parapet partly covered by a low hipped roof, an iron-bound gate, shields hung on the walls and spear racks by the door, no timber framing, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-5-grey.png"
+      "path": "apps/client/public/assets/buildings/armory-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-1-brown",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-1-brown.png"
+      "path": "apps/client/public/assets/buildings/warehouse-1-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-1-grey",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, small and modest, timber and plaster, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-1-grey.png"
+      "path": "apps/client/public/assets/buildings/warehouse-1-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-2-own",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-own.png"
+      "path": "apps/client/public/assets/buildings/warehouse-2-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-2-brown",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-brown.png"
+      "path": "apps/client/public/assets/buildings/warehouse-2-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-2-grey",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, a little larger, with a stone foundation, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-grey.png"
+      "path": "apps/client/public/assets/buildings/warehouse-2-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-3-own",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-own.png"
+      "path": "apps/client/public/assets/buildings/warehouse-3-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-3-brown",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-brown.png"
+      "path": "apps/client/public/assets/buildings/warehouse-3-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-3-grey",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, larger, partly stone, with an added wing, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-grey.png"
+      "path": "apps/client/public/assets/buildings/warehouse-3-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-4-own",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-own.png"
+      "path": "apps/client/public/assets/buildings/warehouse-4-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-4-brown",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-brown.png"
+      "path": "apps/client/public/assets/buildings/warehouse-4-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-4-grey",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, large and well built, stone walls, two storeys, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-grey.png"
+      "path": "apps/client/public/assets/buildings/warehouse-4-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-5-own",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-own.png"
+      "path": "apps/client/public/assets/buildings/warehouse-5-own.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-5-brown",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-brown.png"
+      "path": "apps/client/public/assets/buildings/warehouse-5-brown.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "warehouse-5-grey",
       "type": "building",
-      "prompt": "a long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na long, low storage warehouse with large double doors, stacked barrels, crates and sacks along its side, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-grey.png"
+      "path": "apps/client/public/assets/buildings/warehouse-5-grey.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "town_hall-2-shared",
       "type": "building",
-      "prompt": "a town hall with a tall clock and bell tower, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na town hall with a tall clock and bell tower, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-2-shared.png"
+      "path": "apps/client/public/assets/buildings/town_hall-2-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "town_hall-3-shared",
       "type": "building",
-      "prompt": "a town hall with a tall clock and bell tower, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na town hall with a tall clock and bell tower, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-3-shared.png"
+      "path": "apps/client/public/assets/buildings/town_hall-3-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "town_hall-4-shared",
       "type": "building",
-      "prompt": "a town hall with a tall clock and bell tower, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na town hall with a tall clock and bell tower, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-4-shared.png"
+      "path": "apps/client/public/assets/buildings/town_hall-4-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "town_hall-5-shared",
       "type": "building",
-      "prompt": "a town hall with a tall clock and bell tower, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na town hall with a tall clock and bell tower, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-5-shared.png"
+      "path": "apps/client/public/assets/buildings/town_hall-5-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "granary-1-shared",
       "type": "building",
-      "prompt": "a tall public granary raised on stone pillars with a steep roof, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall public granary raised on stone pillars with a steep roof, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-1-shared.png"
+      "path": "apps/client/public/assets/buildings/granary-1-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "granary-2-shared",
       "type": "building",
-      "prompt": "a tall public granary raised on stone pillars with a steep roof, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall public granary raised on stone pillars with a steep roof, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-2-shared.png"
+      "path": "apps/client/public/assets/buildings/granary-2-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "granary-3-shared",
       "type": "building",
-      "prompt": "a tall public granary raised on stone pillars with a steep roof, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall public granary raised on stone pillars with a steep roof, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-3-shared.png"
+      "path": "apps/client/public/assets/buildings/granary-3-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "granary-4-shared",
       "type": "building",
-      "prompt": "a tall public granary raised on stone pillars with a steep roof, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall public granary raised on stone pillars with a steep roof, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-4-shared.png"
+      "path": "apps/client/public/assets/buildings/granary-4-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "granary-5-shared",
       "type": "building",
-      "prompt": "a tall public granary raised on stone pillars with a steep roof, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na tall public granary raised on stone pillars with a steep roof, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-5-shared.png"
+      "path": "apps/client/public/assets/buildings/granary-5-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "market-1-shared",
       "type": "building",
-      "prompt": "an open covered market hall on wooden posts with striped awnings and stalls, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open covered market hall on wooden posts with striped awnings and stalls, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-1-shared.png"
+      "path": "apps/client/public/assets/buildings/market-1-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "market-2-shared",
       "type": "building",
-      "prompt": "an open covered market hall on wooden posts with striped awnings and stalls, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open covered market hall on wooden posts with striped awnings and stalls, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-2-shared.png"
+      "path": "apps/client/public/assets/buildings/market-2-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "market-3-shared",
       "type": "building",
-      "prompt": "an open covered market hall on wooden posts with striped awnings and stalls, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open covered market hall on wooden posts with striped awnings and stalls, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-3-shared.png"
+      "path": "apps/client/public/assets/buildings/market-3-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "market-4-shared",
       "type": "building",
-      "prompt": "an open covered market hall on wooden posts with striped awnings and stalls, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open covered market hall on wooden posts with striped awnings and stalls, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-4-shared.png"
+      "path": "apps/client/public/assets/buildings/market-4-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "market-5-shared",
       "type": "building",
-      "prompt": "an open covered market hall on wooden posts with striped awnings and stalls, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\nan open covered market hall on wooden posts with striped awnings and stalls, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-5-shared.png"
+      "path": "apps/client/public/assets/buildings/market-5-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "barracks-1-shared",
       "type": "building",
-      "prompt": "a fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-1-shared.png"
+      "path": "apps/client/public/assets/buildings/barracks-1-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "barracks-2-shared",
       "type": "building",
-      "prompt": "a fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-2-shared.png"
+      "path": "apps/client/public/assets/buildings/barracks-2-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "barracks-3-shared",
       "type": "building",
-      "prompt": "a fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-3-shared.png"
+      "path": "apps/client/public/assets/buildings/barracks-3-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "barracks-4-shared",
       "type": "building",
-      "prompt": "a fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-4-shared.png"
+      "path": "apps/client/public/assets/buildings/barracks-4-shared.png",
+      "trim": true,
+      "maxSize": 512
     },
     {
       "id": "barracks-5-shared",
       "type": "building",
-      "prompt": "a fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, a single late-medieval Central European building centered on a diamond-shaped plot of grassy ground, clean readable silhouette, transparent background outside the plot, no other buildings.\na fortified stone barracks with a crenellated tower, a fenced training yard with dummies, and banners, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
       "size": {
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-5-shared.png"
+      "path": "apps/client/public/assets/buildings/barracks-5-shared.png",
+      "trim": true,
+      "maxSize": 512
+    },
+    {
+      "id": "ground-grass",
+      "type": "ground",
+      "prompt": "Seamless tileable texture seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects standing on it: lush short meadow grass with a few clover patches and tiny flowers.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-grass.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 768
+    },
+    {
+      "id": "ground-earth",
+      "type": "ground",
+      "prompt": "Seamless tileable texture seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects standing on it: trampled light brown earth with sparse grass tufts and small pebbles.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-earth.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 768
+    },
+    {
+      "id": "ground-street",
+      "type": "ground",
+      "prompt": "Seamless tileable texture seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects standing on it: a cobblestone street of rounded grey-brown stones.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-street.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 768
+    },
+    {
+      "id": "ground-road",
+      "type": "ground",
+      "prompt": "Seamless tileable texture seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects standing on it: a packed dirt road with small stones and a few tufts of grass.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-road.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 768
+    },
+    {
+      "id": "ground-square",
+      "type": "ground",
+      "prompt": "Seamless tileable texture seen straight from above, flat orthographic top-down view, no perspective, no horizon, even lighting, no cast shadows, filling the whole square edge to edge, no objects standing on it: large square paving slabs of warm sandstone laid in a regular grid.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-square.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 768
+    },
+    {
+      "id": "wall-stone",
+      "type": "wall",
+      "prompt": "Seamless tileable texture, flat front view of a wall, no perspective, even lighting, filling the whole square edge to edge: city wall masonry of large rough-cut grey stone blocks with light mortar joints.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/wall-stone.png",
+      "background": "opaque",
+      "reference": false,
+      "maxSize": 512
+    },
+    {
+      "id": "gate-1",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na simple gate: two squat towers of rough stone flanking a heavy wooden gate, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/gate-1.png",
+      "trim": true,
+      "maxSize": 768
+    },
+    {
+      "id": "gate-2",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gate with two square towers and a wooden gate with iron bands, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/gate-2.png",
+      "trim": true,
+      "maxSize": 768
+    },
+    {
+      "id": "gate-3",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gatehouse with two round towers, a portcullis and a covered wall walk above the passage, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/gate-3.png",
+      "trim": true,
+      "maxSize": 768
+    },
+    {
+      "id": "gate-4",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na strong stone gatehouse with two tall round towers, a portcullis, crenellations and arrow slits, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/gate-4.png",
+      "trim": true,
+      "maxSize": 768
+    },
+    {
+      "id": "gate-5",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na mighty fortified gatehouse with two tall round towers, machicolations, crenellations, banners and a portcullis, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/gate-5.png",
+      "trim": true,
+      "maxSize": 768
+    },
+    {
+      "id": "tower-1",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single round corner tower of a city wall, no wall attached. It is squat, of rough stone, with a wooden top platform under a small conical roof, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/tower-1.png",
+      "trim": true,
+      "maxSize": 512
+    },
+    {
+      "id": "tower-2",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single round corner tower of a city wall, no wall attached. It is taller, of rough stone, with a conical roof, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/tower-2.png",
+      "trim": true,
+      "maxSize": 512
+    },
+    {
+      "id": "tower-3",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single round corner tower of a city wall, no wall attached. It is tall, of stone, with crenellations under a conical roof, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/tower-3.png",
+      "trim": true,
+      "maxSize": 512
+    },
+    {
+      "id": "tower-4",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single round corner tower of a city wall, no wall attached. It is tall, of dressed stone, with machicolations and a tall conical roof, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/tower-4.png",
+      "trim": true,
+      "maxSize": 512
+    },
+    {
+      "id": "tower-5",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single round corner tower of a city wall, no wall attached. It is very tall and grand, of dressed stone, with machicolations, a tall pointed roof and a banner, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/tower-5.png",
+      "trim": true,
+      "maxSize": 512
     }
   ]
 }

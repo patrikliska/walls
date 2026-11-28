@@ -54,17 +54,59 @@ export interface BoxFaces {
   right: number[];
 }
 
-/** The three visible faces of a box on a cell, from `base` up to `height` units. */
-export function box(x: number, y: number, inset: number, height: number, m: IsoMetrics = METRICS, base = 0): BoxFaces {
-  const x0 = x + inset;
-  const y0 = y + inset;
-  const x1 = x + 1 - inset;
-  const y1 = y + 1 - inset;
+/** A rectangle on the grid, from corner (x0, y0) to corner (x1, y1). */
+export interface Footprint {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** The three visible faces of an upright block on any footprint, from `base` up to `height` units. */
+export function prism(f: Footprint, height: number, base = 0, m: IsoMetrics = METRICS): BoxFaces {
+  const { x0, y0, x1, y1 } = f;
   return {
-    top: diamond(x, y, inset, height, m),
+    top: flat([toScreen(x0, y0, m, height), toScreen(x1, y0, m, height), toScreen(x1, y1, m, height), toScreen(x0, y1, m, height)]),
     left: flat([toScreen(x0, y1, m, height), toScreen(x1, y1, m, height), toScreen(x1, y1, m, base), toScreen(x0, y1, m, base)]),
     right: flat([toScreen(x1, y0, m, height), toScreen(x1, y1, m, height), toScreen(x1, y1, m, base), toScreen(x1, y0, m, base)]),
   };
+}
+
+/** The three visible faces of a box on a cell, from `base` up to `height` units. */
+export function box(x: number, y: number, inset: number, height: number, m: IsoMetrics = METRICS, base = 0): BoxFaces {
+  return prism({ x0: x + inset, y0: y + inset, x1: x + 1 - inset, y1: y + 1 - inset }, height, base, m);
+}
+
+/** The outline of a grid rectangle on the ground, e.g. a street or the square. */
+export function area(f: Footprint, m: IsoMetrics = METRICS): number[] {
+  return prism(f, 0, 0, m).top;
+}
+
+/** An affine map from texture pixels (u, v) to the screen, as PixiJS takes it: x = a·u + c·v + tx, y = b·u + d·v + ty. */
+export interface Affine {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  tx: number;
+  ty: number;
+}
+
+/** Lays a square texture of `size` pixels flat on the ground, one copy covering `cells` × `cells` cells. */
+export function groundTexture(size: number, cells: number, m: IsoMetrics = METRICS): Affine {
+  const k = cells / size;
+  return { a: (k * m.tileW) / 2, b: (k * m.tileH) / 2, c: (-k * m.tileW) / 2, d: (k * m.tileH) / 2, tx: 0, ty: 0 };
+}
+
+/**
+ * Lays a square texture of `size` pixels on an upright face, one copy covering `cells` cells along and `cells` units
+ * of height: a face along the x axis standing on the line y = `at`, or along the y axis on the line x = `at`.
+ */
+export function faceTexture(axis: "x" | "y", at: number, size: number, cells: number, m: IsoMetrics = METRICS): Affine {
+  const k = cells / size;
+  const origin = axis === "x" ? toScreen(0, at, m) : toScreen(at, 0, m);
+  const along = axis === "x" ? toScreen(1, 0, m) : toScreen(0, 1, m);
+  return { a: k * along.x, b: k * along.y, c: 0, d: k * m.unitH, tx: origin.x, ty: origin.y };
 }
 
 export interface RoofFaces {
