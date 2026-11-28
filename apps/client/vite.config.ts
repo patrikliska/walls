@@ -2,16 +2,20 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const serverPort = process.env.SERVER_PORT ?? "3000";
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5173,
+    port: Number(process.env.CLIENT_PORT ?? 5173),
+    strictPort: true,
     proxy: {
-      "/api": "http://localhost:3000",
-      "/ws": { target: "ws://localhost:3000", ws: true },
+      "/api": `http://localhost:${serverPort}`,
+      "/ws": { target: `ws://localhost:${serverPort}`, ws: true },
     },
   },
   test: {
     environment: "jsdom",
+    include: ["test/**/*.test.{ts,tsx}"],
   },
 });

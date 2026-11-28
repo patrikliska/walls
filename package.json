@@ -7,8 +7,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "docker compose up -d db && concurrently -n server,client -c blue,green \"pnpm --filter @hradby/server dev\" \"pnpm --filter @hradby/client dev\"",
+    "dev": "docker compose up -d --wait db && pnpm db:migrate && concurrently -n server,client -c blue,green \"pnpm --filter @hradby/server dev\" \"pnpm --filter @hradby/client dev\"",
     "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @hradby/client test:e2e",
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.scripts.json",
     "lint": "eslint .",
     "db:migrate": "pnpm --filter @hradby/server db:migrate",

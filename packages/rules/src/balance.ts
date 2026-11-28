@@ -1,21 +1,204 @@
 /**
  * Every game constant lives here (architecture rule 5).
  * All values are first guesses; tuning happens in M6 with the simulator.
+ * Rates are per hour, durations in milliseconds.
  */
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
+export const RESOURCE_IDS = [
+  "grain",
+  "wood",
+  "stone",
+  "ore",
+  "flour",
+  "bread",
+  "iron",
+  "weapons",
+  "silver",
+] as const;
+export type ResourceId = (typeof RESOURCE_IDS)[number];
+
+export const BUILDING_TYPES = [
+  "field",
+  "sawmill",
+  "quarry",
+  "mine",
+  "home",
+  "mill",
+  "bakery",
+  "smelter",
+  "armory",
+  "warehouse",
+] as const;
+export type BuildingType = (typeof BUILDING_TYPES)[number];
+
+export type PlotKind = "city" | "rural";
+export type ResourceAmounts = Partial<Record<ResourceId, number>>;
+
+export interface BuildingDefinition {
+  /** Which kind of plot the building stands on. */
+  plotKind: PlotKind;
+  /** Cost of level 1; higher levels multiply it by `levels.costGrowth`. */
+  cost: ResourceAmounts;
+  /** Build time of level 1; higher levels multiply it by `levels.timeGrowth`. */
+  buildTimeMs: number;
+  /** Workers per level. */
+  workers: number;
+  /** Consumption per hour per level at full staffing. */
+  inputs: ResourceAmounts;
+  /** Production per hour per level at full staffing. */
+  outputs: ResourceAmounts;
+  /** Residents per level (homes). */
+  residents: number;
+  /** Extra storage per resource per level (warehouses). */
+  storage: number;
+}
+
 export const BALANCE = {
+  time: { MINUTE_MS, HOUR_MS, DAY_MS },
   city: {
     maxHouses: 50,
     districts: 4,
     gates: 4,
+    /** Side of the walled city grid in plots. */
+    innerSize: 16,
+    /** Width of the cross streets running from the square to the gates. */
+    streetWidth: 2,
+    /** Side of the central square. */
+    squareSize: 4,
+    /** Width of the rural band outside the walls in plots. */
+    ruralBand: 3,
   },
   house: {
-    startingPlots: 3,
+    startingCityPlots: 3,
+    startingRuralPlots: 2,
+    startingRetinue: 4,
+    startingResources: {
+      grain: 50,
+      wood: 250,
+      stone: 120,
+      bread: 60,
+      silver: 100,
+    } satisfies ResourceAmounts,
+    startingBuildings: ["home"] satisfies readonly BuildingType[],
+    constructionSlots: 1,
   },
+  economy: {
+    baseStorage: 500,
+    /** Silver has no storage limit. */
+    uncappedResources: ["silver"] satisfies readonly ResourceId[],
+    breadPerResidentPerHour: 0.5,
+  },
+  levels: {
+    max: 5,
+    costGrowth: 1.6,
+    timeGrowth: 1.5,
+  },
+  buildings: {
+    field: {
+      plotKind: "rural",
+      cost: { wood: 30 },
+      buildTimeMs: 5 * MINUTE_MS,
+      workers: 2,
+      inputs: {},
+      outputs: { grain: 30 },
+      residents: 0,
+      storage: 0,
+    },
+    sawmill: {
+      plotKind: "rural",
+      cost: { wood: 20, stone: 10 },
+      buildTimeMs: 5 * MINUTE_MS,
+      workers: 2,
+      inputs: {},
+      outputs: { wood: 25 },
+      residents: 0,
+      storage: 0,
+    },
+    quarry: {
+      plotKind: "rural",
+      cost: { wood: 40 },
+      buildTimeMs: 8 * MINUTE_MS,
+      workers: 3,
+      inputs: {},
+      outputs: { stone: 20 },
+      residents: 0,
+      storage: 0,
+    },
+    mine: {
+      plotKind: "rural",
+      cost: { wood: 50, stone: 20 },
+      buildTimeMs: 12 * MINUTE_MS,
+      workers: 3,
+      inputs: {},
+      outputs: { ore: 15 },
+      residents: 0,
+      storage: 0,
+    },
+    home: {
+      plotKind: "city",
+      cost: { wood: 40, stone: 20 },
+      buildTimeMs: 10 * MINUTE_MS,
+      workers: 0,
+      inputs: {},
+      outputs: {},
+      residents: 12,
+      storage: 0,
+    },
+    mill: {
+      plotKind: "city",
+      cost: { wood: 60, stone: 30 },
+      buildTimeMs: 15 * MINUTE_MS,
+      workers: 2,
+      inputs: { grain: 30 },
+      outputs: { flour: 30 },
+      residents: 0,
+      storage: 0,
+    },
+    bakery: {
+      plotKind: "city",
+      cost: { wood: 60, stone: 40 },
+      buildTimeMs: 15 * MINUTE_MS,
+      workers: 2,
+      inputs: { flour: 30 },
+      outputs: { bread: 30 },
+      residents: 0,
+      storage: 0,
+    },
+    smelter: {
+      plotKind: "city",
+      cost: { wood: 80, stone: 60 },
+      buildTimeMs: 20 * MINUTE_MS,
+      workers: 3,
+      inputs: { ore: 20 },
+      outputs: { iron: 10 },
+      residents: 0,
+      storage: 0,
+    },
+    armory: {
+      plotKind: "city",
+      cost: { wood: 100, stone: 60, iron: 20 },
+      buildTimeMs: 30 * MINUTE_MS,
+      workers: 3,
+      inputs: { iron: 10 },
+      outputs: { weapons: 5 },
+      residents: 0,
+      storage: 0,
+    },
+    warehouse: {
+      plotKind: "city",
+      cost: { wood: 80, stone: 80 },
+      buildTimeMs: 20 * MINUTE_MS,
+      workers: 1,
+      inputs: {},
+      outputs: {},
+      residents: 0,
+      storage: 500,
+    },
+  } satisfies Record<BuildingType, BuildingDefinition>,
   treasury: {
     defaultTaxRate: 0.15,
   },

@@ -8,6 +8,22 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: hradby
+          POSTGRES_PASSWORD: hradby
+          POSTGRES_DB: hradby
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U hradby"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://hradby:hradby@localhost:5433/hradby
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -19,3 +35,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm --filter @hradby/client exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-results
+          path: apps/client/test-results
+          retention-days: 7
