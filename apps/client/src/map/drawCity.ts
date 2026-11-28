@@ -13,7 +13,6 @@ import {
   diamond,
   groundMapping,
   groundTexture,
-  prism,
   roof,
   silhouette,
   toScreen,
@@ -80,7 +79,7 @@ function overlap(a: Footprint, b: Footprint): Footprint | null {
 
 /** The ground as textured areas: meadow, the lawn inside the walls, roads, streets and the square. */
 function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
-  const paint = (f: Footprint, kind: Exclude<GroundKind, "moat">, fallback: number) => {
+  const paint = (f: Footprint, kind: Exclude<GroundKind, "moat" | "bridge">, fallback: number) => {
     const texture = art.ground[kind];
     if (!texture) {
       g.poly(area(f)).fill(fallback);
@@ -117,7 +116,7 @@ function drawSquare(objects: Container, shadows: Container, layout: CityView["la
  * A moat around the outside of the walls (see MOAT): a painted strip of water between stone and grass banks,
  * a little away from the foot of the walls, with a wooden bridge before each gate.
  */
-function drawMoat(g: Graphics, objects: Container, layout: CityView["layout"], art: MapArt) {
+function drawMoat(g: Graphics, layout: CityView["layout"], art: MapArt) {
   const moat = art.ground.moat;
   if (!moat) return;
   const near = layout.inner.x - 0.5;
@@ -153,63 +152,41 @@ function drawMoat(g: Graphics, objects: Container, layout: CityView["layout"], a
     g.poly(points).fill({ texture: moat, matrix: matrix(t), textureSpace: "global", color: MOAT.tint });
   }
 
-  for (const gate of layout.gates) objects.addChild(drawBridge(gate));
+  const bridge = art.ground.bridge;
+  if (bridge) for (const gate of layout.gates) drawBridge(g, gate, bridge);
 }
 
 /**
- * A wooden bridge from the gate across the moat, built from blocks on the grid, so it always lies exactly along
- * the road: a plank deck on beams, posts and a rail on both sides, a soft shadow on the water.
+ * The bridge before a gate: a painted deck seen from above, laid flat across the moat like the moat itself, so it
+ * runs exactly along the road and lies under everything that stands. Its planks run across the road.
  */
-function drawBridge(gate: CityView["layout"]["gates"][number]): Graphics {
-  const { half, from, beyond, height, post, rail } = BRIDGE;
+function drawBridge(g: Graphics, gate: CityView["layout"]["gates"][number], texture: Texture) {
+  const { half, from, beyond, shift } = BRIDGE;
   const alongX = gate.rect.w > gate.rect.h;
   const out = gate.side === "north" || gate.side === "west" ? -1 : 1;
   // The passage sits off the middle of the gate's image, along the wall (mirrored gates: along y).
-  const gx = gate.rect.x + gate.rect.w / 2 + (alongX ? BRIDGE.shift : 0);
-  const gy = gate.rect.y + gate.rect.h / 2 + (alongX ? 0 : BRIDGE.shift);
+  const gx = gate.rect.x + gate.rect.w / 2 + (alongX ? shift : 0);
+  const gy = gate.rect.y + gate.rect.h / 2 + (alongX ? 0 : shift);
   const to = MOAT.outer + beyond;
-  // A footprint by its extent along the wall (a0..a1) and outwards from the wall's middle line (o0..o1).
-  const span = (a0: number, a1: number, o0: number, o1: number): Footprint => {
-    const [p0, p1] = alongX ? [gy + out * o0, gy + out * o1] : [gx + out * o0, gx + out * o1];
-    const [lo, hi] = [Math.min(p0, p1), Math.max(p0, p1)];
-    return alongX ? { x0: gx + a0, x1: gx + a1, y0: lo, y1: hi } : { x0: lo, x1: hi, y0: gy + a0, y1: gy + a1 };
-  };
-  const g = new Graphics();
-  g.eventMode = "none";
-  const whole = span(-half, half, from, to);
-  g.zIndex = depth((whole.x0 + whole.x1) / 2 - 0.5, (whole.y0 + whole.y1) / 2 - 0.5) + 0.2;
-
-  const block = (f: Footprint, top: number, base: number, color: number) => {
-    const faces = prism(f, top, base);
-    g.poly(faces.left).fill(shade(color, 0.82));
-    g.poly(faces.right).fill(shade(color, 0.68));
-    g.poly(faces.top).fill(color);
-  };
-  // Shadow on the water, pushed away from the light.
-  const d = 0.07;
-  g.poly(area({ x0: whole.x0 + d, y0: whole.y0 + d, x1: whole.x1 + d, y1: whole.y1 + d })).fill({
+  const [lo, hi] = alongX
+    ? [Math.min(gy + out * from, gy + out * to), Math.max(gy + out * from, gy + out * to)]
+    : [Math.min(gx + out * from, gx + out * to), Math.max(gx + out * from, gx + out * to)];
+  const deck: Footprint = alongX
+    ? { x0: gx - half, x1: gx + half, y0: lo, y1: hi }
+    : { x0: lo, x1: hi, y0: gy - half, y1: gy + half };
+  // Its shadow on the water, pushed away from the light.
+  const d = 0.06;
+  g.poly(area({ x0: deck.x0 + d, y0: deck.y0 + d, x1: deck.x1 + d, y1: deck.y1 + d })).fill({
     color: 0x0d2a24,
-    alpha: 0.25,
+    alpha: 0.3,
   });
-  // Beams along both edges, then the deck with its planks across.
-  block(span(-half, -half + 0.08, from, to), height - 0.04, 0, 0x6b4321);
-  block(span(half - 0.08, half, from, to), height - 0.04, 0, 0x6b4321);
-  block(whole, height, height - 0.05, 0xc08a4e);
-  for (let o = from + 0.11; o < to - 0.03; o += 0.11) {
-    const f = span(-half, half, o, o);
-    const a = toScreen(f.x0, f.y0, undefined, height);
-    const b = toScreen(f.x1, f.y1, undefined, height);
-    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: 0x7d5026, alpha: 0.75 });
-  }
-  // Railings, the side further back first; posts nearer the viewer drawn later.
-  for (const a of [-half + post / 2, half - post / 2]) {
-    const posts = [from + post, (from + to) / 2, to - post];
-    for (const o of out > 0 ? posts : posts.reverse()) {
-      block(span(a - post / 2, a + post / 2, o - post / 2, o + post / 2), rail + 0.06, height, 0x7a4a22);
-    }
-    block(span(a - post / 3, a + post / 3, from + post, to - post), rail + 0.05, rail - 0.01, 0x9a6232);
-  }
-  return g;
+  // The image's width spans the bridge across, its height the length of the bridge.
+  const across = (2 * half) / texture.width;
+  const length = (to - from) / texture.height;
+  const t = alongX
+    ? groundMapping({ x: deck.x0, y: lo }, { x: across, y: 0 }, { x: 0, y: length })
+    : groundMapping({ x: lo, y: deck.y0 }, { x: 0, y: across }, { x: length, y: 0 });
+  g.poly(area(deck)).fill({ texture, matrix: matrix(t), textureSpace: "global", color: MOAT.tint });
 }
 
 /** The ground as a checker of flat cells, for when there is no ground art. */
@@ -233,6 +210,10 @@ interface WallRun {
   line: number;
   from: number;
   to: number;
+  /** The run starts after a gate, rather than a corner tower. */
+  fromGate: boolean;
+  /** The run ends against a gate rather than a corner tower. */
+  toGate: boolean;
 }
 
 /**
@@ -257,21 +238,25 @@ function drawWallRun(objects: Container, texture: Texture, run: WallRun, level: 
   const corner = (u: number, v: number) => [t.a * u + t.tx, t.b * u + t.d * v + t.ty];
   // Half a screen pixel of overlap, so no hairline shows between neighbouring pieces.
   const seam = 0.5 / Math.abs(t.a);
-  const piece = (start: number, end: number, cell: number) => {
+  const piece = (start: number, end: number, cell: number, above = 0.3) => {
     const u0 = (start - run.from) * perCell;
     const u1 = (end - run.from) * perCell + seam;
     const g = new Graphics();
     g.poly([...corner(u0, 0), ...corner(u1, 0), ...corner(u1, texture.height), ...corner(u0, texture.height)]).fill(
       fill,
     );
-    g.zIndex = (run.alongX ? depth(cell, run.line) : depth(run.line, cell)) + 0.3;
+    g.zIndex = (run.alongX ? depth(cell, run.line) : depth(run.line, cell)) + above;
     g.eventMode = "none";
     objects.addChild(g);
   };
-  // The ends sort with the tower or gate cell they reach into, so its sprite covers them.
-  piece(run.from - overhang, run.from, run.from - 1);
-  for (let cell = run.from; cell <= run.to; cell++) piece(cell, cell + 1, cell);
-  piece(run.to + 1, run.to + 1 + overhang, run.to + 1);
+  // The ends sort with the tower or gate cell they reach into, so its sprite covers them. Except where a run
+  // reaches a gate at its `to` end: the gate's image shows the side of its tower there (it is painted a little
+  // turned), so that end of the wall is drawn over the gate, reaching up to the tower's front.
+  piece(run.from - (run.fromGate ? WALL_TILE.fromGate : overhang), run.from, run.from - 1);
+  const last = run.toGate ? run.to - 1 : run.to;
+  for (let cell = run.from; cell <= last; cell++) piece(cell, cell + 1, cell);
+  if (run.toGate) piece(run.to, run.to + 1 + WALL_TILE.intoGate, run.to + 1, 2.4);
+  else piece(run.to + 1, run.to + 1 + overhang, run.to + 1);
 }
 
 /** The runs of wall between the corners and the gates. */
@@ -299,7 +284,7 @@ function wallRuns(layout: CityView["layout"]): WallRun[] {
       const open = k < far && !gateCells.has(alongX ? `${k},${line}` : `${line},${k}`);
       if (open && from === null) from = k;
       if (!open && from !== null) {
-        runs.push({ alongX, line, from, to: k - 1 });
+        runs.push({ alongX, line, from, to: k - 1, fromGate: from > near + 1, toGate: k < far });
         from = null;
       }
     }
@@ -601,7 +586,7 @@ export function drawCity({
   const textured = Object.keys(art.ground).length > 0;
   if (textured) {
     drawGroundArt(ground, layout, art);
-    drawMoat(ground, objects, layout, art);
+    drawMoat(ground, layout, art);
     drawSquare(objects, shadows, layout, art);
   } else drawGroundPlaceholder(ground, layout);
 
@@ -631,7 +616,9 @@ export function drawCity({
     // Sized by height: the gatehouses differ in width, and the wall tiles match their height.
     const width = (GATE_SPRITE.height * texture.width) / texture.height;
     // Pushed back (up the screen) so the faces of its towers stand in the plane of the wall's face.
-    const [cx, cy] = w < h ? [x + w / 2 - GATE_SPRITE.back, y + h / 2] : [x + w / 2, y + h / 2 - GATE_SPRITE.back];
+    // Slid along the wall so its passage, painted off the middle of the image, stands over the road.
+    const { back, slide } = GATE_SPRITE;
+    const [cx, cy] = w < h ? [x + w / 2 - back, y + h / 2 + slide] : [x + w / 2 + slide, y + h / 2 - back];
     const sprite = standing(texture, cx, cy, width, GATE_SPRITE.groundY, w < h);
     // Over the wall cells beside it too, which its towers overlap.
     sprite.zIndex = depth(x + w - 1, y + h - 1) + 1.35;

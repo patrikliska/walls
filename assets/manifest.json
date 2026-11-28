@@ -2708,6 +2708,20 @@
       "maxSize": 768,
       "referencePath": "assets/reference/concept-valley.png",
       "referenceNote": "Match only the colors and painting style of the moat and grass in the reference image; the result is a flat top-down texture."
+    },
+    {
+      "id": "ground-bridge",
+      "type": "ground",
+      "prompt": "Texture of a sturdy wooden bridge deck seen exactly from above, flat orthographic top-down view, no perspective, even soft lighting, filling the whole image edge to edge with nothing around it. Warm brown wooden planks run from the left edge to the right edge, laid side by side from the top of the image to the bottom, with iron nails and slightly varied tones. Along the left and the right edge a thick darker wooden beam with a railing seen from above, its posts as small squares.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/map/ground-bridge.png",
+      "background": "opaque",
+      "maxSize": 512,
+      "referencePath": "assets/reference/concept-valley.png",
+      "referenceNote": "Match only the colors and painting style of the wooden bridges in the reference image; the result is a flat top-down texture."
     }
   ]
 }
