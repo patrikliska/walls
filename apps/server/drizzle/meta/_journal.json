@@ -8,6 +8,13 @@
       "when": 1795823467318,
       "tag": "0000_cold_excalibur",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795824644664,
+      "tag": "0001_crazy_psylocke",
+      "breakpoints": true
     }
   ]
 }

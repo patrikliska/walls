@@ -5,7 +5,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 ## City
 
 - A city has walls with four gates, a central square and four districts. Inside the walls, plots sit on a grid.
-- A city holds up to 50 houses. Each house starts with 3 plots in one district, one home and a small retinue.
+- A city holds up to 50 houses. Each house starts with 3 plots in one district, 2 rural plots outside the walls of the same quarter, one home and a small retinue.
 - Space inside the walls is limited. Further plots are granted by the council or bought from other houses.
 - Outside the walls are rural plots for raw resources. During a siege they have no protection.
 

@@ -1,0 +1,45 @@
+import { generateCityLayout, withResources } from "@hradby/rules";
+import type { CityView, HouseView } from "@hradby/shared";
+
+export const HOUSE_ID = "11111111-1111-4111-8111-111111111111";
+export const HOME_PLOT = "22222222-2222-4222-8222-222222222221";
+export const FREE_PLOT = "22222222-2222-4222-8222-222222222222";
+export const RURAL_PLOT = "22222222-2222-4222-8222-222222222223";
+
+export function cityView(): CityView {
+  return {
+    id: "city",
+    name: "Vranov",
+    state: "peace",
+    layout: generateCityLayout(),
+    plots: [
+      { id: HOME_PLOT, x: 5, y: 5, kind: "city", district: 0, ownerHouseId: HOUSE_ID },
+      { id: FREE_PLOT, x: 6, y: 5, kind: "city", district: 0, ownerHouseId: HOUSE_ID },
+      { id: RURAL_PLOT, x: 1, y: 1, kind: "rural", district: 0, ownerHouseId: HOUSE_ID },
+    ],
+    buildings: [
+      { id: "home", plotId: HOME_PLOT, ownerHouseId: HOUSE_ID, type: "home", level: 1, status: "active", completesAt: null },
+    ],
+    houses: [{ id: HOUSE_ID, name: "Rod Vydrů" }],
+  };
+}
+
+export function houseView(overrides: Partial<HouseView> = {}): HouseView {
+  return {
+    id: HOUSE_ID,
+    name: "Rod Vydrů",
+    cityId: "city",
+    district: 0,
+    asOf: 0,
+    resources: withResources({ wood: 250, stone: 120, bread: 60, silver: 100 }),
+    rates: withResources({ bread: -6 }),
+    capacity: 500,
+    residents: 12,
+    workers: 8,
+    retinue: 4,
+    fed: 1,
+    buildings: cityView().buildings,
+    flows: [{ buildingId: "home", staffing: 1, efficiency: 1 }],
+    ...overrides,
+  };
+}

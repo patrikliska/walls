@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const envFile = fileURLToPath(new URL("../../../.env", import.meta.url));
-if (existsSync(envFile)) {
+// Variables already set (CI, end-to-end runs) win over the .env file.
+if (!process.env.DATABASE_URL && existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
