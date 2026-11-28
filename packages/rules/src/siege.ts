@@ -196,14 +196,16 @@ export function simulateSiege(input: SiegeInput): SiegeResult {
   const queue = [...input.city];
   for (;;) {
     // The city falls when nobody is left to defend it, or when the survivors give up.
-    if (sum(defenders) <= initialDefenders * w.defenderYieldShare) return finish("attackers", true);
+    if (sum(defenders) <= Math.floor(initialDefenders * w.defenderYieldShare)) return finish("attackers", true);
     if (assaultRounds >= w.maxRounds) return finish("defenders", true);
     assaultRounds += 1;
     const fighters = sum(at("wall")) + sum(at("gate"));
     const fireMen = sum(at("fire"));
     const before = sum(attackers);
     const killedA = Math.min(before, hits((fighters + fireMen * w.fireCombat) * defenseMult));
-    const killedD = Math.min(sum(defenders), hits(before * attackMult));
+    // Nobody dies past the point of giving up: the rest of the defenders surrender instead.
+    const yieldAt = Math.floor(initialDefenders * w.defenderYieldShare);
+    const killedD = Math.min(Math.max(0, sum(defenders) - yieldAt), hits(before * attackMult));
     const fires = queue.splice(0, w.burnPerRound);
     const putOut = Math.min(fires.length, whole(fireMen * w.firesPutOutPerMan));
     const saved = fires.slice(0, putOut).map((t) => t.plotId);
