@@ -2311,62 +2311,72 @@
     {
       "id": "gate-1",
       "type": "gate",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na simple gate: two squat towers of rough stone flanking a heavy wooden gate, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\na simple gate: two squat towers of rough stone flanking a heavy wooden gate, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/gate-1.png",
       "trim": true,
-      "maxSize": 768
+      "maxSize": 768,
+      "referencePath": "assets/reference/gates/gate-1.png",
+      "referenceNote": "The reference image is this very gatehouse: redraw it identically, the same towers, roofs, gate, banners, stone, colors, lighting, angle and proportions, but remove the short pieces of wall sticking out on both sides, so the gatehouse ends at its towers."
     },
     {
       "id": "gate-2",
       "type": "gate",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gate with two square towers and a wooden gate with iron bands, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gate with two square towers and a wooden gate with iron bands, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/gate-2.png",
       "trim": true,
-      "maxSize": 768
+      "maxSize": 768,
+      "referencePath": "assets/reference/gates/gate-2.png",
+      "referenceNote": "The reference image is this very gatehouse: redraw it identically, the same towers, roofs, gate, banners, stone, colors, lighting, angle and proportions, but remove the short pieces of wall sticking out on both sides, so the gatehouse ends at its towers."
     },
     {
       "id": "gate-3",
       "type": "gate",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gatehouse with two round towers, a portcullis and a covered wall walk above the passage, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\na stone gatehouse with two round towers, a portcullis and a covered wall walk above the passage, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/gate-3.png",
       "trim": true,
-      "maxSize": 768
+      "maxSize": 768,
+      "referencePath": "assets/reference/gates/gate-3.png",
+      "referenceNote": "The reference image is this very gatehouse: redraw it identically, the same towers, roofs, gate, banners, stone, colors, lighting, angle and proportions, but remove the short pieces of wall sticking out on both sides, so the gatehouse ends at its towers."
     },
     {
       "id": "gate-4",
       "type": "gate",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na strong stone gatehouse with two tall round towers, a portcullis, crenellations and arrow slits, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\na strong stone gatehouse with two tall round towers, a portcullis, crenellations and arrow slits, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/gate-4.png",
       "trim": true,
-      "maxSize": 768
+      "maxSize": 768,
+      "referencePath": "assets/reference/gates/gate-4.png",
+      "referenceNote": "The reference image is this very gatehouse: redraw it identically, the same towers, roofs, gate, banners, stone, colors, lighting, angle and proportions, but remove the short pieces of wall sticking out on both sides, so the gatehouse ends at its towers."
     },
     {
       "id": "gate-5",
       "type": "gate",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse set in a city wall that runs diagonally from the upper left to the lower right of the image; only short stubs of the wall on both sides, cut off cleanly. The gate passage faces the viewer at the lower left and runs through to the upper right.\na mighty fortified gatehouse with two tall round towers, machicolations, crenellations, banners and a portcullis, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\na mighty fortified gatehouse with two tall round towers, machicolations, crenellations, banners and a portcullis, deep blue roofs (#2F4A6B) with gold ridge lines and gold finials, grey stone matching a city wall.",
       "size": {
         "width": 1024,
         "height": 1024
       },
       "path": "apps/client/public/assets/map/gate-5.png",
       "trim": true,
-      "maxSize": 768
+      "maxSize": 768,
+      "referencePath": "assets/reference/gates/gate-5.png",
+      "referenceNote": "The reference image is this very gatehouse: redraw it identically, the same towers, roofs, gate, banners, stone, colors, lighting, angle and proportions, but remove the short pieces of wall sticking out on both sides, so the gatehouse ends at its towers."
     },
     {
       "id": "tower-1",
@@ -2439,7 +2449,7 @@
       "path": "apps/client/public/assets/map/wall-1.png",
       "trim": true,
       "maxSize": 512,
-      "referenceId": "gate-1",
+      "referencePath": "assets/reference/gates/gate-1.png",
       "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
@@ -2454,7 +2464,7 @@
       "path": "apps/client/public/assets/map/wall-2.png",
       "trim": true,
       "maxSize": 512,
-      "referenceId": "gate-2",
+      "referencePath": "assets/reference/gates/gate-2.png",
       "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
@@ -2469,7 +2479,7 @@
       "path": "apps/client/public/assets/map/wall-3.png",
       "trim": true,
       "maxSize": 512,
-      "referenceId": "gate-3",
+      "referencePath": "assets/reference/gates/gate-3.png",
       "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
@@ -2484,7 +2494,7 @@
       "path": "apps/client/public/assets/map/wall-4.png",
       "trim": true,
       "maxSize": 512,
-      "referenceId": "gate-4",
+      "referencePath": "assets/reference/gates/gate-4.png",
       "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },
@@ -2499,7 +2509,7 @@
       "path": "apps/client/public/assets/map/wall-5.png",
       "trim": true,
       "maxSize": 512,
-      "referenceId": "gate-5",
+      "referencePath": "assets/reference/gates/gate-5.png",
       "referenceNote": "Match the short wall stubs on both sides of the reference gatehouse exactly: the same stone blocks, color, merlon shape and size, wall thickness, height relative to the merlons, lighting and isometric angle. Draw only the wall section described, no gatehouse and no towers.",
       "align": "wall-tile"
     },

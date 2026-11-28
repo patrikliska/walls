@@ -62,7 +62,7 @@ export const MOAT = {
   band: [0.235, 0.715] as const,
   cells: 3,
   bridge: 1.5,
-  bridgeShift: 0.22,
+  bridgeShift: 0.38,
   tint: 0xeef1e2,
 };
 /**
@@ -103,10 +103,11 @@ export const ROAD_WIDTH = 1.2;
  */
 export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
 /**
- * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
- * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.
+ * Gate and tower sprites: screen size in cell widths (gates by height, towers by width), and the point of the
+ * image (as a share of its height from the top) that stands on the middle of its cells. Tuned by eye against the
+ * generated images.
  */
-export const GATE_SPRITE = { width: 2.2, groundY: 0.77 };
+export const GATE_SPRITE = { height: 1.95, groundY: 0.77 };
 export const TOWER_SPRITE = { width: 1.3, groundY: 0.9 };
 /** Towers grow this much wider per wall level above the first. */
 export const TOWER_GROWTH = 0.06;

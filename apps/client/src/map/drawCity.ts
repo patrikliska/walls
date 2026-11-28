@@ -593,12 +593,14 @@ export function drawCity({
     const texture = forLevel(art.gates, fort.gates[gate.side]);
     if (!texture) continue;
     const { x, y, w, h } = gate.rect;
-    const sprite = standing(texture, x + w / 2, y + h / 2, GATE_SPRITE.width, GATE_SPRITE.groundY, w < h);
+    // Sized by height: the gatehouses differ in width, and the wall tiles match their height.
+    const width = (GATE_SPRITE.height * texture.width) / texture.height;
+    const sprite = standing(texture, x + w / 2, y + h / 2, width, GATE_SPRITE.groundY, w < h);
     // Over the wall cells beside it too, which its towers overlap.
     sprite.zIndex = depth(x + w - 1, y + h - 1) + 1.35;
     objects.addChild(sprite);
     const foot = toScreen(x + w / 2, y + h / 2);
-    shadows.addChild(contactShadow(foot.x, foot.y, GATE_SPRITE.width * METRICS.tileW));
+    shadows.addChild(contactShadow(foot.x, foot.y, width * METRICS.tileW));
     gateSprites.add(gate.side);
   }
   const tower = forLevel(art.towers, fort.walls);
