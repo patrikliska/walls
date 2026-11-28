@@ -49,12 +49,13 @@ export const FORTIFICATION_GROWTH = 0.18;
 /** One copy of a ground texture covers this many cells each way. */
 export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2 } as const;
 /**
- * A painted wall section, without its painted ends (`endTrim` of its width each side), spans this many cells
- * along the wall; it is stretched upwards by `stretch` to stand as tall as the wall stubs painted on the gates.
+ * The seamless wall tile, repeated along every run of wall. `height`: the whole image in map units at level 1,
+ * growing by `growth` per level. `stretch`: drawn this much taller than wide, to stand as tall as the wall stubs
+ * painted on the gates. `pad`: transparent rows the asset pipeline leaves below the foot. `front`: the painted
+ * front face stands this many cells out from the middle of its cells. `overhang`: runs reach this far under
+ * the towers and gates at their ends, so no cut end shows. Tuned by eye against the generated images.
  */
-export const WALL_SPRITE = { cells: 2, endTrim: 0.12, stretch: 1.35, footY: 0.22 };
-// footY: the middle of the wall's foot, at the image's middle column, lies this share of the width above its bottom
-// (the asset pipeline shears every section to the exact isometric slope, so this holds for all of them).
+export const WALL_TILE = { height: 2, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
 /**
  * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
  * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.

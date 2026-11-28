@@ -11,7 +11,8 @@ import {
   silhouette,
   toGrid,
   toScreen,
-  wallStrips,
+  wallTexture,
+  wallTileCell,
   zoomAt,
   type Affine,
 } from "../src/map/iso.ts";
@@ -60,11 +61,19 @@ describe("isometric projection", () => {
     expect(apply(ground, 600, 600)).toEqual(toScreen(3, 3));
   });
 
-  it("cuts a wall section into even strips, one per cell, without its painted ends", () => {
-    expect(wallStrips(100, 2, 0.1)).toEqual([
-      { x: 10, width: 40 },
-      { x: 50, width: 40 },
-    ]);
+  it("stands a wall tile on its foot and runs it along the wall at the isometric slope", () => {
+    const apply = (t: Affine, u: number, v: number) => ({ x: t.a * u + t.c * v + t.tx, y: t.b * u + t.d * v + t.ty });
+    const origin = toScreen(3, 5.5);
+    // A 100 px tall tile with its foot at row 98, two map units tall, twice as tall as wide.
+    const alongX = wallTexture(true, origin, 100, 98, 2, 2);
+    expect(apply(alongX, 0, 98)).toEqual(origin);
+    expect(apply(alongX, 0, 0).y).toBeCloseTo(origin.y - (98 / 100) * 2 * 32);
+    // One cell further along the wall is one cell further along x, on the ground.
+    const cell = wallTileCell(alongX);
+    expect(apply(alongX, cell, 98)).toEqual(toScreen(4, 5.5));
+    // Along y the tile is mirrored and still follows the grid.
+    const alongY = wallTexture(false, origin, 100, 98, 2, 2);
+    expect(apply(alongY, wallTileCell(alongY), 98)).toEqual(toScreen(3, 6.5));
   });
 
   it("outlines any rectangle of cells, a single cell being its diamond", () => {

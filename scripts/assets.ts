@@ -32,8 +32,8 @@ interface AssetEntry {
   trim?: boolean;
   /** Longest side in pixels of the file the client loads. */
   maxSize?: number;
-  /** "wall": shear a wall section so its foot runs at the exact isometric slope. */
-  align?: "wall";
+  /** "wall-tile": turn a wall section into a seamless tile: foot level, cut to whole merlons, ends blended. */
+  align?: "wall-tile";
 }
 
 interface Manifest {
@@ -191,15 +191,8 @@ function shrink(png: PNG, maxSize: number): PNG {
   return out;
 }
 
-/** The isometric slope: a line along a grid axis drops half a pixel per pixel across. */
-const ISO_SLOPE = 0.5;
-
-/**
- * Shears a straight wall section (running from the upper left to the lower right) so its foot runs at exactly
- * the isometric slope. Painted walls come out a little steeper or flatter, and sections laid end to end would
- * then step at every joint. Measures the lowest opaque pixel of each column in the middle of the image.
- */
-function alignWall(png: PNG): PNG {
+/** The slope of a wall's foot: a line fitted through the lowest opaque pixel of each column in the middle. */
+function footSlope(png: PNG): number {
   const points: [number, number][] = [];
   for (let x = Math.floor(png.width * 0.15); x < png.width * 0.85; x++) {
     for (let y = png.height - 1; y >= 0; y--) {
@@ -209,12 +202,16 @@ function alignWall(png: PNG): PNG {
       }
     }
   }
-  if (points.length < 2) return png;
+  if (points.length < 2) return 0;
   const mx = points.reduce((s, [x]) => s + x, 0) / points.length;
   const my = points.reduce((s, [, y]) => s + y, 0) / points.length;
-  const slope =
-    points.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / points.reduce((s, [x]) => s + (x - mx) ** 2, 0);
-  const shift = (x: number) => Math.round((ISO_SLOPE - slope) * (x - png.width / 2));
+  return points.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / points.reduce((s, [x]) => s + (x - mx) ** 2, 0);
+}
+
+/** Shifts the columns of a wall section up or down so its foot runs at `target` slope, then trims it. */
+function shearFoot(png: PNG, target: number): PNG {
+  const slope = footSlope(png);
+  const shift = (x: number) => Math.round((target - slope) * (x - png.width / 2));
   const lowest = Math.min(shift(0), shift(png.width - 1));
   const highest = Math.max(shift(0), shift(png.width - 1));
   const out = new PNG({ width: png.width, height: png.height + highest - lowest });
@@ -229,12 +226,65 @@ function alignWall(png: PNG): PNG {
   return trim(out);
 }
 
+/** Wall tiles get this much transparent margin above and below, so a repeating texture never bleeds edge to edge. */
+const TILE_PAD = 2;
+
+/**
+ * Turns a painted wall section into a tile that repeats along the wall without a seam. Levels the foot, so the
+ * client can repeat the tile sideways and shear it onto either wall direction. Then finds the stretch between
+ * the painted ends that best matches what precedes it (a whole number of merlons), cuts it out, and cross-fades
+ * its last columns into the columns before its start, so its right edge flows into its own left edge.
+ * A section already levelled is a tile already, so running this again (--refit) changes nothing.
+ */
+function wallTile(png: PNG): PNG {
+  if (Math.abs(footSlope(png)) < 0.08) return png;
+  const flat = shearFoot(png, 0);
+  const { width: w, height: h, data } = flat;
+  // Keep clear of the painted ends (piers and their shadows), which take up to a fifth of each side.
+  const fade = Math.round(w * 0.08);
+  const start = Math.round(w * 0.22);
+  const end = Math.round(w * 0.82);
+  // Premultiplied, so transparent pixels count as nothing whatever their color.
+  const px = (x: number, y: number, c: number) => {
+    const i = (y * w + x) * 4;
+    const alpha = (data[i + 3] ?? 0) / 255;
+    return c === 3 ? alpha * 255 : (data[i + c] ?? 0) * alpha;
+  };
+  let best = { length: 0, cost: Infinity };
+  for (let length = Math.round(w * 0.25); start + length <= end; length++) {
+    let cost = 0;
+    for (let j = 0; j < fade; j++) {
+      for (let y = 0; y < h; y++) {
+        for (let c = 0; c < 4; c++) cost += Math.abs(px(start - fade + j, y, c) - px(start + length - fade + j, y, c));
+      }
+    }
+    // A slight preference for longer tiles, so the wall repeats less visibly.
+    cost /= 1 + length / w;
+    if (cost < best.cost) best = { length, cost };
+  }
+  const out = new PNG({ width: best.length, height: h + 2 * TILE_PAD });
+  out.data.fill(0);
+  for (let j = 0; j < best.length; j++) {
+    const t = j < best.length - fade ? 0 : (j - (best.length - fade) + 1) / (fade + 1);
+    for (let y = 0; y < h; y++) {
+      const mixed = [0, 1, 2, 3].map((c) => (1 - t) * px(start + j, y, c) + t * px(start + j - best.length, y, c));
+      const alpha = mixed[3] ?? 0;
+      const o = ((y + TILE_PAD) * out.width + j) * 4;
+      for (let c = 0; c < 3; c++) out.data[o + c] = alpha ? Math.round(((mixed[c] ?? 0) / alpha) * 255) : 0;
+      out.data[o + 3] = Math.round(alpha);
+    }
+  }
+  return out;
+}
+
 /** What the client loads: trimmed to the sprite when asked, and no bigger than the map ever shows it. */
 function fitForClient(image: Buffer, asset: AssetEntry): Buffer {
   let png: PNG = PNG.sync.read(image);
   if (asset.trim) png = trim(png);
-  if (asset.align === "wall") png = alignWall(png);
-  return PNG.sync.write(asset.maxSize ? shrink(png, asset.maxSize) : png);
+  if (asset.maxSize) png = shrink(png, asset.maxSize);
+  // After shrinking, so the tile's ends still meet pixel for pixel.
+  if (asset.align === "wall-tile") png = wallTile(png);
+  return PNG.sync.write(png);
 }
 
 /** Crops the fully transparent margin around a sprite. */

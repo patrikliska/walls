@@ -99,14 +99,29 @@ export function groundTexture(size: number, cells: number, m: IsoMetrics = METRI
 }
 
 /**
- * How a painted wall section `width` pixels wide is cut into one upright strip per cell: its ends (`endTrim` of
- * the width on each side, where the painter drew the cut-off end of the wall) are dropped, and the rest is split
- * evenly into `cells` strips. Sections then meet strip to strip with no end showing in between.
+ * Stands a seamless wall tile (its foot level, at row `footV` of an image `textureHeight` pixels tall) upright along
+ * a wall running along the x axis, or mirrored along the y axis, repeating sideways. The tile's foot at u = 0 lands
+ * on `origin`, and the whole image is `height` map units tall on screen, `stretch` times taller than wide.
+ * Every pixel step along the tile drops half a pixel, the isometric slope.
  */
-export function wallStrips(width: number, cells: number, endTrim: number): { x: number; width: number }[] {
-  const start = width * endTrim;
-  const step = (width - 2 * start) / cells;
-  return Array.from({ length: cells }, (_, i) => ({ x: start + i * step, width: step }));
+export function wallTexture(
+  alongX: boolean,
+  origin: Point,
+  textureHeight: number,
+  footV: number,
+  height: number,
+  stretch: number,
+  m: IsoMetrics = METRICS,
+): Affine {
+  const d = (height * m.unitH) / textureHeight;
+  const across = d / stretch;
+  const b = (across * m.tileH) / m.tileW;
+  return { a: alongX ? across : -across, b, c: 0, d, tx: origin.x, ty: origin.y - d * footV };
+}
+
+/** How many tile pixels one cell of wall takes up. */
+export function wallTileCell(t: Affine, m: IsoMetrics = METRICS): number {
+  return m.tileW / 2 / Math.abs(t.a);
 }
 
 export interface RoofFaces {

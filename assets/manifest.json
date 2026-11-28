@@ -2010,7 +2010,7 @@
       "trim": true,
       "maxSize": 384,
       "referenceId": "gate-1",
-      "align": "wall"
+      "align": "wall-tile"
     },
     {
       "id": "wall-2",
@@ -2024,7 +2024,7 @@
       "trim": true,
       "maxSize": 384,
       "referenceId": "gate-2",
-      "align": "wall"
+      "align": "wall-tile"
     },
     {
       "id": "wall-3",
@@ -2038,7 +2038,7 @@
       "trim": true,
       "maxSize": 384,
       "referenceId": "gate-3",
-      "align": "wall"
+      "align": "wall-tile"
     },
     {
       "id": "wall-4",
@@ -2052,7 +2052,7 @@
       "trim": true,
       "maxSize": 384,
       "referenceId": "gate-4",
-      "align": "wall"
+      "align": "wall-tile"
     },
     {
       "id": "wall-5",
@@ -2066,7 +2066,7 @@
       "trim": true,
       "maxSize": 384,
       "referenceId": "gate-5",
-      "align": "wall"
+      "align": "wall-tile"
     }
   ]
 }

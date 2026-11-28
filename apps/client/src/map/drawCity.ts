@@ -1,6 +1,6 @@
 import type { GateSide, Rect } from "@hradby/rules";
 import type { BuildingView, CityView } from "@hradby/shared";
-import { Container, Graphics, Matrix, Polygon, Rectangle, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Matrix, Polygon, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
 import { NO_ART, forLevel, type GroundKind, type MapArt } from "./art.ts";
 import {
@@ -13,7 +13,8 @@ import {
   roof,
   silhouette,
   toScreen,
-  wallStrips,
+  wallTexture,
+  wallTileCell,
   type Affine,
   type Footprint,
 } from "./iso.ts";
@@ -25,7 +26,7 @@ import {
   TOWER_GROWTH,
   TOWER_SPRITE,
   WALL_HEIGHT,
-  WALL_SPRITE,
+  WALL_TILE,
   shade,
   shapeAt,
 } from "./style.ts";
@@ -115,54 +116,43 @@ interface WallRun {
   to: number;
 }
 
-/** Strips of a wall section texture, one per cell, cut once and reused by every redraw. */
-const stripCache = new WeakMap<Texture, Texture[]>();
-
-function wallStripTextures(texture: Texture): Texture[] {
-  const cached = stripCache.get(texture);
-  if (cached) return cached;
-  const { frame } = texture;
-  const strips = wallStrips(frame.width, WALL_SPRITE.cells, WALL_SPRITE.endTrim).map(
-    // One pixel of overlap, so no hairline shows between neighbouring strips.
-    (s) => new Texture({ source: texture.source, frame: new Rectangle(frame.x + s.x, frame.y, s.width + 1, frame.height) }),
-  );
-  stripCache.set(texture, strips);
-  return strips;
-}
-
 /**
- * Lines a run of wall with painted sections, each WALL_SPRITE.cells long. Every section is cut into one strip
- * per cell, so each strip sorts by depth with the plots around its own cell. Sections along the y axis are mirrored.
+ * Lines a run of wall with the seamless wall tile, repeating along it (mirrored along the y axis). One piece per
+ * cell, so each sorts by depth with the plots around its own cell; all pieces of a run share one texture mapping,
+ * so they meet without a seam. Both ends reach a little under the tower or gate next to them.
  */
-function drawWallRun(objects: Container, texture: Texture, run: WallRun) {
-  const { cells, endTrim, stretch, footY } = WALL_SPRITE;
-  const strips = wallStripTextures(texture);
-  const step = METRICS.tileW / 2;
-  const { width: w, height: h } = texture.frame;
-  const scale = (cells * step) / (w * (1 - 2 * endTrim));
-  // Image pixels (u, v) go to the screen through x = a·u, y = b·u + d·v. The wall in the image drops half a
-  // pixel per pixel; `d` stretches it taller, and the shear `b` takes back what the stretch adds to its slope.
-  const a = run.alongX ? scale : -scale;
-  const d = scale * stretch;
-  const b = (scale - d) / 2;
-  // The foot of the wall in the middle of the image, which stands on the middle of the section's cells.
-  const footU = w / 2;
-  const footV = h - footY * w;
-  for (let from = run.from; from <= run.to; from += cells) {
-    const center = run.alongX
-      ? toScreen(from + cells / 2, run.line + 0.5)
-      : toScreen(run.line + 0.5, from + cells / 2);
-    for (let i = 0; i < cells && from + i <= run.to; i++) {
-      const strip = new Sprite(strips[i]);
-      const u0 = (strips[i]?.frame.x ?? 0) - texture.frame.x;
-      strip.setFromMatrix(
-        new Matrix(a, b, 0, d, center.x + a * (u0 - footU), center.y + b * (u0 - footU) - d * footV),
-      );
-      strip.zIndex = (run.alongX ? depth(from + i, run.line) : depth(run.line, from + i)) + 0.3;
-      strip.eventMode = "none";
-      objects.addChild(strip);
-    }
-  }
+function drawWallRun(objects: Container, texture: Texture, run: WallRun, level: number) {
+  const { height, growth, stretch, pad, front, overhang } = WALL_TILE;
+  const at = (along: number) =>
+    run.alongX ? toScreen(along, run.line + 0.5 + front) : toScreen(run.line + 0.5 + front, along);
+  const t = wallTexture(
+    run.alongX,
+    at(run.from),
+    texture.height,
+    texture.height - pad,
+    height * (1 + growth * (level - 1)),
+    stretch,
+  );
+  const fill = { texture, matrix: matrix(t), textureSpace: "global" as const };
+  const perCell = wallTileCell(t);
+  const corner = (u: number, v: number) => [t.a * u + t.tx, t.b * u + t.d * v + t.ty];
+  // Half a screen pixel of overlap, so no hairline shows between neighbouring pieces.
+  const seam = 0.5 / Math.abs(t.a);
+  const piece = (start: number, end: number, cell: number) => {
+    const u0 = (start - run.from) * perCell;
+    const u1 = (end - run.from) * perCell + seam;
+    const g = new Graphics();
+    g.poly([...corner(u0, 0), ...corner(u1, 0), ...corner(u1, texture.height), ...corner(u0, texture.height)]).fill(
+      fill,
+    );
+    g.zIndex = (run.alongX ? depth(cell, run.line) : depth(run.line, cell)) + 0.3;
+    g.eventMode = "none";
+    objects.addChild(g);
+  };
+  // The ends sort with the tower or gate cell they reach into, so its sprite covers them.
+  piece(run.from - overhang, run.from, run.from - 1);
+  for (let cell = run.from; cell <= run.to; cell++) piece(cell, cell + 1, cell);
+  piece(run.to + 1, run.to + 1 + overhang, run.to + 1);
 }
 
 /** The runs of wall between the corners and the gates. */
@@ -471,7 +461,7 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
     }
   }
 
-  if (wallArt) for (const run of wallRuns(layout)) drawWallRun(objects, wallArt, run);
+  if (wallArt) for (const run of wallRuns(layout)) drawWallRun(objects, wallArt, run, fort.walls);
 
   // Placeholders for whatever has no art: a ring of stone blocks with gate blocks.
   for (let y = wallNear; y <= wallFar; y++) {
