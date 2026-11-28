@@ -289,16 +289,26 @@ export const BALANCE = {
       { type: "armory", level: 1 },
     ] satisfies readonly { type: BuildingType; level: number }[],
     names: ["Rod Kupců", "Rod Sládků", "Rod Zlatníků", "Rod Soukeníků"],
+    /**
+     * NPC houses grow like players do: every this long since the city was founded, each of their buildings gains a
+     * level (up to the maximum), so they stay worth fighting over all season.
+     */
+    growthMs: 12 * DAY_MS,
   },
   shares: {
     /** Shares of every NPC house. */
     perHouse: 100,
     /** Silver per influence point of a share's base price: a share is worth 1/100 of the house's value. */
-    silverPerPoint: 1,
+    silverPerPoint: 2,
     /** Each share sold makes the next one dearer by this share of the base price (the last costs twice the first). */
     priceGrowth: 1,
     /** Shares one house must hold to take the NPC house over. */
     takeover: 51,
+    /**
+     * Shares of one NPC house a house can buy per game day: a takeover takes days, in plain sight, so the others
+     * can answer it by buying too.
+     */
+    maxPerDay: 10,
     /** Silver per game hour an NPC house pays out per influence point of its value, split by shares. */
     dividendPerPointHour: 0.004,
     /** Fee on every trade of shares, paid to the treasury: by market level, index 0 for level 1. */
@@ -311,8 +321,12 @@ export const BALANCE = {
     sharePremium: 0.5,
     /** A lord's city spends this many times the usual upkeep: keeping order costs. */
     upkeepFactor: 2,
-    /** The opposition deposes the lord when its yes votes reach this share of the whole city's influence. */
-    conspiracyShare: 1 / 3,
+    /**
+     * The opposition deposes the lord when its yes votes reach a share of the whole city's influence: `start` when
+     * the lord takes power, falling by `perDay` for every game day of rule (unrest grows) down to `min`. A fresh
+     * lord is safe, one who rules on a thin majority falls within days, a dominant one lasts.
+     */
+    conspiracy: { start: 0.5, perDay: 0.02, min: 0.2 },
     /** A deposed lord cannot declare itself again for this long. */
     cooldownMs: 2 * DAY_MS,
   },

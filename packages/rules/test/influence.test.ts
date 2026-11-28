@@ -8,12 +8,14 @@ import {
   cityInfluence,
   computeFlows,
   conspiracyPasses,
+  conspiracyThreshold,
   dividendRate,
   generateCityLayout,
   influenceShare,
   lordRules,
   marketFee,
   npcEstateValue,
+  npcLevel,
   npcEstates,
   propertyValue,
   sellShares,
@@ -75,10 +77,16 @@ describe("influence", () => {
     expect(lordRules(0.5)).toBe(false);
   });
 
-  it("deposes the lord when the opposition's yes reaches a third of the whole city", () => {
-    expect(conspiracyPasses({ yes: 1200, no: 0 }, influence)).toBe(true);
-    expect(conspiracyPasses({ yes: 1100, no: 0 }, influence)).toBe(false);
-    expect(conspiracyPasses({ yes: 1200, no: 1300 }, influence)).toBe(false);
+  it("deposes the lord once unrest lowers the bar below what the opposition holds", () => {
+    const day = BALANCE.time.DAY_MS;
+    const { start, perDay, min } = BALANCE.lord.conspiracy;
+    expect(conspiracyThreshold(0)).toBe(start);
+    expect(conspiracyThreshold(3 * day + 1)).toBeCloseTo(start - 3 * perDay);
+    expect(conspiracyThreshold(1000 * day)).toBe(min);
+    // The opposition holds 1500 of the city's 3500 (43 %): safe for a fresh lord, not after four days.
+    expect(conspiracyPasses({ yes: 1500, no: 0 }, influence, 0)).toBe(false);
+    expect(conspiracyPasses({ yes: 1500, no: 0 }, influence, 4 * day)).toBe(true);
+    expect(conspiracyPasses({ yes: 1500, no: 1600 }, influence, 40 * day)).toBe(false);
   });
 });
 
@@ -96,13 +104,13 @@ describe("shares", () => {
   const value = 3000;
 
   it("cost more the more of them players hold, with the market fee and a lord's premium", () => {
-    expect(sharePrice(value, 0)).toBe(30);
-    expect(sharePrice(value, S.perHouse)).toBe(60);
+    const base = (value / S.perHouse) * S.silverPerPoint;
+    expect(sharePrice(value, 0)).toBe(base);
+    expect(sharePrice(value, S.perHouse)).toBe(2 * base);
     const fee = marketFee(1) ?? 0;
-    const two = buyShares(value, 0, 2, fee, false);
-    expect(two.silver).toBe(Math.ceil((30 + 30.3) * (1 + fee)));
-    expect(two.fee).toBe(Math.ceil((30 + 30.3) * fee));
-    expect(buyShares(value, 0, 2, 0, true).silver).toBe(Math.ceil((30 + 30.3) * (1 + BALANCE.lord.sharePremium)));
+    const two = base + base * 1.01;
+    expect(buyShares(value, 0, 2, fee, false)).toEqual({ silver: Math.ceil(two * (1 + fee)), fee: Math.ceil(two * fee) });
+    expect(buyShares(value, 0, 2, 0, true).silver).toBe(Math.ceil(two * (1 + BALANCE.lord.sharePremium)));
   });
 
   it("sell back for less than they cost: the price falls back and the fee goes to the treasury", () => {
@@ -110,7 +118,8 @@ describe("shares", () => {
     const bought = buyShares(value, 0, 10, fee, false);
     const sold = sellShares(value, 10, 10, fee);
     expect(sold.silver).toBeLessThan(bought.silver);
-    expect(sellShares(value, 10, 10, 0).silver).toBe(buyShares(value, 0, 10, 0, false).silver - 1);
+    // Without fees, selling back gets what buying cost (up to rounding).
+    expect(buyShares(value, 0, 10, 0, false).silver - sellShares(value, 10, 10, 0).silver).toBeLessThanOrEqual(1);
   });
 
   it("cannot be traded without a market, and get cheaper to trade as it grows", () => {
@@ -131,7 +140,7 @@ describe("shares", () => {
 
   it("buys the other holders out at the base price on a takeover", () => {
     const payouts = buyOut(value, new Map([["taker", 51], ["minor", 9], ["none", 0]]), "taker");
-    expect([...payouts]).toEqual([["minor", Math.ceil(30 * 9)]]);
+    expect([...payouts]).toEqual([["minor", Math.ceil((value / S.perHouse) * S.silverPerPoint * 9)]]);
   });
 });
 
@@ -145,7 +154,11 @@ describe("NPC houses", () => {
       expect(e.plots).toHaveLength(BALANCE.npc.estate.length);
       expect(e.plots.every((p) => p.plot.kind === "city" && p.plot.district === e.district)).toBe(true);
       expect(npcEstateValue(e)).toBeGreaterThan(0);
+      // They grow over the season.
+      expect(npcEstateValue(e, BALANCE.npc.growthMs)).toBeGreaterThan(npcEstateValue(e));
     }
+    expect(npcLevel(2, BALANCE.npc.growthMs * 2 - 1)).toBe(3);
+    expect(npcLevel(2, BALANCE.npc.growthMs * 9)).toBe(BALANCE.levels.max);
     const keys = estates.flatMap((e) => e.plots.map((p) => `${p.plot.x},${p.plot.y}`));
     expect(new Set(keys).size).toBe(keys.length);
   });

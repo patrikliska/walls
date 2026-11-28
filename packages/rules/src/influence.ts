@@ -133,12 +133,18 @@ export function lordRules(share: number): boolean {
   return share > L.threshold;
 }
 
+/** Share of the whole city's influence the opposition needs to depose a lord who has ruled for `ruledMs`. */
+export function conspiracyThreshold(ruledMs: number): number {
+  const { start, perDay, min } = L.conspiracy;
+  return Math.max(min, start - perDay * Math.floor(Math.max(0, ruledMs) / BALANCE.time.DAY_MS));
+}
+
 /**
  * The opposition's vote to depose the lord: only houses other than the lord vote, and it passes when the yes
- * side outweighs the no side and reaches a third of the whole city's influence.
+ * side outweighs the no side and reaches the threshold of the whole city's influence (see conspiracyThreshold).
  */
-export function conspiracyPasses(tally: { yes: number; no: number }, influence: CityInfluence): boolean {
-  return tally.yes > tally.no && tally.yes + 1e-9 >= influence.total * L.conspiracyShare;
+export function conspiracyPasses(tally: { yes: number; no: number }, influence: CityInfluence, ruledMs: number): boolean {
+  return tally.yes > tally.no && tally.yes + 1e-9 >= influence.total * conspiracyThreshold(ruledMs);
 }
 
 // ---- Shares of NPC houses
@@ -231,7 +237,15 @@ export function npcEstates(layout: CityLayout): NpcEstate[] {
   });
 }
 
-/** The estate of an NPC house as plots and buildings, for its property value. */
-export function npcEstateValue(estate: NpcEstate): number {
-  return propertyValue({ plots: estate.plots.map((p) => p.plot.kind), buildings: estate.plots });
+/** The level an NPC building of `baseLevel` has grown to, `ageMs` after its city was founded. */
+export function npcLevel(baseLevel: number, ageMs: number): number {
+  return Math.min(BALANCE.levels.max, baseLevel + Math.max(0, Math.floor(ageMs / BALANCE.npc.growthMs)));
+}
+
+/** The property value of an NPC house's estate, `ageMs` after its city was founded. */
+export function npcEstateValue(estate: NpcEstate, ageMs = 0): number {
+  return propertyValue({
+    plots: estate.plots.map((p) => p.plot.kind),
+    buildings: estate.plots.map((p) => ({ type: p.type, level: npcLevel(p.level, ageMs) })),
+  });
 }

@@ -33,6 +33,11 @@ for (let seed = firstSeed; seed < firstSeed + seeds; seed++) {
       `defenders lost ${pct(r.war.avgDefenderLossShare)}, vassal changes ${r.war.vassalChanges}`,
   );
   console.log(
+    `politics: ${r.politics.sharesBought} shares bought for ${r.politics.shareSilver} silver, ${r.politics.sharesTraded} traded, ` +
+      `${r.politics.takeovers} takeovers (first day ${r.politics.firstTakeoverDay ?? "-"}, median ${r.politics.medianTakeoverDay ?? "-"}), ${r.politics.lords} lords, ${r.politics.deposed} deposed, ` +
+      `${r.politics.lordDays} city-days under a lord, top share ${pct(r.politics.topShare)}`,
+  );
+  console.log(
     `ranking: ${r.ranking.map((c) => `${c.rank}. ${c.name} (${c.houseCount} houses, ${c.vassals} vassals, ${c.score})`).join(" · ")}`,
   );
 }
