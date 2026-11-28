@@ -121,7 +121,7 @@ export function computeFlows(house: HouseState, amounts: Record<ResourceId, numb
 
   const rates = emptyResources();
   for (const r of RESOURCE_IDS) {
-    const net = production[r] - consumption[r];
+    const net = production[r] - consumption[r] + (house.income?.[r] ?? 0);
     rates[r] = Math.abs(net) < EPSILON ? 0 : net;
   }
 

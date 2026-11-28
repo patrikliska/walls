@@ -258,6 +258,69 @@ export const BALANCE = {
     walls: { cost: { stone: 400, wood: 100 }, buildTimeMs: 3 * HOUR_MS } satisfies SharedBuildingDefinition,
     gate: { cost: { wood: 200, stone: 150, iron: 20 }, buildTimeMs: 2 * HOUR_MS } satisfies SharedBuildingDefinition,
   },
+  influence: {
+    /** Influence points per unit of each resource a house's buildings cost, so property is valued as it was paid. */
+    values: {
+      grain: 1,
+      wood: 1,
+      stone: 1,
+      ore: 2,
+      flour: 2,
+      bread: 3,
+      iron: 4,
+      weapons: 8,
+      silver: 1,
+    } satisfies Record<ResourceId, number>,
+    /** Influence points of an owned plot. */
+    plotValue: { city: 60, rural: 30 } satisfies Record<PlotKind, number>,
+    /** Share of the influence of the houses that vote that must vote for a result to count. */
+    quorumShare: 0.2,
+  },
+  npc: {
+    /** NPC houses every city starts with, one per district. */
+    housesPerCity: 4,
+    /** What each NPC house owns: its buildings at these levels, on the city plots of its district nearest the square. */
+    estate: [
+      { type: "home", level: 2 },
+      { type: "mill", level: 2 },
+      { type: "bakery", level: 2 },
+      { type: "warehouse", level: 2 },
+      { type: "smelter", level: 1 },
+      { type: "armory", level: 1 },
+    ] satisfies readonly { type: BuildingType; level: number }[],
+    names: ["Rod Kupců", "Rod Sládků", "Rod Zlatníků", "Rod Soukeníků"],
+  },
+  shares: {
+    /** Shares of every NPC house. */
+    perHouse: 100,
+    /** Silver per influence point of a share's base price: a share is worth 1/100 of the house's value. */
+    silverPerPoint: 1,
+    /** Each share sold makes the next one dearer by this share of the base price (the last costs twice the first). */
+    priceGrowth: 1,
+    /** Shares one house must hold to take the NPC house over. */
+    takeover: 51,
+    /** Silver per game hour an NPC house pays out per influence point of its value, split by shares. */
+    dividendPerPointHour: 0.004,
+    /** Fee on every trade of shares, paid to the treasury: by market level, index 0 for level 1. */
+    marketFee: [0.1, 0.08, 0.06, 0.04, 0.02],
+  },
+  lord: {
+    /** Share of the whole city's influence (NPC houses included) above which a house may declare itself lord. */
+    threshold: 0.5,
+    /** A lord pays this much more for NPC shares: the houses distrust a ruler. */
+    sharePremium: 0.5,
+    /** A lord's city spends this many times the usual upkeep: keeping order costs. */
+    upkeepFactor: 2,
+    /** The opposition deposes the lord when its yes votes reach this share of the whole city's influence. */
+    conspiracyShare: 1 / 3,
+    /** A deposed lord cannot declare itself again for this long. */
+    cooldownMs: 2 * DAY_MS,
+  },
+  townHall: {
+    /** Each level of the town hall shortens votes by this share, down to `minVoteShare` of their length. */
+    voteSpeedupPerLevel: 0.1,
+    minVoteShare: 0.5,
+  },
   season: {
     durationMs: 8 * 7 * DAY_MS,
     /** A house's score counts one man sent into battle as this many units of production. */
