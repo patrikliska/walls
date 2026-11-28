@@ -47,7 +47,44 @@ export const GATE_HEIGHT = 1.15;
 /** Walls and gates grow this much per level above the first. */
 export const FORTIFICATION_GROWTH = 0.18;
 /** One copy of a ground texture covers this many cells each way. */
-export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2 } as const;
+export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2, water: 2 } as const;
+/** Forest around the map, this many cells deep, so the map never ends in an empty background. */
+export const FOREST_BELT = 14;
+/**
+ * The moat runs along the outside of the walls, from `inner` to `outer` cells beyond the wall's middle line;
+ * `bank` is the width of its earthen edge in screen pixels.
+ */
+export const MOAT = { inner: 0.2, outer: 0.66, bank: 3 };
+/**
+ * Building sprites: width in cell widths at level 1, growing by `growth` per level; the bottom of the image
+ * stands this far (`margin`, in cells) inside the plot's front corner. Tuned by eye against the generated images.
+ */
+export const BUILDING_SPRITE = { width: 0.8, growth: 0.02, margin: 0.12, shared: 1.15 };
+// growth stays small: the higher-level images are bigger buildings already, and plots must keep some yard.
+// shared: shared city buildings stand this much bigger, so the town's own landmarks read from afar.
+/** The yard under a building: a soft patch of trodden earth on its plot, inset this much. */
+export const BUILDING_YARD = { inset: 0.1, color: 0xb59a68, alpha: 0.55 };
+/** Scenery sprites: width in cell widths at scale 1; trees about as big as a house, as in the concept art. */
+export const DECOR_WIDTH: Record<string, number> = {
+  tree: 0.95,
+  pine: 0.72,
+  bush: 0.3,
+  rock: 0.28,
+  flowers: 0.2,
+  reeds: 0.22,
+  construction: 0.8,
+  fountain: 1.05,
+  stall: 0.5,
+  lamp: 0.16,
+};
+/** Soft shadow under standing sprites, as a share of their width, pushed away from the light (upper left). */
+export const CONTACT_SHADOW = { width: 0.95, height: 0.45, alpha: 0.42, shift: 0.08 };
+/** Darker and lighter soft patches over the meadow, so it is not one flat color: per this many cells, one. */
+export const MEADOW_PATCHES = { every: 3, size: 3.2, alpha: 0.16, dark: 0x2f5a1a, light: 0xf2e6a0 };
+/** All ground art is multiplied by this, to calm the painted greens towards the concept art's softer olive. */
+export const GROUND_TINT = 0xd6dbbd;
+/** Roads leading away from the map are this many cells wide, narrower than the streets. */
+export const ROAD_WIDTH = 1.2;
 /**
  * The seamless wall tile, repeated along every run of wall. `height`: the whole image in map units at level 1,
  * growing by `growth` per level. `stretch`: drawn this much taller than wide, to stand as tall as the wall stubs
@@ -55,13 +92,13 @@ export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, s
  * front face stands this many cells out from the middle of its cells. `overhang`: runs reach this far under
  * the towers and gates at their ends, so no cut end shows. Tuned by eye against the generated images.
  */
-export const WALL_TILE = { height: 2, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
+export const WALL_TILE = { height: 2.3, growth: 0.06, stretch: 1.35, pad: 2, front: 0.2, overhang: 0.45 };
 /**
  * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
  * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.
  */
-export const GATE_SPRITE = { width: 1.9, groundY: 0.77 };
-export const TOWER_SPRITE = { width: 0.95, groundY: 0.9 };
+export const GATE_SPRITE = { width: 2.2, groundY: 0.77 };
+export const TOWER_SPRITE = { width: 1.3, groundY: 0.9 };
 /** Towers grow this much wider per wall level above the first. */
 export const TOWER_GROWTH = 0.06;
 

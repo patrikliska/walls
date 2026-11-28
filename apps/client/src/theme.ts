@@ -21,6 +21,8 @@ export const colors = {
   ridgeGold: 0xc9a227,
   /** Roofs of other houses alternate between these. */
   otherRoofs: [0x8a6a4f, 0x8e918b],
+  /** Behind the map, beyond the forest drawn around it: deep forest green. */
+  forest: 0x3f6b2c,
 } as const;
 
 /** Placeholder colors of the regional map (SVG); the UI tokens come from CSS variables. */

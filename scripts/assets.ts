@@ -5,6 +5,9 @@
  *   pnpm assets --trial [--provider=recraft] generate the trial set into assets/trial/<provider>/ for review
  *   pnpm assets [--type=ground,gate]         generate every missing asset (of the given types), once the trial is approved
  *   pnpm assets --refit [--type=...]         re-trim and re-size files already generated, without calling any API
+ *   pnpm assets --id=home-1-*,decor-*        only the assets whose id matches (`*` matches anything)
+ *
+ * Brown and grey roofed buildings are recolored copies of the red-roofed one, made without an API call.
  *
  * Providers: OpenAI GPT Image (OPENAI_API_KEY) and Recraft (RECRAFT_API_KEY); keys live in .env.
  * Style consistency: the anchor asset is generated first, other sprites get it as a style reference.
@@ -28,6 +31,12 @@ interface AssetEntry {
   reference?: boolean;
   /** Another asset to follow instead of the anchor, e.g. a wall section follows its gate. Listed after it. */
   referenceId?: string;
+  /** Made from another asset without any API call: a copy with its red roof recolored. */
+  derive?: { from: string; recolor: Recolor };
+  /** A style reference image in the repo, followed instead of the anchor, e.g. approved concept art. */
+  referencePath?: string;
+  /** What to take from the reference, instead of the default note written for buildings. */
+  referenceNote?: string;
   /** Crop the transparent margin, so the image is exactly the sprite. */
   trim?: boolean;
   /** Longest side in pixels of the file the client loads. */
@@ -287,6 +296,53 @@ function fitForClient(image: Buffer, asset: AssetEntry): Buffer {
   return PNG.sync.write(png);
 }
 
+type Recolor = "brown" | "grey";
+
+/** Roof colors of other houses' buildings, as hue (degrees), saturation and brightness factors. */
+const ROOFS: Record<Recolor, { hue: number; saturation: number; value: number }> = {
+  brown: { hue: 28, saturation: 0.55, value: 0.72 },
+  // Warm grey, so it never reads as the blue of shared buildings.
+  grey: { hue: 38, saturation: 0.14, value: 0.74 },
+};
+
+/**
+ * Repaints the red roof tiles of a building in another house's roof color. Red-orange, saturated pixels change
+ * fully, nearby hues and duller pixels fade out, so wood, plaster and stone keep their colors.
+ */
+function recolor(png: PNG, to: Recolor): PNG {
+  const roof = ROOFS[to];
+  const out = new PNG({ width: png.width, height: png.height });
+  png.data.copy(out.data);
+  for (let i = 0; i < out.data.length; i += 4) {
+    const r = (out.data[i] ?? 0) / 255;
+    const g = (out.data[i + 1] ?? 0) / 255;
+    const b = (out.data[i + 2] ?? 0) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const s = max ? (max - min) / max : 0;
+    if (max === min || max !== r) continue;
+    // Hue in degrees, red at 0, from -60 to 60 where red is the strongest channel.
+    const hue = (60 * (g - b)) / (max - min);
+    // Roof tiles sit around 0–18°, timber and wood from about 22° up, which must keep their color.
+    const red = Math.min(1, Math.max(0, (20 - Math.abs(hue - 6)) / 5));
+    const weight = red * Math.min(1, Math.max(0, (s - 0.3) / 0.2)) * Math.min(1, Math.max(0, (max - 0.15) / 0.15));
+    if (weight <= 0) continue;
+    const [nr, ng, nb] = hsv(roof.hue, s * roof.saturation, max * roof.value);
+    out.data[i] = Math.round(255 * (r + (nr - r) * weight));
+    out.data[i + 1] = Math.round(255 * (g + (ng - g) * weight));
+    out.data[i + 2] = Math.round(255 * (b + (nb - b) * weight));
+  }
+  return out;
+}
+
+function hsv(h: number, s: number, v: number): [number, number, number] {
+  const f = (n: number) => {
+    const k = (n + h / 60) % 6;
+    return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  };
+  return [f(5), f(3), f(1)];
+}
+
 /** Crops the fully transparent margin around a sprite. */
 function trim(png: PNG): PNG {
   let minX = png.width;
@@ -309,14 +365,18 @@ function trim(png: PNG): PNG {
 }
 
 async function main() {
-  const provider = providers[providerName];
-  if (!provider) throw new Error(`Unknown provider "${providerName}"; use ${Object.keys(providers).join(" or ")}.`);
   const trial = flag("trial");
   const types = option("type")?.split(",");
   const target = (asset: AssetEntry) =>
     join(root, trial ? join("assets", "trial", providerName, `${asset.id}.png`) : asset.path);
 
-  const selected = manifest.assets.filter((a) => (!trial || a.trial) && (!types || types.includes(a.type)));
+  // --id=home-1-*,decor-*: only these ids, `*` matching anything.
+  const ids = option("id")
+    ?.split(",")
+    .map((p) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replaceAll("*", ".*")}$`));
+  const selected = manifest.assets.filter(
+    (a) => (!trial || a.trial) && (!types || types.includes(a.type)) && (!ids || ids.some((r) => r.test(a.id))),
+  );
   if (flag("refit")) {
     // Re-applies trim and size to files already generated, e.g. after maxSize changed. Costs nothing.
     for (const asset of selected.filter((a) => existsSync(target(a)))) {
@@ -325,12 +385,33 @@ async function main() {
     }
     return;
   }
-  const missing = selected.filter((a) => !existsSync(target(a)));
-  console.log(`${missing.length} of ${selected.length} ${trial ? "trial " : ""}assets missing.`);
+  const absent = selected.filter((a) => !existsSync(target(a)));
+  console.log(`${absent.length} of ${selected.length} ${trial ? "trial " : ""}assets missing.`);
   if (flag("dry-run")) {
-    for (const asset of missing) console.log(`  ${asset.id} -> ${target(asset)}`);
+    for (const asset of absent) console.log(`  ${asset.id} -> ${target(asset)}`);
     return;
   }
+  const derived = absent.filter((a) => a.derive);
+  const missing = absent.filter((a) => !a.derive);
+  try {
+    await generateAll(missing, trial, target);
+  } finally {
+    // Copies of whatever was generated, even when some images failed.
+    for (const asset of derived) {
+      const source = manifest.assets.find((a) => a.id === asset.derive?.from);
+      if (!source || !asset.derive || !existsSync(target(source))) continue;
+      const png = recolor(PNG.sync.read(readFileSync(target(source))), asset.derive.recolor);
+      mkdirSync(dirname(target(asset)), { recursive: true });
+      writeFileSync(target(asset), PNG.sync.write(png));
+      console.log(`derived ${asset.id}`);
+    }
+  }
+}
+
+async function generateAll(missing: AssetEntry[], trial: boolean, target: (asset: AssetEntry) => string) {
+  if (missing.length === 0) return;
+  const provider = providers[providerName];
+  if (!provider) throw new Error(`Unknown provider "${providerName}"; use ${Object.keys(providers).join(" or ")}.`);
   if (!trial && !manifest.trialApproved) {
     console.log('The full set waits for the owner to approve the trial: run "pnpm assets --trial" first.');
     return;
@@ -343,22 +424,49 @@ async function main() {
   // The anchor goes first, so everything else can follow its style.
   const ordered = [...missing].sort((a, b) => Number(b.id === anchor.id) - Number(a.id === anchor.id));
   const referenceOf = (asset: AssetEntry): Buffer | null => {
+    if (asset.referencePath) return readFileSync(join(root, asset.referencePath));
     if (asset.id === anchor.id || asset.reference === false) return null;
     const source = asset.referenceId ? manifest.assets.find((a) => a.id === asset.referenceId) : anchor;
     if (!source) throw new Error(`${asset.id} follows ${asset.referenceId}, which is not in the manifest`);
     if (!existsSync(target(source))) throw new Error(`${asset.id} follows ${source.id}; generate that first`);
     return readFileSync(target(source));
   };
-  for (const [i, asset] of ordered.entries()) {
+  const generate = async (asset: AssetEntry) => {
     const reference = referenceOf(asset);
-    const prompt = [manifest.style, asset.prompt, reference ? REFERENCE_NOTE : ""].filter(Boolean).join("\n");
-    process.stdout.write(`[${i + 1}/${ordered.length}] ${asset.id} … `);
+    const note = reference ? (asset.referenceNote ?? REFERENCE_NOTE) : "";
+    const prompt = [manifest.style, asset.prompt, note].filter(Boolean).join("\n");
     const image = await provider(prompt, asset, reference);
     mkdirSync(dirname(target(asset)), { recursive: true });
     writeFileSync(target(asset), trial ? image : fitForClient(image, asset));
-    console.log("ok");
+  };
+  // The anchor alone first, when it is missing, since the rest may follow it; then a few at a time.
+  const first = ordered[0]?.id === anchor.id ? ordered.slice(0, 1) : [];
+  const queue = ordered.slice(first.length);
+  let done = 0;
+  const report = (asset: AssetEntry, error?: unknown) =>
+    console.log(`[${++done}/${ordered.length}] ${asset.id} ${error ? `failed: ${String(error)}` : "ok"}`);
+  for (const asset of first) {
+    await generate(asset);
+    report(asset);
   }
+  const failed: string[] = [];
+  const worker = async () => {
+    for (let asset = queue.shift(); asset; asset = queue.shift()) {
+      try {
+        await generate(asset);
+        report(asset);
+      } catch (error) {
+        failed.push(asset.id);
+        report(asset, error);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  if (failed.length > 0) throw new Error(`Not generated: ${failed.join(", ")}; run again to retry.`);
 }
+
+/** Images generated at the same time. */
+const CONCURRENCY = 4;
 
 main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);

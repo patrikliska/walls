@@ -2,7 +2,9 @@ import type { GateSide, Rect } from "@hradby/rules";
 import type { BuildingView, CityView } from "@hradby/shared";
 import { Container, Graphics, Matrix, Polygon, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
-import { NO_ART, forLevel, type GroundKind, type MapArt } from "./art.ts";
+import { NO_ART, forLevel, type GroundKind, type MapArt, type RoofVariant } from "./art.ts";
+import { contactShadow, decorSprite, softPatch, type Scenery } from "./drawScenery.ts";
+import { hash, plotDecor, squareDecor } from "./scenery.ts";
 import {
   METRICS,
   area,
@@ -19,7 +21,11 @@ import {
   type Footprint,
 } from "./iso.ts";
 import {
+  BUILDING_SPRITE,
+  BUILDING_YARD,
   FORTIFICATION_GROWTH,
+  GROUND_TINT,
+  MOAT,
   GATE_HEIGHT,
   GATE_SPRITE,
   GROUND_TEXTURE_CELLS,
@@ -52,6 +58,8 @@ export interface DrawOptions {
   isDragging: () => boolean;
   /** Generated art; whatever is missing is drawn as a placeholder shape. */
   art?: MapArt;
+  /** The land around the city, drawn once by the map view and kept between redraws. */
+  scenery?: Scenery | null;
 }
 
 function matrix(t: Affine): Matrix {
@@ -79,6 +87,7 @@ function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
       texture,
       matrix: matrix(groundTexture(texture.width, GROUND_TEXTURE_CELLS[kind])),
       textureSpace: "global",
+      color: GROUND_TINT,
     });
   };
   const inner = footprint(layout.inner);
@@ -91,6 +100,79 @@ function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
     if (inside) paint(inside, "street", colors.street);
   }
   paint(footprint(layout.square), "square", colors.square);
+}
+
+/** The fountain, market stalls and lanterns on the square. */
+function drawSquare(objects: Container, shadows: Container, layout: CityView["layout"], art: MapArt) {
+  for (const decor of squareDecor(layout.square)) {
+    const sprite = decorSprite(art, decor, shadows);
+    if (sprite) objects.addChild(sprite);
+  }
+}
+
+/**
+ * A moat around the outside of the walls (see MOAT), with an earthen bank, wooden bridges where the streets
+ * cross it and reeds here and there along its outer bank.
+ */
+function drawMoat(g: Graphics, objects: Container, layout: CityView["layout"], art: MapArt) {
+  const water = art.ground.water;
+  if (!water) return;
+  const near = layout.inner.x - 0.5;
+  const far = layout.inner.x + layout.inner.w + 0.5;
+  const strips = (from: number, to: number): Footprint[] => [
+    { x0: near - to, y0: near - to, x1: far + to, y1: near - from },
+    { x0: near - to, y0: far + from, x1: far + to, y1: far + to },
+    { x0: near - to, y0: near - to, x1: near - from, y1: far + to },
+    { x0: far + from, y0: near - to, x1: far + to, y1: far + to },
+  ];
+  const bank = MOAT.bank / (METRICS.tileH / 2);
+  for (const f of strips(MOAT.inner - bank, MOAT.outer + bank)) g.poly(area(f)).fill(0x6f7f3c);
+  const fill = {
+    texture: water,
+    matrix: matrix(groundTexture(water.width, GROUND_TEXTURE_CELLS.water)),
+    textureSpace: "global" as const,
+    // Calmer than the painted texture, closer to the concept's moat.
+    color: 0xc4dcd6,
+  };
+  for (const f of strips(MOAT.inner, MOAT.outer)) g.poly(area(f)).fill(fill);
+
+  for (const s of layout.streets) {
+    const alongX = s.w > s.h;
+    for (const [from, to] of [
+      [near - MOAT.outer - bank, near - MOAT.inner + bank],
+      [far + MOAT.inner - bank, far + MOAT.outer + bank],
+    ] as const) {
+      const f = alongX
+        ? { x0: from, y0: s.y + 0.1, x1: to, y1: s.y + s.h - 0.1 }
+        : { x0: s.x + 0.1, y0: from, x1: s.x + s.w - 0.1, y1: to };
+      g.poly(area(f)).fill(0x9b6a3c);
+      // Planks across the bridge.
+      for (let t = 0.15; t < (alongX ? s.h : s.w) - 0.15; t += 0.22) {
+        const a = alongX ? toScreen(from, s.y + 0.1 + t) : toScreen(s.x + 0.1 + t, from);
+        const b = alongX ? toScreen(to, s.y + 0.1 + t) : toScreen(s.x + 0.1 + t, to);
+        g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: 0x6e4524, alpha: 0.7 });
+      }
+    }
+  }
+
+  // Reeds on the outer bank, now and then, clear of the bridges.
+  const onStreet = (x: number, y: number) => layout.streets.some((s) => inRect(Math.floor(x), Math.floor(y), s));
+  for (let k = Math.floor(near - 1); k <= far + 1; k++) {
+    for (const [side, line] of [
+      [0, near - MOAT.outer + 0.02],
+      [1, far + MOAT.outer - 0.02],
+    ] as const) {
+      for (const alongX of [true, false]) {
+        const r = hash(k, side, alongX ? 501 : 502);
+        if (r > 0.3) continue;
+        const along = k + hash(k, side, 503);
+        const [x, y] = alongX ? [along, line] : [line, along];
+        if (along < near - MOAT.outer || along > far + MOAT.outer || onStreet(x, y)) continue;
+        const sprite = decorSprite(art, { kind: "reeds-1", x, y, scale: 0.8 + r, flip: r < 0.15 }, null);
+        if (sprite) objects.addChild(sprite);
+      }
+    }
+  }
 }
 
 /** The ground as a checker of flat cells, for when there is no ground art. */
@@ -204,6 +286,52 @@ function roofColor(building: BuildingView, houseId: string, houseIndex: Map<stri
   if (building.ownerHouseId === null) return colors.shared;
   if (building.ownerHouseId === houseId) return colors.own;
   return colors.otherRoofs[(houseIndex.get(building.ownerHouseId) ?? 0) % colors.otherRoofs.length] ?? colors.otherRoofs[0];
+}
+
+/** Which roof a building's sprite has: own red, shared blue, other houses brown or grey (as in roofColor). */
+function roofVariant(building: BuildingView, houseId: string, houseIndex: Map<string, number>): RoofVariant {
+  if (building.ownerHouseId === null) return "shared";
+  if (building.ownerHouseId === houseId) return "own";
+  return (houseIndex.get(building.ownerHouseId) ?? 0) % 2 === 0 ? "brown" : "grey";
+}
+
+/**
+ * A building's sprite standing on its plot, or null while there is none. The image's bottom (the front of the
+ * building) stands just inside the plot's front corner; it grows with each level. A new building under
+ * construction is a building site; one being upgraded shows its current level with scaffolding in front.
+ */
+function buildingSprite(art: MapArt, building: BuildingView, roof: RoofVariant, x: number, y: number): Container | null {
+  const constructing = building.status === "constructing";
+  const site = art.decor.construction;
+  const foot = toScreen(x + 1 - BUILDING_SPRITE.margin, y + 1 - BUILDING_SPRITE.margin);
+  // Mirrored on some plots, so a street of the same building does not read as copies. Shared buildings stand
+  // bigger, as the town's landmarks.
+  const flip = hash(x, y, 201) < 0.5 ? -1 : 1;
+  const size = building.ownerHouseId === null ? BUILDING_SPRITE.shared : 1;
+  const place = (texture: Texture, cells: number, at = foot) => {
+    const sprite = new Sprite(texture);
+    const scale = (cells * size * METRICS.tileW) / texture.width;
+    sprite.scale.set(scale * flip, scale);
+    sprite.anchor.set(0.5, 1);
+    sprite.position.set(at.x, at.y);
+    return sprite;
+  };
+  const holder = new Container();
+  holder.eventMode = "none";
+  if (constructing && building.level === 0) {
+    if (!site) return null;
+    holder.addChild(place(site, BUILDING_SPRITE.width));
+    return holder;
+  }
+  const level = Math.max(1, building.level);
+  const texture = art.buildings.get(building.type, level, roof);
+  if (!texture) return null;
+  holder.addChild(place(texture, BUILDING_SPRITE.width * (1 + BUILDING_SPRITE.growth * (level - 1))));
+  if (constructing && site) {
+    // Scaffolding at the front right corner of the plot.
+    holder.addChild(place(site, BUILDING_SPRITE.width * 0.5, toScreen(x + 0.95, y + 0.65)));
+  }
+  return holder;
 }
 
 function inRect(x: number, y: number, r: { x: number; y: number; w: number; h: number }) {
@@ -391,13 +519,32 @@ function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
 }
 
 /** Builds the whole isometric scene. Objects further back are drawn first (sorted by depth). */
-export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, isDragging, art = NO_ART }: DrawOptions): Container {
+export function drawCity({
+  city,
+  siege,
+  houseId,
+  selectedPlotId,
+  onSelectPlot,
+  isDragging,
+  art = NO_ART,
+  scenery = null,
+}: DrawOptions): Container {
   const { layout } = city;
   const scene = new Container();
   const ground = new Graphics();
+  // Soft shadows of everything standing on the map, on the ground under all of it.
+  const shadows = new Container();
+  const yards = new Container();
+  const hover = new Graphics();
   const objects = new Container();
   objects.sortableChildren = true;
-  scene.addChild(ground, objects);
+  if (scenery) scene.addChild(scenery.ground);
+  scene.addChild(ground);
+  if (scenery) scene.addChild(scenery.patches);
+  scene.addChild(yards, shadows, hover);
+  if (scenery) scene.addChild(scenery.back);
+  scene.addChild(objects);
+  if (scenery) scene.addChild(scenery.front);
 
   const fort = city.fortifications;
   const wallHeight = WALL_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.walls - 1));
@@ -415,17 +562,21 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
   const wallFar = layout.inner.x + layout.inner.w;
 
   const textured = Object.keys(art.ground).length > 0;
-  if (textured) drawGroundArt(ground, layout, art);
-  else drawGroundPlaceholder(ground, layout);
+  if (textured) {
+    drawGroundArt(ground, layout, art);
+    drawMoat(ground, objects, layout, art);
+    drawSquare(objects, shadows, layout, art);
+  } else drawGroundPlaceholder(ground, layout);
 
-  // Plot outlines; own plots in the house color, the selected one darker.
+  // Plot outlines. On the art only the house's own plots, softly in its color: the land reads as land, not as a
+  // grid, and any other plot shows its outline when pointed at.
   for (const plot of city.plots) {
     const mine = plot.ownerHouseId === houseId;
-    ground.poly(diamond(plot.x, plot.y, 0.02)).stroke({
-      width: mine ? 2 : 1,
-      // On the art, a soft light grid: readable, but quieter than the buildings.
-      color: mine ? colors.own : textured ? 0xffffff : colors.border,
-      alpha: mine ? 0.8 : textured ? 0.3 : 0.6,
+    if (textured && !mine) continue;
+    ground.poly(diamond(plot.x, plot.y, 0.04)).stroke({
+      width: mine ? 1.5 : 1,
+      color: mine ? colors.own : colors.border,
+      alpha: mine ? (textured ? 0.4 : 0.8) : 0.6,
     });
   }
   const selected = city.plots.find((p) => p.id === selectedPlotId);
@@ -443,6 +594,8 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
     const sprite = standing(texture, x + w / 2, y + h / 2, GATE_SPRITE.width, GATE_SPRITE.groundY, w < h);
     sprite.zIndex = depth(x + w - 1, y + h - 1) + 0.55;
     objects.addChild(sprite);
+    const foot = toScreen(x + w / 2, y + h / 2);
+    shadows.addChild(contactShadow(foot.x, foot.y, GATE_SPRITE.width * METRICS.tileW));
     gateSprites.add(gate.side);
   }
   const tower = forLevel(art.towers, fort.walls);
@@ -458,6 +611,8 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
       const sprite = standing(tower, x + 0.5, y + 0.5, width, TOWER_SPRITE.groundY);
       sprite.zIndex = depth(x, y) + 0.55;
       objects.addChild(sprite);
+      const foot = toScreen(x + 0.5, y + 0.5);
+      shadows.addChild(contactShadow(foot.x, foot.y, width * METRICS.tileW));
     }
   }
 
@@ -493,22 +648,49 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
   const houseIndex = new Map(city.houses.map((h, i) => [h.id, i]));
   const buildingOnPlot = new Map(city.buildings.map((b) => [b.plotId, b]));
   for (const plot of city.plots) {
-    const g = new Graphics();
-    g.zIndex = depth(plot.x, plot.y) + 0.5;
+    const holder = new Container();
+    holder.zIndex = depth(plot.x, plot.y) + 0.5;
     const building = buildingOnPlot.get(plot.id);
     let height = 0;
     if (building) {
-      const shared = building.ownerHouseId === null;
-      const tint = roofColor(building, houseId, houseIndex);
-      height = drawBuilding(g, plot.x, plot.y, building, tint, shared ? colors.ridgeGold : shade(tint, 0.6));
+      const sprite = buildingSprite(art, building, roofVariant(building, houseId, houseIndex), plot.x, plot.y);
+      if (sprite && building.type !== "field") {
+        // A yard of trodden earth, so the building stands on its own ground rather than on the meadow.
+        const c = toScreen(plot.x + 0.5, plot.y + 0.5);
+        const w = (1 - 2 * BUILDING_YARD.inset) * METRICS.tileW * 1.25;
+        yards.addChild(softPatch(c.x, c.y, w, w / 2, BUILDING_YARD.color, BUILDING_YARD.alpha));
+      }
+      if (sprite) {
+        holder.addChild(sprite);
+        height = Math.max(0, (sprite.height - METRICS.tileH) / METRICS.unitH);
+        const foot = toScreen(plot.x + 0.5, plot.y + 0.5);
+        shadows.addChild(contactShadow(foot.x, foot.y, sprite.width));
+      } else {
+        const g = new Graphics();
+        const shared = building.ownerHouseId === null;
+        const tint = roofColor(building, houseId, houseIndex);
+        height = drawBuilding(g, plot.x, plot.y, building, tint, shared ? colors.ridgeGold : shade(tint, 0.6));
+        holder.addChild(g);
+      }
+    } else if (textured) {
+      for (const decor of plotDecor(plot.x, plot.y, plot.kind === "rural")) {
+        const sprite = decorSprite(art, decor, shadows);
+        if (sprite) objects.addChild(sprite);
+      }
     }
-    g.eventMode = "static";
-    g.cursor = "pointer";
-    g.hitArea = new Polygon(silhouette(plot.x, plot.y, height));
-    g.on("pointertap", () => {
+    holder.eventMode = "static";
+    holder.cursor = "pointer";
+    holder.hitArea = new Polygon(silhouette(plot.x, plot.y, height));
+    holder.on("pointertap", () => {
       if (!isDragging()) onSelectPlot(plot.id);
     });
-    objects.addChild(g);
+    holder.on("pointerover", () => {
+      hover.clear();
+      hover.poly(diamond(plot.x, plot.y, 0.04)).fill({ color: 0xffffff, alpha: 0.18 });
+      hover.poly(diamond(plot.x, plot.y, 0.04)).stroke({ width: 2, color: 0xffffff, alpha: 0.85 });
+    });
+    holder.on("pointerout", () => hover.clear());
+    objects.addChild(holder);
   }
 
   if (siege) drawSiege(objects, city, siege);
