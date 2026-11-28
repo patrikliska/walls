@@ -2556,20 +2556,6 @@
       "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
     },
     {
-      "id": "decor-bridge",
-      "type": "decor",
-      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single short sturdy wooden plank bridge with low wooden railings on both sides, its planks running from the lower left to the upper right of the image, resting on two small stone abutments, empty, no water and no ground.",
-      "size": {
-        "width": 1024,
-        "height": 1024
-      },
-      "path": "apps/client/public/assets/map/decor-bridge.png",
-      "trim": true,
-      "maxSize": 256,
-      "referencePath": "assets/reference/concept-valley.png",
-      "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
-    },
-    {
       "id": "decor-pine-1",
       "type": "decor",
       "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single a tall conical pine tree in deep green, made of stacked chunky layers.",

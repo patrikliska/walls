@@ -61,10 +61,13 @@ export const MOAT = {
   outer: 0.9,
   band: [0.235, 0.715] as const,
   cells: 3,
-  bridge: 1.5,
-  bridgeShift: 0.38,
   tint: 0xeef1e2,
 };
+/**
+ * The wooden bridge before each gate, in cells: `half` its half width along the wall, from `from` beyond the
+ * wall's middle line (under the gate's front) to `beyond` past the moat; deck, posts and rail heights in units.
+ */
+export const BRIDGE = { half: 0.42, from: 0.2, beyond: 0.14, height: 0.1, post: 0.08, rail: 0.36, shift: 0.25 };
 /**
  * Building sprites: width in cell widths at level 1, growing by `growth` per level; the bottom of the image
  * stands this far (`margin`, in cells) inside the plot's front corner. Tuned by eye against the generated images.
@@ -107,7 +110,7 @@ export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, fr
  * image (as a share of its height from the top) that stands on the middle of its cells. Tuned by eye against the
  * generated images.
  */
-export const GATE_SPRITE = { height: 1.95, groundY: 0.77 };
+export const GATE_SPRITE = { height: 1.95, groundY: 0.77, back: 0.2 };
 export const TOWER_SPRITE = { width: 1.3, groundY: 0.9 };
 /** Towers grow this much wider per wall level above the first. */
 export const TOWER_GROWTH = 0.06;

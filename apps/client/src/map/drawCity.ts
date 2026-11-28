@@ -13,6 +13,7 @@ import {
   diamond,
   groundMapping,
   groundTexture,
+  prism,
   roof,
   silhouette,
   toScreen,
@@ -22,6 +23,7 @@ import {
   type Footprint,
 } from "./iso.ts";
 import {
+  BRIDGE,
   BUILDING_SPRITE,
   BUILDING_YARD,
   FORTIFICATION_GROWTH,
@@ -151,30 +153,63 @@ function drawMoat(g: Graphics, objects: Container, layout: CityView["layout"], a
     g.poly(points).fill({ texture: moat, matrix: matrix(t), textureSpace: "global", color: MOAT.tint });
   }
 
-  // A wooden bridge where each street crosses the moat.
-  const bridge = art.decor.bridge;
-  if (!bridge) return;
-  const mid = (MOAT.inner + MOAT.outer) / 2;
-  for (const gate of layout.gates) {
-    const alongX = gate.rect.w > gate.rect.h;
-    const gx = gate.rect.x + gate.rect.w / 2;
-    const gy = gate.rect.y + gate.rect.h / 2;
-    const out = gate.side === "north" || gate.side === "west" ? -1 : 1;
-    // The gate stands on the wall's middle line; the moat's middle lies `mid` beyond it.
-    // The gate's passage sits a little off the middle of its sprite, along the wall.
-    const x = alongX ? gx + MOAT.bridgeShift : gx + out * mid;
-    const y = alongX ? gy + out * mid : gy + MOAT.bridgeShift;
-    const at = toScreen(x, y);
-    const sprite = new Sprite(bridge);
-    const scale = (MOAT.bridge * METRICS.tileW) / bridge.width;
-    // Painted spanning the y axis; mirrored, it spans the x axis.
-    sprite.scale.set(alongX ? scale : -scale, scale);
-    sprite.anchor.set(0.5, 0.55);
-    sprite.position.set(at.x, at.y);
-    sprite.zIndex = depth(x - 0.5, y - 0.5) + 0.1;
-    sprite.eventMode = "none";
-    objects.addChild(sprite);
+  for (const gate of layout.gates) objects.addChild(drawBridge(gate));
+}
+
+/**
+ * A wooden bridge from the gate across the moat, built from blocks on the grid, so it always lies exactly along
+ * the road: a plank deck on beams, posts and a rail on both sides, a soft shadow on the water.
+ */
+function drawBridge(gate: CityView["layout"]["gates"][number]): Graphics {
+  const { half, from, beyond, height, post, rail } = BRIDGE;
+  const alongX = gate.rect.w > gate.rect.h;
+  const out = gate.side === "north" || gate.side === "west" ? -1 : 1;
+  // The passage sits off the middle of the gate's image, along the wall (mirrored gates: along y).
+  const gx = gate.rect.x + gate.rect.w / 2 + (alongX ? BRIDGE.shift : 0);
+  const gy = gate.rect.y + gate.rect.h / 2 + (alongX ? 0 : BRIDGE.shift);
+  const to = MOAT.outer + beyond;
+  // A footprint by its extent along the wall (a0..a1) and outwards from the wall's middle line (o0..o1).
+  const span = (a0: number, a1: number, o0: number, o1: number): Footprint => {
+    const [p0, p1] = alongX ? [gy + out * o0, gy + out * o1] : [gx + out * o0, gx + out * o1];
+    const [lo, hi] = [Math.min(p0, p1), Math.max(p0, p1)];
+    return alongX ? { x0: gx + a0, x1: gx + a1, y0: lo, y1: hi } : { x0: lo, x1: hi, y0: gy + a0, y1: gy + a1 };
+  };
+  const g = new Graphics();
+  g.eventMode = "none";
+  const whole = span(-half, half, from, to);
+  g.zIndex = depth((whole.x0 + whole.x1) / 2 - 0.5, (whole.y0 + whole.y1) / 2 - 0.5) + 0.2;
+
+  const block = (f: Footprint, top: number, base: number, color: number) => {
+    const faces = prism(f, top, base);
+    g.poly(faces.left).fill(shade(color, 0.82));
+    g.poly(faces.right).fill(shade(color, 0.68));
+    g.poly(faces.top).fill(color);
+  };
+  // Shadow on the water, pushed away from the light.
+  const d = 0.07;
+  g.poly(area({ x0: whole.x0 + d, y0: whole.y0 + d, x1: whole.x1 + d, y1: whole.y1 + d })).fill({
+    color: 0x0d2a24,
+    alpha: 0.25,
+  });
+  // Beams along both edges, then the deck with its planks across.
+  block(span(-half, -half + 0.08, from, to), height - 0.04, 0, 0x6b4321);
+  block(span(half - 0.08, half, from, to), height - 0.04, 0, 0x6b4321);
+  block(whole, height, height - 0.05, 0xc08a4e);
+  for (let o = from + 0.11; o < to - 0.03; o += 0.11) {
+    const f = span(-half, half, o, o);
+    const a = toScreen(f.x0, f.y0, undefined, height);
+    const b = toScreen(f.x1, f.y1, undefined, height);
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: 0x7d5026, alpha: 0.75 });
   }
+  // Railings, the side further back first; posts nearer the viewer drawn later.
+  for (const a of [-half + post / 2, half - post / 2]) {
+    const posts = [from + post, (from + to) / 2, to - post];
+    for (const o of out > 0 ? posts : posts.reverse()) {
+      block(span(a - post / 2, a + post / 2, o - post / 2, o + post / 2), rail + 0.06, height, 0x7a4a22);
+    }
+    block(span(a - post / 3, a + post / 3, from + post, to - post), rail + 0.05, rail - 0.01, 0x9a6232);
+  }
+  return g;
 }
 
 /** The ground as a checker of flat cells, for when there is no ground art. */
@@ -595,7 +630,9 @@ export function drawCity({
     const { x, y, w, h } = gate.rect;
     // Sized by height: the gatehouses differ in width, and the wall tiles match their height.
     const width = (GATE_SPRITE.height * texture.width) / texture.height;
-    const sprite = standing(texture, x + w / 2, y + h / 2, width, GATE_SPRITE.groundY, w < h);
+    // Pushed back (up the screen) so the faces of its towers stand in the plane of the wall's face.
+    const [cx, cy] = w < h ? [x + w / 2 - GATE_SPRITE.back, y + h / 2] : [x + w / 2, y + h / 2 - GATE_SPRITE.back];
+    const sprite = standing(texture, cx, cy, width, GATE_SPRITE.groundY, w < h);
     // Over the wall cells beside it too, which its towers overlap.
     sprite.zIndex = depth(x + w - 1, y + h - 1) + 1.35;
     objects.addChild(sprite);
