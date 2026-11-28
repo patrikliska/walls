@@ -90,7 +90,7 @@ export function seasonEventHandlers(onScheduled: (dueAt: number) => void = () =>
     [SEASON_END]: async (tx, event) => {
       const { worldId } = event.payload as { worldId: string };
       const now = event.dueAt.getTime();
-      const [world] = await tx.select().from(worlds).where(eq(worlds.id, worldId)).for("update");
+      const [world] = await tx.select().from(worlds).where(eq(worlds.id, worldId)).for("no key update");
       if (!world || world.status !== "running") return;
 
       const cityRows = await tx.select().from(cities).where(eq(cities.worldId, worldId));

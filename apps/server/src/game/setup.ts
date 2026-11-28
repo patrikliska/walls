@@ -184,9 +184,13 @@ export async function listCities(db: DbOrTx, worldId: string) {
     .orderBy(asc(cities.site));
 }
 
-/** Serializes founding and city creation within a world, so two cities never race for one site or name. */
+/**
+ * Serializes founding and city creation within a world, so two cities never race for one site or name.
+ * NO KEY UPDATE, not UPDATE: inserting any row that references the world takes KEY SHARE on it, which
+ * FOR UPDATE would block for the whole world.
+ */
 async function lockWorld(tx: Tx, worldId: string): Promise<void> {
-  await tx.select({ id: worlds.id }).from(worlds).where(eq(worlds.id, worldId)).for("update");
+  await tx.select({ id: worlds.id }).from(worlds).where(eq(worlds.id, worldId)).for("no key update");
 }
 
 async function hasHouse(tx: Tx, worldId: string, userId: string): Promise<boolean> {

@@ -116,3 +116,4 @@ One sentence per decision not covered by CLAUDE.md.
 - The season ends by a `season_end` event at the world's `ends_at`: every house is settled, the final ranking is stored on the world, the old world's pending events are cancelled, and a new world with the starting cities begins at once.
 - The current world is always the newest one; players have to join the new world (or found a city in it) after a season, and the join screen shows the previous season's winner.
 - Worlds created before M5 get their season end scheduled on the next server start.
+- Founding and joining lock the world row with FOR NO KEY UPDATE, because FOR UPDATE would block every insert that references the world.

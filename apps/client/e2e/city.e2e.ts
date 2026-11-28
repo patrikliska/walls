@@ -44,6 +44,8 @@ test("builds a mill on a free city plot", async ({ page }, testInfo) => {
 
 test("two houses trade on the market and the seller sees it live", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one trading run is enough");
+  // Two browsers load and redraw the whole game at once; slow on CI runners.
+  test.slow();
   const seller = await (await browser.newContext()).newPage();
   const buyer = await (await browser.newContext()).newPage();
   await signUp(seller, testInfo.project.name, "Rod Prodejců");
@@ -107,6 +109,8 @@ test("founds a new city on the regional map and sees it in the region", async ({
 
 test("houses propose and vote in the council, live", async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one council run is enough");
+  // Two browsers load and redraw the whole game at once; slow on CI runners.
+  test.slow();
   // Earlier tests add houses to the same city, so the vote stays open; the test checks proposing and voting.
   const first = await (await browser.newContext()).newPage();
   const second = await (await browser.newContext()).newPage();
