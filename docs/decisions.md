@@ -117,3 +117,11 @@ One sentence per decision not covered by CLAUDE.md.
 - The current world is always the newest one; players have to join the new world (or found a city in it) after a season, and the join screen shows the previous season's winner.
 - Worlds created before M5 get their season end scheduled on the next server start.
 - Founding and joining lock the world row with FOR NO KEY UPDATE, because FOR UPDATE would block every insert that references the world.
+
+## M6
+
+- Images are generated through per-image APIs instead of a Ludo subscription (owner's decision): OpenAI GPT Image (`gpt-image-2.5-sunburst`, transparent PNG) by default, Recraft (`recraftv4_1`, background removed afterwards) as the alternative; `pnpm assets` calls them with plain `fetch`, no SDK dependency.
+- Style consistency: the manifest names an anchor asset that is generated first; every other image gets it as a reference (OpenAI edits endpoint, Recraft custom style).
+- The map is isometric, so the manifest style describes an isometric building on its plot, seen from the south-east like the code-drawn map.
+- Roof colors cannot be recolored reliably in generated art, so house buildings get three roof variants (own red, brown, grey) and shared buildings one (blue with a gold ridge); fields and quarries have no roof and one variant: 150 images in total.
+- `pnpm assets --trial` writes the 10 trial buildings to `assets/trial/<provider>/` (not committed); the full set is generated only after `trialApproved` is set in the manifest.

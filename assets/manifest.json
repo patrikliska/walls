@@ -1,4 +1,1516 @@
 {
-  "style": "Top-down view of a late-medieval Central European town, flat painterly style, soft daylight, muted earthy palette, clean readable silhouettes, no text.",
-  "assets": []
+  "style": "Isometric game sprite of a single late-medieval Central European building, classic 2:1 isometric angle seen from the south-east, the building centered on a diamond-shaped plot of ground, painterly hand-drawn style, soft daylight from the upper left, muted earthy palette, clean readable silhouette, crisp edges, transparent background outside the plot, no text, no people, no other buildings.",
+  "anchor": "home-1-own",
+  "assets": [
+    {
+      "id": "home-1-own",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "field-1-own",
+      "type": "building",
+      "prompt": "a farm field with rows of golden grain and a small wooden shed, small and modest, timber and plaster",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/field-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "sawmill-1-own",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "home-3-own",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-3-own.png",
+      "trial": true
+    },
+    {
+      "id": "mill-1-own",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "bakery-1-own",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "smelter-1-own",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "armory-1-own",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "warehouse-1-own",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-1-own.png",
+      "trial": true
+    },
+    {
+      "id": "town_hall-1-shared",
+      "type": "building",
+      "prompt": "a town hall with a clock and bell tower, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/town_hall-1-shared.png",
+      "trial": true
+    },
+    {
+      "id": "field-2-own",
+      "type": "building",
+      "prompt": "a farm field with rows of golden grain and a small wooden shed, a little larger, with a stone foundation",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/field-2-own.png"
+    },
+    {
+      "id": "field-3-own",
+      "type": "building",
+      "prompt": "a farm field with rows of golden grain and a small wooden shed, larger, partly stone, with an added wing",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/field-3-own.png"
+    },
+    {
+      "id": "field-4-own",
+      "type": "building",
+      "prompt": "a farm field with rows of golden grain and a small wooden shed, large and well built, stone walls, two storeys",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/field-4-own.png"
+    },
+    {
+      "id": "field-5-own",
+      "type": "building",
+      "prompt": "a farm field with rows of golden grain and a small wooden shed, grand and prosperous, stone and fine timber, the biggest of its kind",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/field-5-own.png"
+    },
+    {
+      "id": "sawmill-1-brown",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-1-brown.png"
+    },
+    {
+      "id": "sawmill-1-grey",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-1-grey.png"
+    },
+    {
+      "id": "sawmill-2-own",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-2-own.png"
+    },
+    {
+      "id": "sawmill-2-brown",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-2-brown.png"
+    },
+    {
+      "id": "sawmill-2-grey",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-2-grey.png"
+    },
+    {
+      "id": "sawmill-3-own",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-3-own.png"
+    },
+    {
+      "id": "sawmill-3-brown",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-3-brown.png"
+    },
+    {
+      "id": "sawmill-3-grey",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-3-grey.png"
+    },
+    {
+      "id": "sawmill-4-own",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-4-own.png"
+    },
+    {
+      "id": "sawmill-4-brown",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-4-brown.png"
+    },
+    {
+      "id": "sawmill-4-grey",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-4-grey.png"
+    },
+    {
+      "id": "sawmill-5-own",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-5-own.png"
+    },
+    {
+      "id": "sawmill-5-brown",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-5-brown.png"
+    },
+    {
+      "id": "sawmill-5-grey",
+      "type": "building",
+      "prompt": "a timber sawmill with stacked logs and a saw frame, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/sawmill-5-grey.png"
+    },
+    {
+      "id": "quarry-1-own",
+      "type": "building",
+      "prompt": "a stone quarry with cut blocks and a wooden crane, small and modest, timber and plaster",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/quarry-1-own.png"
+    },
+    {
+      "id": "quarry-2-own",
+      "type": "building",
+      "prompt": "a stone quarry with cut blocks and a wooden crane, a little larger, with a stone foundation",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/quarry-2-own.png"
+    },
+    {
+      "id": "quarry-3-own",
+      "type": "building",
+      "prompt": "a stone quarry with cut blocks and a wooden crane, larger, partly stone, with an added wing",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/quarry-3-own.png"
+    },
+    {
+      "id": "quarry-4-own",
+      "type": "building",
+      "prompt": "a stone quarry with cut blocks and a wooden crane, large and well built, stone walls, two storeys",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/quarry-4-own.png"
+    },
+    {
+      "id": "quarry-5-own",
+      "type": "building",
+      "prompt": "a stone quarry with cut blocks and a wooden crane, grand and prosperous, stone and fine timber, the biggest of its kind",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/quarry-5-own.png"
+    },
+    {
+      "id": "mine-1-own",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, small and modest, timber and plaster, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-1-own.png"
+    },
+    {
+      "id": "mine-1-brown",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-1-brown.png"
+    },
+    {
+      "id": "mine-1-grey",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-1-grey.png"
+    },
+    {
+      "id": "mine-2-own",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-2-own.png"
+    },
+    {
+      "id": "mine-2-brown",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-2-brown.png"
+    },
+    {
+      "id": "mine-2-grey",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-2-grey.png"
+    },
+    {
+      "id": "mine-3-own",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-3-own.png"
+    },
+    {
+      "id": "mine-3-brown",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-3-brown.png"
+    },
+    {
+      "id": "mine-3-grey",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-3-grey.png"
+    },
+    {
+      "id": "mine-4-own",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-4-own.png"
+    },
+    {
+      "id": "mine-4-brown",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-4-brown.png"
+    },
+    {
+      "id": "mine-4-grey",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-4-grey.png"
+    },
+    {
+      "id": "mine-5-own",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-5-own.png"
+    },
+    {
+      "id": "mine-5-brown",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-5-brown.png"
+    },
+    {
+      "id": "mine-5-grey",
+      "type": "building",
+      "prompt": "an ore mine entrance in a rocky hillock with a wooden headframe and a cart, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mine-5-grey.png"
+    },
+    {
+      "id": "home-1-brown",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-1-brown.png"
+    },
+    {
+      "id": "home-1-grey",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-1-grey.png"
+    },
+    {
+      "id": "home-2-own",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-2-own.png"
+    },
+    {
+      "id": "home-2-brown",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-2-brown.png"
+    },
+    {
+      "id": "home-2-grey",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-2-grey.png"
+    },
+    {
+      "id": "home-3-brown",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-3-brown.png"
+    },
+    {
+      "id": "home-3-grey",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-3-grey.png"
+    },
+    {
+      "id": "home-4-own",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-4-own.png"
+    },
+    {
+      "id": "home-4-brown",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-4-brown.png"
+    },
+    {
+      "id": "home-4-grey",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-4-grey.png"
+    },
+    {
+      "id": "home-5-own",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-5-own.png"
+    },
+    {
+      "id": "home-5-brown",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-5-brown.png"
+    },
+    {
+      "id": "home-5-grey",
+      "type": "building",
+      "prompt": "a family dwelling house with a pitched roof and a chimney, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/home-5-grey.png"
+    },
+    {
+      "id": "mill-1-brown",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-1-brown.png"
+    },
+    {
+      "id": "mill-1-grey",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-1-grey.png"
+    },
+    {
+      "id": "mill-2-own",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-2-own.png"
+    },
+    {
+      "id": "mill-2-brown",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-2-brown.png"
+    },
+    {
+      "id": "mill-2-grey",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-2-grey.png"
+    },
+    {
+      "id": "mill-3-own",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-3-own.png"
+    },
+    {
+      "id": "mill-3-brown",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-3-brown.png"
+    },
+    {
+      "id": "mill-3-grey",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-3-grey.png"
+    },
+    {
+      "id": "mill-4-own",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-4-own.png"
+    },
+    {
+      "id": "mill-4-brown",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-4-brown.png"
+    },
+    {
+      "id": "mill-4-grey",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-4-grey.png"
+    },
+    {
+      "id": "mill-5-own",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-5-own.png"
+    },
+    {
+      "id": "mill-5-brown",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-5-brown.png"
+    },
+    {
+      "id": "mill-5-grey",
+      "type": "building",
+      "prompt": "a watermill-style grain mill with a large wooden wheel, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/mill-5-grey.png"
+    },
+    {
+      "id": "bakery-1-brown",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-1-brown.png"
+    },
+    {
+      "id": "bakery-1-grey",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-1-grey.png"
+    },
+    {
+      "id": "bakery-2-own",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-2-own.png"
+    },
+    {
+      "id": "bakery-2-brown",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-2-brown.png"
+    },
+    {
+      "id": "bakery-2-grey",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-2-grey.png"
+    },
+    {
+      "id": "bakery-3-own",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-3-own.png"
+    },
+    {
+      "id": "bakery-3-brown",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-3-brown.png"
+    },
+    {
+      "id": "bakery-3-grey",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-3-grey.png"
+    },
+    {
+      "id": "bakery-4-own",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-4-own.png"
+    },
+    {
+      "id": "bakery-4-brown",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-4-brown.png"
+    },
+    {
+      "id": "bakery-4-grey",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-4-grey.png"
+    },
+    {
+      "id": "bakery-5-own",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-5-own.png"
+    },
+    {
+      "id": "bakery-5-brown",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-5-brown.png"
+    },
+    {
+      "id": "bakery-5-grey",
+      "type": "building",
+      "prompt": "a bakery with a big brick oven chimney and bread baskets, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/bakery-5-grey.png"
+    },
+    {
+      "id": "smelter-1-brown",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-1-brown.png"
+    },
+    {
+      "id": "smelter-1-grey",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-1-grey.png"
+    },
+    {
+      "id": "smelter-2-own",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-2-own.png"
+    },
+    {
+      "id": "smelter-2-brown",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-2-brown.png"
+    },
+    {
+      "id": "smelter-2-grey",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-2-grey.png"
+    },
+    {
+      "id": "smelter-3-own",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-3-own.png"
+    },
+    {
+      "id": "smelter-3-brown",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-3-brown.png"
+    },
+    {
+      "id": "smelter-3-grey",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-3-grey.png"
+    },
+    {
+      "id": "smelter-4-own",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-4-own.png"
+    },
+    {
+      "id": "smelter-4-brown",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-4-brown.png"
+    },
+    {
+      "id": "smelter-4-grey",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-4-grey.png"
+    },
+    {
+      "id": "smelter-5-own",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-5-own.png"
+    },
+    {
+      "id": "smelter-5-brown",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-5-brown.png"
+    },
+    {
+      "id": "smelter-5-grey",
+      "type": "building",
+      "prompt": "an iron smelter with a stone furnace and glowing vent, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/smelter-5-grey.png"
+    },
+    {
+      "id": "armory-1-brown",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-1-brown.png"
+    },
+    {
+      "id": "armory-1-grey",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-1-grey.png"
+    },
+    {
+      "id": "armory-2-own",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-2-own.png"
+    },
+    {
+      "id": "armory-2-brown",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-2-brown.png"
+    },
+    {
+      "id": "armory-2-grey",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-2-grey.png"
+    },
+    {
+      "id": "armory-3-own",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-3-own.png"
+    },
+    {
+      "id": "armory-3-brown",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-3-brown.png"
+    },
+    {
+      "id": "armory-3-grey",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-3-grey.png"
+    },
+    {
+      "id": "armory-4-own",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-4-own.png"
+    },
+    {
+      "id": "armory-4-brown",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-4-brown.png"
+    },
+    {
+      "id": "armory-4-grey",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-4-grey.png"
+    },
+    {
+      "id": "armory-5-own",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-5-own.png"
+    },
+    {
+      "id": "armory-5-brown",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-5-brown.png"
+    },
+    {
+      "id": "armory-5-grey",
+      "type": "building",
+      "prompt": "an armory workshop with weapon racks and an anvil, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/armory-5-grey.png"
+    },
+    {
+      "id": "warehouse-1-brown",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, small and modest, timber and plaster, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-1-brown.png"
+    },
+    {
+      "id": "warehouse-1-grey",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, small and modest, timber and plaster, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-1-grey.png"
+    },
+    {
+      "id": "warehouse-2-own",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, a little larger, with a stone foundation, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-2-own.png"
+    },
+    {
+      "id": "warehouse-2-brown",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, a little larger, with a stone foundation, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-2-brown.png"
+    },
+    {
+      "id": "warehouse-2-grey",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, a little larger, with a stone foundation, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-2-grey.png"
+    },
+    {
+      "id": "warehouse-3-own",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, larger, partly stone, with an added wing, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-3-own.png"
+    },
+    {
+      "id": "warehouse-3-brown",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, larger, partly stone, with an added wing, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-3-brown.png"
+    },
+    {
+      "id": "warehouse-3-grey",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, larger, partly stone, with an added wing, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-3-grey.png"
+    },
+    {
+      "id": "warehouse-4-own",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, large and well built, stone walls, two storeys, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-4-own.png"
+    },
+    {
+      "id": "warehouse-4-brown",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, large and well built, stone walls, two storeys, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-4-brown.png"
+    },
+    {
+      "id": "warehouse-4-grey",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, large and well built, stone walls, two storeys, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-4-grey.png"
+    },
+    {
+      "id": "warehouse-5-own",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, grand and prosperous, stone and fine timber, the biggest of its kind, with a red tiled roof (#C23B22)",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-5-own.png"
+    },
+    {
+      "id": "warehouse-5-brown",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, grand and prosperous, stone and fine timber, the biggest of its kind, with a brown tiled roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-5-brown.png"
+    },
+    {
+      "id": "warehouse-5-grey",
+      "type": "building",
+      "prompt": "a storage warehouse with wide doors and barrels and crates, grand and prosperous, stone and fine timber, the biggest of its kind, with a grey slate roof",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/warehouse-5-grey.png"
+    },
+    {
+      "id": "town_hall-2-shared",
+      "type": "building",
+      "prompt": "a town hall with a clock and bell tower, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/town_hall-2-shared.png"
+    },
+    {
+      "id": "town_hall-3-shared",
+      "type": "building",
+      "prompt": "a town hall with a clock and bell tower, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/town_hall-3-shared.png"
+    },
+    {
+      "id": "town_hall-4-shared",
+      "type": "building",
+      "prompt": "a town hall with a clock and bell tower, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/town_hall-4-shared.png"
+    },
+    {
+      "id": "town_hall-5-shared",
+      "type": "building",
+      "prompt": "a town hall with a clock and bell tower, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/town_hall-5-shared.png"
+    },
+    {
+      "id": "granary-1-shared",
+      "type": "building",
+      "prompt": "a tall public granary on stone pillars, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/granary-1-shared.png"
+    },
+    {
+      "id": "granary-2-shared",
+      "type": "building",
+      "prompt": "a tall public granary on stone pillars, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/granary-2-shared.png"
+    },
+    {
+      "id": "granary-3-shared",
+      "type": "building",
+      "prompt": "a tall public granary on stone pillars, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/granary-3-shared.png"
+    },
+    {
+      "id": "granary-4-shared",
+      "type": "building",
+      "prompt": "a tall public granary on stone pillars, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/granary-4-shared.png"
+    },
+    {
+      "id": "granary-5-shared",
+      "type": "building",
+      "prompt": "a tall public granary on stone pillars, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/granary-5-shared.png"
+    },
+    {
+      "id": "market-1-shared",
+      "type": "building",
+      "prompt": "a covered market hall with striped awnings and stalls, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/market-1-shared.png"
+    },
+    {
+      "id": "market-2-shared",
+      "type": "building",
+      "prompt": "a covered market hall with striped awnings and stalls, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/market-2-shared.png"
+    },
+    {
+      "id": "market-3-shared",
+      "type": "building",
+      "prompt": "a covered market hall with striped awnings and stalls, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/market-3-shared.png"
+    },
+    {
+      "id": "market-4-shared",
+      "type": "building",
+      "prompt": "a covered market hall with striped awnings and stalls, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/market-4-shared.png"
+    },
+    {
+      "id": "market-5-shared",
+      "type": "building",
+      "prompt": "a covered market hall with striped awnings and stalls, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/market-5-shared.png"
+    },
+    {
+      "id": "barracks-1-shared",
+      "type": "building",
+      "prompt": "a fortified barracks with a training yard and banners, small and modest, timber and plaster, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/barracks-1-shared.png"
+    },
+    {
+      "id": "barracks-2-shared",
+      "type": "building",
+      "prompt": "a fortified barracks with a training yard and banners, a little larger, with a stone foundation, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/barracks-2-shared.png"
+    },
+    {
+      "id": "barracks-3-shared",
+      "type": "building",
+      "prompt": "a fortified barracks with a training yard and banners, larger, partly stone, with an added wing, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/barracks-3-shared.png"
+    },
+    {
+      "id": "barracks-4-shared",
+      "type": "building",
+      "prompt": "a fortified barracks with a training yard and banners, large and well built, stone walls, two storeys, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/barracks-4-shared.png"
+    },
+    {
+      "id": "barracks-5-shared",
+      "type": "building",
+      "prompt": "a fortified barracks with a training yard and banners, grand and prosperous, stone and fine timber, the biggest of its kind, with a deep blue roof (#2F4A6B) and a gold ridge line",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "apps/client/public/assets/buildings/barracks-5-shared.png"
+    }
+  ]
 }
