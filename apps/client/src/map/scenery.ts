@@ -104,6 +104,36 @@ export function forest(size: number, belt: number, onRoad: (x: number, y: number
   return trees;
 }
 
+/** How a building or decor on a plot shifts (in cells) and shrinks so it keeps off the moat. */
+export interface Clearance {
+  dx: number;
+  dy: number;
+  scale: number;
+}
+
+const NO_CLEARANCE: Clearance = { dx: 0, dy: 0, scale: 1 };
+
+/**
+ * Plots in the row just outside the walls reach into the moat. What stands on them is pushed `push` cells away
+ * from the walls and shrunk to `scale`, so it stands on the bank rather than in the water or before a gate's feet.
+ * `inner` is the walled area; the wall ring is the cells just around it.
+ */
+export function moatClearance(
+  x: number,
+  y: number,
+  inner: { x: number; y: number; w: number; h: number },
+  push: number,
+  scale: number,
+): Clearance {
+  const near = inner.x - 1;
+  const far = inner.x + inner.w;
+  const within = (k: number) => k >= near - 1 && k <= far + 1;
+  if (!within(x) || !within(y)) return NO_CLEARANCE;
+  const dx = x === near - 1 ? -push : x === far + 1 ? push : 0;
+  const dy = y === near - 1 ? -push : y === far + 1 ? push : 0;
+  return dx === 0 && dy === 0 ? NO_CLEARANCE : { dx, dy, scale };
+}
+
 /** Market stalls and lanterns around the square, with the fountain in its middle. */
 export function squareDecor(square: { x: number; y: number; w: number; h: number }): Decor[] {
   const { x, y, w, h } = square;

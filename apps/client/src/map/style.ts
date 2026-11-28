@@ -63,6 +63,8 @@ export const MOAT = {
   cells: 3,
   tint: 0xeef1e2,
 };
+/** Buildings and decor on the plots just outside the walls move this far away from the moat and shrink to `scale`. */
+export const MOAT_CLEARANCE = { push: 0.3, scale: 0.75 };
 /**
  * The bridge before each gate, in cells: `half` its half width along the wall, from `from` beyond the wall's
  * middle line (under the gate's front) to `beyond` past the moat, on the middle of the road.

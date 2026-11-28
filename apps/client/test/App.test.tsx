@@ -1,5 +1,5 @@
 import type { HouseBuildingView, LiveMessage, MeView } from "@hradby/shared";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Provider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
@@ -22,6 +22,10 @@ import {
   treasuryView,
   warView,
 } from "./fixtures.ts";
+
+// Flows wait for several renders in a row; when every package's tests run at once, the default second per wait
+// was sometimes not enough on a busy machine.
+configure({ asyncUtilTimeout: 5000 });
 
 // PixiJS needs WebGL, which jsdom lacks; the map is covered by the end-to-end test.
 vi.mock("../src/components/CityMap.tsx", () => ({ CityMap: () => <div data-testid="map" /> }));

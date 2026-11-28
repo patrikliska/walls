@@ -11,7 +11,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-1-own.png",
+      "path": "assets/art/buildings/home-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -25,7 +25,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-1-own.png",
+      "path": "assets/art/buildings/field-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -38,7 +38,7 @@
         "from": "field-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/field-1-brown.png",
+      "path": "assets/art/buildings/field-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -52,7 +52,7 @@
         "from": "field-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/field-1-grey.png",
+      "path": "assets/art/buildings/field-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -67,7 +67,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-2-own.png",
+      "path": "assets/art/buildings/field-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -80,7 +80,7 @@
         "from": "field-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/field-2-brown.png",
+      "path": "assets/art/buildings/field-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -94,7 +94,7 @@
         "from": "field-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/field-2-grey.png",
+      "path": "assets/art/buildings/field-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -109,7 +109,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-3-own.png",
+      "path": "assets/art/buildings/field-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -122,7 +122,7 @@
         "from": "field-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/field-3-brown.png",
+      "path": "assets/art/buildings/field-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -136,7 +136,7 @@
         "from": "field-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/field-3-grey.png",
+      "path": "assets/art/buildings/field-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -151,7 +151,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-4-own.png",
+      "path": "assets/art/buildings/field-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -164,7 +164,7 @@
         "from": "field-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/field-4-brown.png",
+      "path": "assets/art/buildings/field-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -178,7 +178,7 @@
         "from": "field-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/field-4-grey.png",
+      "path": "assets/art/buildings/field-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -193,7 +193,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/field-5-own.png",
+      "path": "assets/art/buildings/field-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -206,7 +206,7 @@
         "from": "field-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/field-5-brown.png",
+      "path": "assets/art/buildings/field-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -220,7 +220,7 @@
         "from": "field-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/field-5-grey.png",
+      "path": "assets/art/buildings/field-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -235,7 +235,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-1-own.png",
+      "path": "assets/art/buildings/sawmill-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -248,7 +248,7 @@
         "from": "sawmill-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-1-brown.png",
+      "path": "assets/art/buildings/sawmill-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -262,7 +262,7 @@
         "from": "sawmill-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-1-grey.png",
+      "path": "assets/art/buildings/sawmill-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -277,7 +277,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-own.png",
+      "path": "assets/art/buildings/sawmill-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -290,7 +290,7 @@
         "from": "sawmill-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-brown.png",
+      "path": "assets/art/buildings/sawmill-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -304,7 +304,7 @@
         "from": "sawmill-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-2-grey.png",
+      "path": "assets/art/buildings/sawmill-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -319,7 +319,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-own.png",
+      "path": "assets/art/buildings/sawmill-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -332,7 +332,7 @@
         "from": "sawmill-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-brown.png",
+      "path": "assets/art/buildings/sawmill-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -346,7 +346,7 @@
         "from": "sawmill-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-3-grey.png",
+      "path": "assets/art/buildings/sawmill-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -361,7 +361,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-own.png",
+      "path": "assets/art/buildings/sawmill-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -374,7 +374,7 @@
         "from": "sawmill-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-brown.png",
+      "path": "assets/art/buildings/sawmill-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -388,7 +388,7 @@
         "from": "sawmill-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-4-grey.png",
+      "path": "assets/art/buildings/sawmill-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -403,7 +403,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-own.png",
+      "path": "assets/art/buildings/sawmill-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -416,7 +416,7 @@
         "from": "sawmill-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-brown.png",
+      "path": "assets/art/buildings/sawmill-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -430,7 +430,7 @@
         "from": "sawmill-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/sawmill-5-grey.png",
+      "path": "assets/art/buildings/sawmill-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -445,7 +445,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-1-own.png",
+      "path": "assets/art/buildings/quarry-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -459,7 +459,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-2-own.png",
+      "path": "assets/art/buildings/quarry-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -473,7 +473,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-3-own.png",
+      "path": "assets/art/buildings/quarry-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -487,7 +487,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-4-own.png",
+      "path": "assets/art/buildings/quarry-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -501,7 +501,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/quarry-5-own.png",
+      "path": "assets/art/buildings/quarry-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -515,7 +515,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-1-own.png",
+      "path": "assets/art/buildings/mine-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -528,7 +528,7 @@
         "from": "mine-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mine-1-brown.png",
+      "path": "assets/art/buildings/mine-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -542,7 +542,7 @@
         "from": "mine-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mine-1-grey.png",
+      "path": "assets/art/buildings/mine-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -557,7 +557,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-2-own.png",
+      "path": "assets/art/buildings/mine-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -570,7 +570,7 @@
         "from": "mine-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mine-2-brown.png",
+      "path": "assets/art/buildings/mine-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -584,7 +584,7 @@
         "from": "mine-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mine-2-grey.png",
+      "path": "assets/art/buildings/mine-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -599,7 +599,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-3-own.png",
+      "path": "assets/art/buildings/mine-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -612,7 +612,7 @@
         "from": "mine-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mine-3-brown.png",
+      "path": "assets/art/buildings/mine-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -626,7 +626,7 @@
         "from": "mine-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mine-3-grey.png",
+      "path": "assets/art/buildings/mine-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -641,7 +641,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-4-own.png",
+      "path": "assets/art/buildings/mine-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -654,7 +654,7 @@
         "from": "mine-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mine-4-brown.png",
+      "path": "assets/art/buildings/mine-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -668,7 +668,7 @@
         "from": "mine-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mine-4-grey.png",
+      "path": "assets/art/buildings/mine-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -683,7 +683,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mine-5-own.png",
+      "path": "assets/art/buildings/mine-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -696,7 +696,7 @@
         "from": "mine-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mine-5-brown.png",
+      "path": "assets/art/buildings/mine-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -710,7 +710,7 @@
         "from": "mine-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mine-5-grey.png",
+      "path": "assets/art/buildings/mine-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -724,7 +724,7 @@
         "from": "home-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/home-1-brown.png",
+      "path": "assets/art/buildings/home-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -738,7 +738,7 @@
         "from": "home-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/home-1-grey.png",
+      "path": "assets/art/buildings/home-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -753,7 +753,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-2-own.png",
+      "path": "assets/art/buildings/home-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -766,7 +766,7 @@
         "from": "home-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/home-2-brown.png",
+      "path": "assets/art/buildings/home-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -780,7 +780,7 @@
         "from": "home-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/home-2-grey.png",
+      "path": "assets/art/buildings/home-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -795,7 +795,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-3-own.png",
+      "path": "assets/art/buildings/home-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -808,7 +808,7 @@
         "from": "home-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/home-3-brown.png",
+      "path": "assets/art/buildings/home-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -822,7 +822,7 @@
         "from": "home-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/home-3-grey.png",
+      "path": "assets/art/buildings/home-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -837,7 +837,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-4-own.png",
+      "path": "assets/art/buildings/home-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -850,7 +850,7 @@
         "from": "home-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/home-4-brown.png",
+      "path": "assets/art/buildings/home-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -864,7 +864,7 @@
         "from": "home-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/home-4-grey.png",
+      "path": "assets/art/buildings/home-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -879,7 +879,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/home-5-own.png",
+      "path": "assets/art/buildings/home-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -892,7 +892,7 @@
         "from": "home-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/home-5-brown.png",
+      "path": "assets/art/buildings/home-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -906,7 +906,7 @@
         "from": "home-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/home-5-grey.png",
+      "path": "assets/art/buildings/home-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -921,7 +921,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-1-own.png",
+      "path": "assets/art/buildings/mill-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -934,7 +934,7 @@
         "from": "mill-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mill-1-brown.png",
+      "path": "assets/art/buildings/mill-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -948,7 +948,7 @@
         "from": "mill-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mill-1-grey.png",
+      "path": "assets/art/buildings/mill-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -963,7 +963,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-2-own.png",
+      "path": "assets/art/buildings/mill-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -976,7 +976,7 @@
         "from": "mill-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mill-2-brown.png",
+      "path": "assets/art/buildings/mill-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -990,7 +990,7 @@
         "from": "mill-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mill-2-grey.png",
+      "path": "assets/art/buildings/mill-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1005,7 +1005,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-3-own.png",
+      "path": "assets/art/buildings/mill-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1018,7 +1018,7 @@
         "from": "mill-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mill-3-brown.png",
+      "path": "assets/art/buildings/mill-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1032,7 +1032,7 @@
         "from": "mill-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mill-3-grey.png",
+      "path": "assets/art/buildings/mill-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1047,7 +1047,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-4-own.png",
+      "path": "assets/art/buildings/mill-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1060,7 +1060,7 @@
         "from": "mill-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mill-4-brown.png",
+      "path": "assets/art/buildings/mill-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1074,7 +1074,7 @@
         "from": "mill-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mill-4-grey.png",
+      "path": "assets/art/buildings/mill-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1089,7 +1089,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/mill-5-own.png",
+      "path": "assets/art/buildings/mill-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1102,7 +1102,7 @@
         "from": "mill-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/mill-5-brown.png",
+      "path": "assets/art/buildings/mill-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1116,7 +1116,7 @@
         "from": "mill-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/mill-5-grey.png",
+      "path": "assets/art/buildings/mill-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1131,7 +1131,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-1-own.png",
+      "path": "assets/art/buildings/bakery-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1144,7 +1144,7 @@
         "from": "bakery-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/bakery-1-brown.png",
+      "path": "assets/art/buildings/bakery-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1158,7 +1158,7 @@
         "from": "bakery-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/bakery-1-grey.png",
+      "path": "assets/art/buildings/bakery-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1173,7 +1173,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-own.png",
+      "path": "assets/art/buildings/bakery-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1186,7 +1186,7 @@
         "from": "bakery-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-brown.png",
+      "path": "assets/art/buildings/bakery-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1200,7 +1200,7 @@
         "from": "bakery-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/bakery-2-grey.png",
+      "path": "assets/art/buildings/bakery-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1215,7 +1215,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-own.png",
+      "path": "assets/art/buildings/bakery-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1228,7 +1228,7 @@
         "from": "bakery-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-brown.png",
+      "path": "assets/art/buildings/bakery-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1242,7 +1242,7 @@
         "from": "bakery-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/bakery-3-grey.png",
+      "path": "assets/art/buildings/bakery-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1257,7 +1257,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-own.png",
+      "path": "assets/art/buildings/bakery-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1270,7 +1270,7 @@
         "from": "bakery-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-brown.png",
+      "path": "assets/art/buildings/bakery-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1284,7 +1284,7 @@
         "from": "bakery-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/bakery-4-grey.png",
+      "path": "assets/art/buildings/bakery-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1299,7 +1299,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-own.png",
+      "path": "assets/art/buildings/bakery-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1312,7 +1312,7 @@
         "from": "bakery-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-brown.png",
+      "path": "assets/art/buildings/bakery-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1326,7 +1326,7 @@
         "from": "bakery-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/bakery-5-grey.png",
+      "path": "assets/art/buildings/bakery-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1341,7 +1341,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-1-own.png",
+      "path": "assets/art/buildings/smelter-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1354,7 +1354,7 @@
         "from": "smelter-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/smelter-1-brown.png",
+      "path": "assets/art/buildings/smelter-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1368,7 +1368,7 @@
         "from": "smelter-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/smelter-1-grey.png",
+      "path": "assets/art/buildings/smelter-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1383,7 +1383,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-own.png",
+      "path": "assets/art/buildings/smelter-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1396,7 +1396,7 @@
         "from": "smelter-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-brown.png",
+      "path": "assets/art/buildings/smelter-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1410,7 +1410,7 @@
         "from": "smelter-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/smelter-2-grey.png",
+      "path": "assets/art/buildings/smelter-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1425,7 +1425,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-own.png",
+      "path": "assets/art/buildings/smelter-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1438,7 +1438,7 @@
         "from": "smelter-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-brown.png",
+      "path": "assets/art/buildings/smelter-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1452,7 +1452,7 @@
         "from": "smelter-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/smelter-3-grey.png",
+      "path": "assets/art/buildings/smelter-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1467,7 +1467,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-own.png",
+      "path": "assets/art/buildings/smelter-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1480,7 +1480,7 @@
         "from": "smelter-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-brown.png",
+      "path": "assets/art/buildings/smelter-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1494,7 +1494,7 @@
         "from": "smelter-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/smelter-4-grey.png",
+      "path": "assets/art/buildings/smelter-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1509,7 +1509,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-own.png",
+      "path": "assets/art/buildings/smelter-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1522,7 +1522,7 @@
         "from": "smelter-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-brown.png",
+      "path": "assets/art/buildings/smelter-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1536,7 +1536,7 @@
         "from": "smelter-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/smelter-5-grey.png",
+      "path": "assets/art/buildings/smelter-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1551,7 +1551,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-1-own.png",
+      "path": "assets/art/buildings/armory-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1564,7 +1564,7 @@
         "from": "armory-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/armory-1-brown.png",
+      "path": "assets/art/buildings/armory-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1578,7 +1578,7 @@
         "from": "armory-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/armory-1-grey.png",
+      "path": "assets/art/buildings/armory-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1593,7 +1593,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-2-own.png",
+      "path": "assets/art/buildings/armory-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1606,7 +1606,7 @@
         "from": "armory-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/armory-2-brown.png",
+      "path": "assets/art/buildings/armory-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1620,7 +1620,7 @@
         "from": "armory-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/armory-2-grey.png",
+      "path": "assets/art/buildings/armory-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1635,7 +1635,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-3-own.png",
+      "path": "assets/art/buildings/armory-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1648,7 +1648,7 @@
         "from": "armory-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/armory-3-brown.png",
+      "path": "assets/art/buildings/armory-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1662,7 +1662,7 @@
         "from": "armory-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/armory-3-grey.png",
+      "path": "assets/art/buildings/armory-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1677,7 +1677,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-4-own.png",
+      "path": "assets/art/buildings/armory-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1690,7 +1690,7 @@
         "from": "armory-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/armory-4-brown.png",
+      "path": "assets/art/buildings/armory-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1704,7 +1704,7 @@
         "from": "armory-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/armory-4-grey.png",
+      "path": "assets/art/buildings/armory-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1719,7 +1719,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/armory-5-own.png",
+      "path": "assets/art/buildings/armory-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1732,7 +1732,7 @@
         "from": "armory-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/armory-5-brown.png",
+      "path": "assets/art/buildings/armory-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1746,7 +1746,7 @@
         "from": "armory-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/armory-5-grey.png",
+      "path": "assets/art/buildings/armory-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1761,7 +1761,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-1-own.png",
+      "path": "assets/art/buildings/warehouse-1-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1774,7 +1774,7 @@
         "from": "warehouse-1-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-1-brown.png",
+      "path": "assets/art/buildings/warehouse-1-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1788,7 +1788,7 @@
         "from": "warehouse-1-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-1-grey.png",
+      "path": "assets/art/buildings/warehouse-1-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1803,7 +1803,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-own.png",
+      "path": "assets/art/buildings/warehouse-2-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1816,7 +1816,7 @@
         "from": "warehouse-2-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-brown.png",
+      "path": "assets/art/buildings/warehouse-2-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1830,7 +1830,7 @@
         "from": "warehouse-2-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-2-grey.png",
+      "path": "assets/art/buildings/warehouse-2-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1845,7 +1845,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-own.png",
+      "path": "assets/art/buildings/warehouse-3-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1858,7 +1858,7 @@
         "from": "warehouse-3-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-brown.png",
+      "path": "assets/art/buildings/warehouse-3-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1872,7 +1872,7 @@
         "from": "warehouse-3-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-3-grey.png",
+      "path": "assets/art/buildings/warehouse-3-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1887,7 +1887,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-own.png",
+      "path": "assets/art/buildings/warehouse-4-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1900,7 +1900,7 @@
         "from": "warehouse-4-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-brown.png",
+      "path": "assets/art/buildings/warehouse-4-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1914,7 +1914,7 @@
         "from": "warehouse-4-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-4-grey.png",
+      "path": "assets/art/buildings/warehouse-4-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1929,7 +1929,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-own.png",
+      "path": "assets/art/buildings/warehouse-5-own.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1942,7 +1942,7 @@
         "from": "warehouse-5-own",
         "recolor": "brown"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-brown.png",
+      "path": "assets/art/buildings/warehouse-5-brown.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1956,7 +1956,7 @@
         "from": "warehouse-5-own",
         "recolor": "grey"
       },
-      "path": "apps/client/public/assets/buildings/warehouse-5-grey.png",
+      "path": "assets/art/buildings/warehouse-5-grey.png",
       "prompt": "",
       "size": {
         "width": 1024,
@@ -1971,7 +1971,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-1-shared.png",
+      "path": "assets/art/buildings/town_hall-1-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1985,7 +1985,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-2-shared.png",
+      "path": "assets/art/buildings/town_hall-2-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -1999,7 +1999,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-3-shared.png",
+      "path": "assets/art/buildings/town_hall-3-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2013,7 +2013,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-4-shared.png",
+      "path": "assets/art/buildings/town_hall-4-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2027,7 +2027,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/town_hall-5-shared.png",
+      "path": "assets/art/buildings/town_hall-5-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2041,7 +2041,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-1-shared.png",
+      "path": "assets/art/buildings/granary-1-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2055,7 +2055,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-2-shared.png",
+      "path": "assets/art/buildings/granary-2-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2069,7 +2069,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-3-shared.png",
+      "path": "assets/art/buildings/granary-3-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2083,7 +2083,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-4-shared.png",
+      "path": "assets/art/buildings/granary-4-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2097,7 +2097,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/granary-5-shared.png",
+      "path": "assets/art/buildings/granary-5-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2111,7 +2111,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-1-shared.png",
+      "path": "assets/art/buildings/market-1-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2125,7 +2125,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-2-shared.png",
+      "path": "assets/art/buildings/market-2-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2139,7 +2139,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-3-shared.png",
+      "path": "assets/art/buildings/market-3-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2153,7 +2153,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-4-shared.png",
+      "path": "assets/art/buildings/market-4-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2167,7 +2167,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/market-5-shared.png",
+      "path": "assets/art/buildings/market-5-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2181,7 +2181,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-1-shared.png",
+      "path": "assets/art/buildings/barracks-1-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2195,7 +2195,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-2-shared.png",
+      "path": "assets/art/buildings/barracks-2-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2209,7 +2209,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-3-shared.png",
+      "path": "assets/art/buildings/barracks-3-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2223,7 +2223,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-4-shared.png",
+      "path": "assets/art/buildings/barracks-4-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2237,7 +2237,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/buildings/barracks-5-shared.png",
+      "path": "assets/art/buildings/barracks-5-shared.png",
       "trim": true,
       "maxSize": 384,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2251,7 +2251,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-grass.png",
+      "path": "assets/art/map/ground-grass.png",
       "background": "opaque",
       "reference": false,
       "maxSize": 768
@@ -2264,7 +2264,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-lawn.png",
+      "path": "assets/art/map/ground-lawn.png",
       "background": "opaque",
       "reference": false,
       "maxSize": 768
@@ -2277,7 +2277,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-street.png",
+      "path": "assets/art/map/ground-street.png",
       "background": "opaque",
       "reference": false,
       "maxSize": 768
@@ -2290,7 +2290,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-road.png",
+      "path": "assets/art/map/ground-road.png",
       "background": "opaque",
       "reference": false,
       "maxSize": 768
@@ -2303,7 +2303,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-square.png",
+      "path": "assets/art/map/ground-square.png",
       "background": "opaque",
       "reference": false,
       "maxSize": 768
@@ -2316,7 +2316,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/gate-1.png",
+      "path": "assets/art/map/gate-1.png",
       "trim": true,
       "maxSize": 768,
       "referencePath": "assets/reference/gates/gate-1.png",
@@ -2330,7 +2330,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/gate-2.png",
+      "path": "assets/art/map/gate-2.png",
       "trim": true,
       "maxSize": 768,
       "referencePath": "assets/reference/gates/gate-2.png",
@@ -2344,7 +2344,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/gate-3.png",
+      "path": "assets/art/map/gate-3.png",
       "trim": true,
       "maxSize": 768,
       "referencePath": "assets/reference/gates/gate-3.png",
@@ -2358,7 +2358,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/gate-4.png",
+      "path": "assets/art/map/gate-4.png",
       "trim": true,
       "maxSize": 768,
       "referencePath": "assets/reference/gates/gate-4.png",
@@ -2372,7 +2372,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/gate-5.png",
+      "path": "assets/art/map/gate-5.png",
       "trim": true,
       "maxSize": 768,
       "referencePath": "assets/reference/gates/gate-5.png",
@@ -2386,7 +2386,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/tower-1.png",
+      "path": "assets/art/map/tower-1.png",
       "trim": true,
       "maxSize": 384
     },
@@ -2398,7 +2398,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/tower-2.png",
+      "path": "assets/art/map/tower-2.png",
       "trim": true,
       "maxSize": 384
     },
@@ -2410,7 +2410,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/tower-3.png",
+      "path": "assets/art/map/tower-3.png",
       "trim": true,
       "maxSize": 384
     },
@@ -2422,7 +2422,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/tower-4.png",
+      "path": "assets/art/map/tower-4.png",
       "trim": true,
       "maxSize": 384
     },
@@ -2434,7 +2434,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/tower-5.png",
+      "path": "assets/art/map/tower-5.png",
       "trim": true,
       "maxSize": 384
     },
@@ -2446,7 +2446,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/wall-1.png",
+      "path": "assets/art/map/wall-1.png",
       "trim": true,
       "maxSize": 512,
       "referencePath": "assets/reference/gates/gate-1.png",
@@ -2461,7 +2461,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/wall-2.png",
+      "path": "assets/art/map/wall-2.png",
       "trim": true,
       "maxSize": 512,
       "referencePath": "assets/reference/gates/gate-2.png",
@@ -2476,7 +2476,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/wall-3.png",
+      "path": "assets/art/map/wall-3.png",
       "trim": true,
       "maxSize": 512,
       "referencePath": "assets/reference/gates/gate-3.png",
@@ -2491,7 +2491,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/wall-4.png",
+      "path": "assets/art/map/wall-4.png",
       "trim": true,
       "maxSize": 512,
       "referencePath": "assets/reference/gates/gate-4.png",
@@ -2506,7 +2506,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/wall-5.png",
+      "path": "assets/art/map/wall-5.png",
       "trim": true,
       "maxSize": 512,
       "referencePath": "assets/reference/gates/gate-5.png",
@@ -2521,7 +2521,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-tree-1.png",
+      "path": "assets/art/map/decor-tree-1.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2535,7 +2535,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-tree-2.png",
+      "path": "assets/art/map/decor-tree-2.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2549,7 +2549,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-tree-3.png",
+      "path": "assets/art/map/decor-tree-3.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2563,7 +2563,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-pine-1.png",
+      "path": "assets/art/map/decor-pine-1.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2577,7 +2577,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-pine-2.png",
+      "path": "assets/art/map/decor-pine-2.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2591,7 +2591,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-bush-1.png",
+      "path": "assets/art/map/decor-bush-1.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2605,7 +2605,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-bush-2.png",
+      "path": "assets/art/map/decor-bush-2.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2619,7 +2619,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-rock-1.png",
+      "path": "assets/art/map/decor-rock-1.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2633,7 +2633,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-flowers-1.png",
+      "path": "assets/art/map/decor-flowers-1.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2647,7 +2647,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-construction.png",
+      "path": "assets/art/map/decor-construction.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2661,7 +2661,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-stall.png",
+      "path": "assets/art/map/decor-stall.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2675,7 +2675,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-lamp.png",
+      "path": "assets/art/map/decor-lamp.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2689,7 +2689,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/decor-fountain.png",
+      "path": "assets/art/map/decor-fountain.png",
       "trim": true,
       "maxSize": 256,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2703,7 +2703,7 @@
         "width": 1536,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-moat.png",
+      "path": "assets/art/map/ground-moat.png",
       "background": "opaque",
       "maxSize": 768,
       "referencePath": "assets/reference/concept-valley.png",
@@ -2717,7 +2717,7 @@
         "width": 1024,
         "height": 1024
       },
-      "path": "apps/client/public/assets/map/ground-bridge.png",
+      "path": "assets/art/map/ground-bridge.png",
       "background": "opaque",
       "maxSize": 512,
       "referencePath": "assets/reference/concept-valley.png",

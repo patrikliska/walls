@@ -4,7 +4,7 @@ import { Container, Graphics, Matrix, Polygon, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
 import { NO_ART, forLevel, type GroundKind, type MapArt, type RoofVariant } from "./art.ts";
 import { contactShadow, decorSprite, softPatch, type Scenery } from "./drawScenery.ts";
-import { hash, plotDecor, squareDecor } from "./scenery.ts";
+import { hash, moatClearance, plotDecor, squareDecor, type Clearance } from "./scenery.ts";
 import {
   METRICS,
   area,
@@ -30,6 +30,7 @@ import {
   FORTIFICATION_GROWTH,
   GROUND_TINT,
   MOAT,
+  MOAT_CLEARANCE,
   GATE_HEIGHT,
   GATE_SPRITE,
   GROUND_TEXTURE_CELLS,
@@ -363,14 +364,21 @@ function roofVariant(building: BuildingView, houseId: string, houseIndex: Map<st
  * building) stands just inside the plot's front corner; it grows with each level. A new building under
  * construction is a building site; one being upgraded shows its current level with scaffolding in front.
  */
-function buildingSprite(art: MapArt, building: BuildingView, roof: RoofVariant, x: number, y: number): Container | null {
+function buildingSprite(
+  art: MapArt,
+  building: BuildingView,
+  roof: RoofVariant,
+  x: number,
+  y: number,
+  clear: Clearance,
+): Container | null {
   const constructing = building.status === "constructing";
   const site = art.decor.construction;
-  const foot = toScreen(x + 1 - BUILDING_SPRITE.margin, y + 1 - BUILDING_SPRITE.margin);
+  const foot = toScreen(x + 1 - BUILDING_SPRITE.margin + clear.dx, y + 1 - BUILDING_SPRITE.margin + clear.dy);
   // Mirrored on some plots, so a street of the same building does not read as copies. Shared buildings stand
   // bigger, as the town's landmarks.
   const flip = hash(x, y, 201) < 0.5 ? -1 : 1;
-  const size = building.ownerHouseId === null ? BUILDING_SPRITE.shared : 1;
+  const size = (building.ownerHouseId === null ? BUILDING_SPRITE.shared : 1) * clear.scale;
   const place = (texture: Texture, cells: number, at = foot) => {
     const sprite = new Sprite(texture);
     const scale = (cells * size * METRICS.tileW) / texture.width;
@@ -392,7 +400,7 @@ function buildingSprite(art: MapArt, building: BuildingView, roof: RoofVariant, 
   holder.addChild(place(texture, BUILDING_SPRITE.width * (1 + BUILDING_SPRITE.growth * (level - 1))));
   if (constructing && site) {
     // Scaffolding at the front right corner of the plot.
-    holder.addChild(place(site, BUILDING_SPRITE.width * 0.5, toScreen(x + 0.95, y + 0.65)));
+    holder.addChild(place(site, BUILDING_SPRITE.width * 0.5, toScreen(x + 0.95 + clear.dx, y + 0.65 + clear.dy)));
   }
   return holder;
 }
@@ -719,20 +727,24 @@ export function drawCity({
     const holder = new Container();
     holder.zIndex = depth(plot.x, plot.y) + 0.5;
     const building = buildingOnPlot.get(plot.id);
+    const clear = textured
+      ? moatClearance(plot.x, plot.y, layout.inner, MOAT_CLEARANCE.push, MOAT_CLEARANCE.scale)
+      : { dx: 0, dy: 0, scale: 1 };
+    const middle = toScreen(plot.x + 0.5 + clear.dx, plot.y + 0.5 + clear.dy);
     let height = 0;
     if (building) {
-      const sprite = buildingSprite(art, building, roofVariant(building, houseId, houseIndex), plot.x, plot.y);
+      const roof = roofVariant(building, houseId, houseIndex);
+      const sprite = buildingSprite(art, building, roof, plot.x, plot.y, clear);
       if (sprite && building.type !== "field") {
         // A yard of trodden earth, so the building stands on its own ground rather than on the meadow.
-        const c = toScreen(plot.x + 0.5, plot.y + 0.5);
-        const w = (1 - 2 * BUILDING_YARD.inset) * METRICS.tileW * 1.25;
+        const c = middle;
+        const w = (1 - 2 * BUILDING_YARD.inset) * METRICS.tileW * 1.25 * clear.scale;
         yards.addChild(softPatch(c.x, c.y, w, w / 2, BUILDING_YARD.color, BUILDING_YARD.alpha));
       }
       if (sprite) {
         holder.addChild(sprite);
         height = Math.max(0, (sprite.height - METRICS.tileH) / METRICS.unitH);
-        const foot = toScreen(plot.x + 0.5, plot.y + 0.5);
-        shadows.addChild(contactShadow(foot.x, foot.y, sprite.width));
+        shadows.addChild(contactShadow(middle.x, middle.y, sprite.width));
       } else {
         const g = new Graphics();
         const shared = building.ownerHouseId === null;
@@ -742,7 +754,8 @@ export function drawCity({
       }
     } else if (textured) {
       for (const decor of plotDecor(plot.x, plot.y, plot.kind === "rural")) {
-        const sprite = decorSprite(art, decor, shadows);
+        const moved = { ...decor, x: decor.x + clear.dx, y: decor.y + clear.dy, scale: decor.scale * clear.scale };
+        const sprite = decorSprite(art, moved, shadows);
         if (sprite) objects.addChild(sprite);
       }
     }

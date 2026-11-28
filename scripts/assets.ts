@@ -8,14 +8,17 @@
  *   pnpm assets --id=home-1-*,decor-*        only the assets whose id matches (`*` matches anything)
  *
  * Brown and grey roofed buildings are recolored copies of the red-roofed one, made without an API call.
+ * Masters are lossless PNG under assets/art/; every run also writes the WebP the client loads
+ * (apps/client/public/assets/) for each master newer than it. `pnpm assets` alone brings them all up to date.
  *
  * Providers: OpenAI GPT Image (OPENAI_API_KEY) and Recraft (RECRAFT_API_KEY); keys live in .env.
  * Style consistency: the anchor asset is generated first, other sprites get it as a style reference.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PNG } from "pngjs";
+import sharp from "sharp";
 
 interface AssetEntry {
   id: string;
@@ -383,6 +386,7 @@ async function main() {
       writeFileSync(target(asset), fitForClient(readFileSync(target(asset)), asset));
       console.log(`refit ${asset.id}`);
     }
+    await exportForClient(selected);
     return;
   }
   const absent = selected.filter((a) => !existsSync(target(a)));
@@ -405,8 +409,38 @@ async function main() {
       writeFileSync(target(asset), PNG.sync.write(png));
       console.log(`derived ${asset.id}`);
     }
+    if (!trial) await exportForClient(selected);
   }
 }
+
+/** Where the client loads an asset from: its master under assets/art/, as WebP under the client's public assets. */
+function clientPath(asset: AssetEntry): string {
+  return join(root, asset.path.replace(/^assets\/art\//, "apps/client/public/assets/").replace(/\.png$/, ".webp"));
+}
+
+/**
+ * Writes the WebP the client loads for every master that is newer than it. The masters stay lossless PNG, so
+ * recoloring and refitting never compound compression artefacts; the client gets files a fraction of the size.
+ */
+async function exportForClient(assets: AssetEntry[]) {
+  const stale = assets.filter((asset) => {
+    const master = join(root, asset.path);
+    const out = clientPath(asset);
+    return existsSync(master) && !(existsSync(out) && statSync(out).mtimeMs >= statSync(master).mtimeMs);
+  });
+  const worker = async () => {
+    for (let asset = stale.pop(); asset; asset = stale.pop()) {
+      mkdirSync(dirname(clientPath(asset)), { recursive: true });
+      await sharp(join(root, asset.path)).webp(WEBP).toFile(clientPath(asset));
+    }
+  };
+  const count = stale.length;
+  await Promise.all(Array.from({ length: 8 }, worker));
+  if (count > 0) console.log(`exported ${count} WebP files for the client`);
+}
+
+/** Lossy colour, lossless edges: sprites keep clean outlines over the map. */
+const WEBP = { quality: 86, alphaQuality: 100, effort: 6 } as const;
 
 async function generateAll(missing: AssetEntry[], trial: boolean, target: (asset: AssetEntry) => string) {
   if (missing.length === 0) return;

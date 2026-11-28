@@ -90,7 +90,7 @@ const base = `${import.meta.env.BASE_URL}assets/map/`;
 async function load(name: string, repeat?: "mirror-repeat" | "repeat"): Promise<Texture | undefined> {
   try {
     // Mipmaps keep the art smooth when the map is zoomed out far below its size.
-    const texture = await Assets.load<Texture>({ src: `${base}${name}.png`, data: { autoGenerateMipmaps: true } });
+    const texture = await Assets.load<Texture>({ src: `${base}${name}.webp`, data: { autoGenerateMipmaps: true } });
     if (repeat) texture.source.addressMode = repeat;
     return texture;
   } catch {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forest, hash, plotDecor, squareDecor } from "../src/map/scenery.ts";
+import { forest, hash, moatClearance, plotDecor, squareDecor } from "../src/map/scenery.ts";
 
 describe("scenery", () => {
   it("hashes the same inputs to the same number in [0, 1)", () => {
@@ -32,6 +32,16 @@ describe("scenery", () => {
         expect(Math.floor(d.y)).toBe(3);
       }
     }
+  });
+
+  it("moves what stands just outside the walls away from the moat, and nothing else", () => {
+    const inner = { x: 4, y: 4, w: 16, h: 16 };
+    // The wall ring is 3..20; the row just outside it is 2 and 21.
+    expect(moatClearance(10, 2, inner, 0.3, 0.75)).toEqual({ dx: 0, dy: -0.3, scale: 0.75 });
+    expect(moatClearance(21, 10, inner, 0.3, 0.75)).toEqual({ dx: 0.3, dy: 0, scale: 0.75 });
+    expect(moatClearance(2, 21, inner, 0.3, 0.75)).toEqual({ dx: -0.3, dy: 0.3, scale: 0.75 });
+    expect(moatClearance(10, 10, inner, 0.3, 0.75)).toEqual({ dx: 0, dy: 0, scale: 1 });
+    expect(moatClearance(10, 1, inner, 0.3, 0.75)).toEqual({ dx: 0, dy: 0, scale: 1 });
   });
 
   it("puts the fountain in the middle of the square and the rest on it", () => {
