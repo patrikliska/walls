@@ -21,6 +21,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 - Walls and gates (with levels), town hall, granary, market, barracks.
 - Paid for from the treasury. The treasury is filled by a tax on production, 15% by default. The tax is taken in kind from every building output.
+- Once a day the city's upkeep takes 5% of the treasury above what its granaries keep safe.
 
 ## Market
 
@@ -47,6 +48,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - Walls strengthen the men on them, the gate's level decides how long it holds, barracks make the city's men stronger, granaries keep part of the treasury safe.
 - A defeated city is not destroyed. It becomes a vassal, pays daily tribute from its treasury and can revolt by defeating its overlord. Accepting peace makes the city a vassal without a battle.
 - The victors carry off part of the defeated city's treasury.
+- A besieged city, whether it fell or held, cannot be besieged again for 3 days. A vassal can still revolt against its overlord at any time, unless the overlord is protected itself.
 
 ## World
 
@@ -56,7 +58,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## Season
 
-- A season lasts 8 weeks. The city with the most vassals wins. Inside a city, houses are ranked by what they contributed in production and in battle. Then the world restarts.
+- A season lasts 8 weeks. The city with the most vassals wins; between cities with as many vassals, the higher average score of its houses decides. Inside a city, houses are ranked by what they contributed in production and in battle. Then the world restarts.
 - A house's score is everything its buildings produced plus a weight for every man it sent into battle, attacking or defending. Cities with as many vassals are ranked by the sum of their houses' scores.
 - When the season ends, the final ranking is kept and a new world starts; every player joins it afresh.
 

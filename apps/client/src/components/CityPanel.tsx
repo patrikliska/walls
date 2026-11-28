@@ -19,6 +19,9 @@ export function TreasuryCard() {
     <Card className="border-shared/40">
       <h2 className="text-lg font-semibold text-shared">{t("treasury.title")}</h2>
       <p className="text-sm text-text-muted">{t("treasury.tax", { percent: Math.round(treasury.taxRate * 100) })}</p>
+      <p className="text-xs text-text-muted">
+        {t("treasury.upkeep", { percent: Math.round(BALANCE.treasury.upkeepShare * 100) })}
+      </p>
       {shown.length > 0 ? (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm tabular-nums">
           {shown.map((r) => (

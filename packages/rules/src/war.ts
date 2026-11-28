@@ -92,6 +92,11 @@ export function seize(
   return { taken, left };
 }
 
+/** The treasury after a day's upkeep: `BALANCE.treasury.upkeepShare` of what the granaries do not keep safe. */
+export function afterUpkeep(treasury: Record<ResourceId, number>, granaryLevels: number): Record<ResourceId, number> {
+  return seize(treasury, BALANCE.treasury.upkeepShare, granaryLevels).left;
+}
+
 /**
  * Splits `total` whole units in proportion to `weights` (largest remainder; ties go to the earlier entry).
  * The parts always sum to `total` when any weight is positive.

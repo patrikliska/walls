@@ -21,6 +21,8 @@ const CITY_NAMES = ["Vranov", "Lipník", "Hradec", "Kamenice", "Bystřice", "Ro�
 
 /** Event that ends a world's season; handled in `season.ts`. */
 export const SEASON_END = "season_end";
+/** Daily event that takes the upkeep from every treasury of a world; handled in `upkeep.ts`. */
+export const TREASURY_UPKEEP = "treasury_upkeep";
 
 /** A new world, whose season ends after `BALANCE.season.durationMs`. Call `startSeason` to schedule that end. */
 export async function createWorld(db: DbOrTx, name: string, now: number): Promise<string> {
@@ -32,8 +34,11 @@ export async function createWorld(db: DbOrTx, name: string, now: number): Promis
   return world.id;
 }
 
-/** Schedules the end of a world's season unless it is already scheduled. Returns when it is due. */
-export async function startSeason(db: DbOrTx, worldId: string): Promise<number> {
+/**
+ * Schedules the end of a world's season and its first treasury upkeep (a day after `now`), each unless it is
+ * already scheduled. Returns when the season ends.
+ */
+export async function startSeason(db: DbOrTx, worldId: string, now: number): Promise<number> {
   const [world] = await db.select().from(worlds).where(eq(worlds.id, worldId));
   if (!world) throw new Error(`World ${worldId} missing`);
   const dueAt = world.endsAt.getTime();
@@ -42,6 +47,16 @@ export async function startSeason(db: DbOrTx, worldId: string): Promise<number> 
     .from(scheduledEvents)
     .where(and(eq(scheduledEvents.worldId, worldId), eq(scheduledEvents.type, SEASON_END), eq(scheduledEvents.status, "pending")));
   if (!pending) await scheduleEvent(db, { worldId, type: SEASON_END, dueAt, payload: { worldId } });
+  const [upkeep] = await db
+    .select({ id: scheduledEvents.id })
+    .from(scheduledEvents)
+    .where(
+      and(eq(scheduledEvents.worldId, worldId), eq(scheduledEvents.type, TREASURY_UPKEEP), eq(scheduledEvents.status, "pending")),
+    );
+  const upkeepAt = now + BALANCE.treasury.upkeepIntervalMs;
+  if (!upkeep && upkeepAt < dueAt) {
+    await scheduleEvent(db, { worldId, type: TREASURY_UPKEEP, dueAt: upkeepAt, payload: { worldId } });
+  }
   return dueAt;
 }
 
@@ -85,7 +100,7 @@ export async function createSeasonWorld(db: DbOrTx, name: string, now: number): 
   for (let i = 0; i < BALANCE.world.startingCities; i++) {
     await createCity(db, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město", { foundedAt: now });
   }
-  return { worldId, endsAt: await startSeason(db, worldId) };
+  return { worldId, endsAt: await startSeason(db, worldId, now) };
 }
 
 /**
@@ -165,7 +180,7 @@ export async function ensureCurrentWorld(db: Db, now: number): Promise<string> {
       await createCity(tx, existing, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
     }
     const [world] = await tx.select({ status: worlds.status }).from(worlds).where(eq(worlds.id, existing));
-    if (world?.status === "running") await startSeason(tx, existing);
+    if (world?.status === "running") await startSeason(tx, existing, now);
     return existing;
   });
 }

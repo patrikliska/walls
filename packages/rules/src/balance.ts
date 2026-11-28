@@ -211,6 +211,12 @@ export const BALANCE = {
   } satisfies Record<BuildingType, BuildingDefinition>,
   treasury: {
     defaultTaxRate: 0.15,
+    /**
+     * Share of the treasury, above what its granaries keep safe, spent on the city's upkeep once a day. Without it
+     * the treasury piled up all season (half a million goods per city in the simulations) and inflated loot.
+     */
+    upkeepShare: 0.05,
+    upkeepIntervalMs: DAY_MS,
   },
   market: {
     /** Prices are whole silver per unit. */
@@ -259,6 +265,11 @@ export const BALANCE = {
     citySpacing: 12,
     /** A city founded by a player cannot be attacked for this long. */
     foundingProtectionMs: 2 * DAY_MS,
+    /**
+     * A city that has been besieged, won or lost, cannot be besieged again for this long, so it can rebuild
+     * (the simulations showed cities conquering each other back and forth every day).
+     */
+    siegeProtectionMs: 3 * DAY_MS,
     cityNameMinLength: 2,
     cityNameMaxLength: 30,
   },

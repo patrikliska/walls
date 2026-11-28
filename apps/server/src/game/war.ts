@@ -90,8 +90,20 @@ async function marchBetween(db: DbOrTx, worldId: string, from: string, to: strin
   return marchDuration(mapDistance(a, b));
 }
 
+/**
+ * When the city was last besieged (the assault, or the peace that ended the siege); the protection that follows
+ * a siege counts from then. Null when it never was.
+ */
+export async function lastSiegeAt(db: DbOrTx, cityId: string): Promise<number | null> {
+  const [row] = await db
+    .select({ at: sql<Date | null>`max(${campaigns.assaultAt})` })
+    .from(campaigns)
+    .where(and(eq(campaigns.targetCityId, cityId), inArray(campaigns.status, ["returning", "done"])));
+  return row?.at ? new Date(row.at).getTime() : null;
+}
+
 /** Sum of the levels of a city's working shared buildings of one type. */
-async function sharedLevels(db: DbOrTx, cityId: string, type: SharedBuildingType): Promise<number> {
+export async function sharedLevels(db: DbOrTx, cityId: string, type: SharedBuildingType): Promise<number> {
   const rows = await db
     .select({ level: buildings.level })
     .from(buildings)
@@ -130,7 +142,7 @@ export async function validateCampaign(
   if (!target || target.worldId !== city.worldId) return "not_found";
   if (target.overlordCityId === city.id) return "target_is_vassal";
   if (await areAllies(tx, city.id, target.id)) return "target_is_ally";
-  if (isProtected(target.foundedAt?.getTime() ?? null, now)) return "target_protected";
+  if (isProtected(target.foundedAt?.getTime() ?? null, now, await lastSiegeAt(tx, target.id))) return "target_protected";
   const [own] = await tx
     .select({ id: campaigns.id })
     .from(campaigns)
@@ -424,7 +436,8 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
       const returnsAt = now + (await marchBetween(tx, campaign.worldId, campaign.cityId, campaign.targetCityId));
       await tx
         .update(campaigns)
-        .set({ status: "returning", outcome: "peace", returnsAt: new Date(returnsAt) })
+        // The siege ends here, before its assault: the protection after a siege counts from now.
+        .set({ status: "returning", outcome: "peace", assaultAt: new Date(now), returnsAt: new Date(returnsAt) })
         .where(eq(campaigns.id, campaignId));
       await scheduleEvent(tx, { worldId: campaign.worldId, type: CAMPAIGN_RETURN, dueAt: returnsAt, payload: { campaignId } });
       onScheduled(returnsAt);

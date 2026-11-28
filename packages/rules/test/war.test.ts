@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BALANCE,
+  afterUpkeep,
   availableWorkers,
   cityMapPosition,
   dismiss,
@@ -98,5 +99,17 @@ describe("seeded randomness", () => {
     expect([b(), b(), b()]).toEqual(first);
     expect(c()).not.toBe(first[0]);
     for (const value of first) expect(value).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("treasury upkeep", () => {
+  it("spends a share of what the granaries do not keep safe", () => {
+    const treasury = withResources({ wood: 1000, stone: 100 });
+    const left = afterUpkeep(treasury, 0);
+    expect(left.wood).toBe(1000 - Math.floor(1000 * BALANCE.treasury.upkeepShare));
+    const guarded = afterUpkeep(treasury, 1);
+    // A granary level keeps the stone safe entirely and part of the wood.
+    expect(guarded.stone).toBe(100);
+    expect(guarded.wood).toBeGreaterThan(left.wood);
   });
 });

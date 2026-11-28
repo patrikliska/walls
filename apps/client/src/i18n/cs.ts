@@ -194,7 +194,7 @@ export const cs = {
   "season.title": "Sezóna: {world}",
   "season.endsIn": "Konec za {time}. Vyhraje město s nejvíc vazaly.",
   "season.cities": "Pořadí měst",
-  "season.cityLine": "{rank}. {city} · vazalů {vassals} · body {score}",
+  "season.cityLine": "{rank}. {city} · vazalů {vassals} · body na rod {score}",
   "season.houses": "Pořadí rodů ve městě",
   "season.houseLine": "{rank}. {house} · výroba {produced} · v boji {battle} · body {score}",
   "season.previous": "Minulou sezónu ({world}) vyhrálo město {city}.",
@@ -350,6 +350,7 @@ export const cs = {
   "treasury.title": "Pokladna",
   "treasury.tax": "Daň z výroby {percent} %",
   "treasury.empty": "Pokladna je zatím prázdná.",
+  "treasury.upkeep": "Údržba města denně spotřebuje {percent} % pokladny nad zásobou chráněnou sýpkami.",
 } as const;
 
 export type MessageKey = keyof typeof cs;

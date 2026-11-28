@@ -9,6 +9,7 @@ import {
   DEFENSE_POSTS,
   GATE_SIDES,
   RESOURCE_IDS,
+  afterUpkeep,
   availableWorkers,
   completeConstruction,
   computeFlows,
@@ -17,6 +18,7 @@ import {
   fortificationCost,
   fortificationTime,
   generateCityLayout,
+  isProtected,
   levelCost,
   mapDistance,
   marchDuration,
@@ -140,6 +142,8 @@ interface SimCity {
   fortWork: { target: FortificationTarget; completesAt: number } | null;
   overlord: string | null;
   vassalSince: number | null;
+  /** When the city was last besieged, for the protection that follows. */
+  lastSiegeAt: number | null;
 }
 
 export interface SeasonOptions {
@@ -234,6 +238,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       fortWork: null,
       overlord: null,
       vassalSince: null,
+      lastSiegeAt: null,
     };
     const housesHere = options.housesPerCity ?? 4 + Math.floor(random() * 9);
     for (let h = 0; h < housesHere; h++) {
@@ -479,7 +484,13 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     const army = city.houses.reduce((total, h) => total + Math.floor(h.state.retinue * PLEDGE_SHARE), 0);
     if (army < MIN_ARMY) return;
     const targets = cities
-      .filter((c) => c.id !== city.id && c.overlord !== city.id && !campaigns.some((x) => x.target === c.id))
+      .filter(
+        (c) =>
+          c.id !== city.id &&
+          c.overlord !== city.id &&
+          !isProtected(null, t, c.lastSiegeAt) &&
+          !campaigns.some((x) => x.target === c.id),
+      )
       .map((c) => ({ c, ratio: strengthOf(city, army) / Math.max(1, defenseOf(c)) }))
       .toSorted((a, b) => b.ratio - a.ratio || a.c.site - b.c.site);
     const best = targets[0];
@@ -577,6 +588,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     });
     metrics.sieges += 1;
     metrics.firstSiegeDay ??= dayOf(t);
+    target.lastSiegeAt = t;
     metrics.armies.push(totalAttackers);
     const lost = Object.values(result.defenderLosses).reduce((a, b) => a + b, 0);
     if (totalDefenders > 0) metrics.defenderLossShares.push(lost / totalDefenders);
@@ -652,6 +664,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       const day = dayOf(t);
       for (const city of cities) {
         council(city, t);
+        city.treasury = afterUpkeep(city.treasury, levels(city, "granary"));
         if (day % PLOT_GRANT_DAYS === 0) grantPlots(city, day / PLOT_GRANT_DAYS);
         considerCampaign(city, t);
         // Tribute, once a day from the day of conquest.

@@ -10,7 +10,7 @@ import {
   type ProposalAction,
 } from "@hradby/rules";
 import type { AllianceView, RegionView, SeasonView } from "@hradby/shared";
-import { and, count, desc, eq, inArray, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import type { Clock } from "../clock.ts";
 import type { Db, DbOrTx, Tx } from "../db/client.ts";
 import { alliances, campaignContributions, campaigns, cities, houses, scheduledEvents, worlds } from "../db/schema.ts";
@@ -160,6 +160,16 @@ export class WorldService {
       .select()
       .from(campaigns)
       .where(and(eq(campaigns.worldId, worldId), inArray(campaigns.status, ["marching", "besieging", "returning"])));
+    // The last siege of every city, for the protection that follows it (see lastSiegeAt).
+    const sieges = await this.db
+      .select({ cityId: campaigns.targetCityId, at: sql<Date | null>`max(${campaigns.assaultAt})` })
+      .from(campaigns)
+      .where(and(eq(campaigns.worldId, worldId), inArray(campaigns.status, ["returning", "done"])))
+      .groupBy(campaigns.targetCityId);
+    const lastSiege = (cityId: string) => {
+      const at = sieges.find((s) => s.cityId === cityId)?.at;
+      return at ? new Date(at).getTime() : null;
+    };
     const men = moving.length
       ? await this.db
           .select()
@@ -193,7 +203,7 @@ export class WorldService {
         ...sitePosition(c.site),
         houseCount: houseCounts.find((h) => h.cityId === c.id)?.n ?? 0,
         overlordCityId: c.overlordCityId,
-        protectedUntil: protectedUntil(c.foundedAt?.getTime() ?? null),
+        protectedUntil: protectedUntil(c.foundedAt?.getTime() ?? null, lastSiege(c.id)),
       })),
       armies: moving.map((c) => ({
         campaignId: c.id,
