@@ -4,7 +4,7 @@ import { Assets, type Texture } from "pixi.js";
  * Generated art for the city map (see assets/manifest.json). Anything missing stays undefined,
  * and the map draws its placeholder shape instead.
  */
-export const GROUND_KINDS = ["grass", "earth", "street", "road", "square"] as const;
+export const GROUND_KINDS = ["grass", "lawn", "street", "road", "square"] as const;
 export type GroundKind = (typeof GROUND_KINDS)[number];
 
 /** Walls, gates and towers have this many levels. */
@@ -12,15 +12,15 @@ const LEVELS = [1, 2, 3, 4, 5] as const;
 
 export interface MapArt {
   ground: Partial<Record<GroundKind, Texture>>;
-  /** Masonry for the wall faces. */
-  wall?: Texture;
+  /** Straight wall sections by level, index 0 for level 1. */
+  walls: (Texture | undefined)[];
   /** Gate sprites by level, index 0 for level 1. */
   gates: (Texture | undefined)[];
   /** Corner tower sprites by level, index 0 for level 1. */
   towers: (Texture | undefined)[];
 }
 
-export const NO_ART: MapArt = { ground: {}, gates: [], towers: [] };
+export const NO_ART: MapArt = { ground: {}, walls: [], gates: [], towers: [] };
 
 const base = `${import.meta.env.BASE_URL}assets/map/`;
 
@@ -37,15 +37,15 @@ async function load(name: string, repeat = false): Promise<Texture | undefined> 
 }
 
 export async function loadMapArt(): Promise<MapArt> {
-  const [ground, wall, gates, towers] = await Promise.all([
+  const [ground, walls, gates, towers] = await Promise.all([
     Promise.all(GROUND_KINDS.map(async (kind) => [kind, await load(`ground-${kind}`, true)] as const)),
-    load("wall-stone", true),
+    Promise.all(LEVELS.map((level) => load(`wall-${level}`))),
     Promise.all(LEVELS.map((level) => load(`gate-${level}`))),
     Promise.all(LEVELS.map((level) => load(`tower-${level}`))),
   ]);
   return {
     ground: Object.fromEntries(ground.filter(([, texture]) => texture)),
-    wall,
+    walls,
     gates,
     towers,
   };

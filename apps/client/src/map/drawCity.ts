@@ -1,6 +1,6 @@
 import type { GateSide, Rect } from "@hradby/rules";
 import type { BuildingView, CityView } from "@hradby/shared";
-import { Container, Graphics, Matrix, Polygon, Sprite, type Texture } from "pixi.js";
+import { Container, Graphics, Matrix, Polygon, Rectangle, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
 import { NO_ART, forLevel, type GroundKind, type MapArt } from "./art.ts";
 import {
@@ -9,19 +9,15 @@ import {
   box,
   depth,
   diamond,
-  faceTexture,
   groundTexture,
-  prism,
   roof,
   silhouette,
   toScreen,
+  wallStrips,
   type Affine,
   type Footprint,
 } from "./iso.ts";
 import {
-  ART_MERLON_HEIGHT,
-  ART_WALL_HEIGHT,
-  ART_WALL_THICKNESS,
   FORTIFICATION_GROWTH,
   GATE_HEIGHT,
   GATE_SPRITE,
@@ -29,7 +25,7 @@ import {
   TOWER_GROWTH,
   TOWER_SPRITE,
   WALL_HEIGHT,
-  WALL_TEXTURE_CELLS,
+  WALL_SPRITE,
   shade,
   shapeAt,
 } from "./style.ts";
@@ -70,7 +66,7 @@ function overlap(a: Footprint, b: Footprint): Footprint | null {
   return f.x0 < f.x1 && f.y0 < f.y1 ? f : null;
 }
 
-/** The ground as textured areas: meadow, the earth inside the walls, roads, streets and the square. */
+/** The ground as textured areas: meadow, the lawn inside the walls, roads, streets and the square. */
 function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
   const paint = (f: Footprint, kind: GroundKind, fallback: number) => {
     const texture = art.ground[kind];
@@ -86,7 +82,7 @@ function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
   };
   const inner = footprint(layout.inner);
   paint({ x0: 0, y0: 0, x1: layout.size, y1: layout.size }, "grass", colors.rural);
-  paint(inner, "earth", colors.city);
+  paint(inner, "lawn", colors.city);
   for (const street of layout.streets) {
     const f = footprint(street);
     paint(f, "road", colors.street);
@@ -111,30 +107,95 @@ function drawGroundPlaceholder(g: Graphics, layout: CityView["layout"]) {
   }
 }
 
-/** Fills the visible faces of a block with masonry, darker on the faces turned from the light. */
-function drawMasonry(g: Graphics, f: Footprint, height: number, base: number, texture: Texture) {
-  const faces = prism(f, height, base);
-  const size = texture.width;
-  const fill = (face: number[], t: Affine, light: number) =>
-    g.poly(face).fill({ texture, matrix: matrix(t), textureSpace: "global", color: shade(0xffffff, light) });
-  fill(faces.left, faceTexture("x", f.y1, size, WALL_TEXTURE_CELLS), 0.9);
-  fill(faces.right, faceTexture("y", f.x1, size, WALL_TEXTURE_CELLS), 0.72);
-  fill(faces.top, groundTexture(size, WALL_TEXTURE_CELLS), 1);
+/** A straight run of wall cells between towers and gates: along the x axis on row `line`, or along y on column `line`. */
+interface WallRun {
+  alongX: boolean;
+  line: number;
+  from: number;
+  to: number;
 }
 
-/** One cell of wall with two merlons, running along the x or the y axis. */
-function drawWallArt(g: Graphics, x: number, y: number, alongX: boolean, height: number, texture: Texture) {
-  const side = (1 - ART_WALL_THICKNESS) / 2;
-  const body: Footprint = alongX
-    ? { x0: x, y0: y + side, x1: x + 1, y1: y + 1 - side }
-    : { x0: x + side, y0: y, x1: x + 1 - side, y1: y + 1 };
-  drawMasonry(g, body, height, 0, texture);
-  for (const start of [0.1, 0.6]) {
-    const merlon: Footprint = alongX
-      ? { ...body, x0: x + start, x1: x + start + 0.3 }
-      : { ...body, y0: y + start, y1: y + start + 0.3 };
-    drawMasonry(g, merlon, height + ART_MERLON_HEIGHT, height, texture);
+/** Strips of a wall section texture, one per cell, cut once and reused by every redraw. */
+const stripCache = new WeakMap<Texture, Texture[]>();
+
+function wallStripTextures(texture: Texture): Texture[] {
+  const cached = stripCache.get(texture);
+  if (cached) return cached;
+  const { frame } = texture;
+  const strips = wallStrips(frame.width, WALL_SPRITE.cells, WALL_SPRITE.endTrim).map(
+    // One pixel of overlap, so no hairline shows between neighbouring strips.
+    (s) => new Texture({ source: texture.source, frame: new Rectangle(frame.x + s.x, frame.y, s.width + 1, frame.height) }),
+  );
+  stripCache.set(texture, strips);
+  return strips;
+}
+
+/**
+ * Lines a run of wall with painted sections, each WALL_SPRITE.cells long. Every section is cut into one strip
+ * per cell, so each strip sorts by depth with the plots around its own cell. Sections along the y axis are mirrored.
+ */
+function drawWallRun(objects: Container, texture: Texture, run: WallRun) {
+  const { cells, endTrim, stretch, footY } = WALL_SPRITE;
+  const strips = wallStripTextures(texture);
+  const step = METRICS.tileW / 2;
+  const { width: w, height: h } = texture.frame;
+  const scale = (cells * step) / (w * (1 - 2 * endTrim));
+  // Image pixels (u, v) go to the screen through x = a·u, y = b·u + d·v. The wall in the image drops half a
+  // pixel per pixel; `d` stretches it taller, and the shear `b` takes back what the stretch adds to its slope.
+  const a = run.alongX ? scale : -scale;
+  const d = scale * stretch;
+  const b = (scale - d) / 2;
+  // The foot of the wall in the middle of the image, which stands on the middle of the section's cells.
+  const footU = w / 2;
+  const footV = h - footY * w;
+  for (let from = run.from; from <= run.to; from += cells) {
+    const center = run.alongX
+      ? toScreen(from + cells / 2, run.line + 0.5)
+      : toScreen(run.line + 0.5, from + cells / 2);
+    for (let i = 0; i < cells && from + i <= run.to; i++) {
+      const strip = new Sprite(strips[i]);
+      const u0 = (strips[i]?.frame.x ?? 0) - texture.frame.x;
+      strip.setFromMatrix(
+        new Matrix(a, b, 0, d, center.x + a * (u0 - footU), center.y + b * (u0 - footU) - d * footV),
+      );
+      strip.zIndex = (run.alongX ? depth(from + i, run.line) : depth(run.line, from + i)) + 0.3;
+      strip.eventMode = "none";
+      objects.addChild(strip);
+    }
   }
+}
+
+/** The runs of wall between the corners and the gates. */
+function wallRuns(layout: CityView["layout"]): WallRun[] {
+  const near = layout.inner.x - 1;
+  const far = layout.inner.x + layout.inner.w;
+  const gateCells = new Set(
+    layout.gates.flatMap((g) => {
+      const cells: string[] = [];
+      for (let x = g.rect.x; x < g.rect.x + g.rect.w; x++) {
+        for (let y = g.rect.y; y < g.rect.y + g.rect.h; y++) cells.push(`${x},${y}`);
+      }
+      return cells;
+    }),
+  );
+  const runs: WallRun[] = [];
+  for (const [alongX, line] of [
+    [true, near],
+    [true, far],
+    [false, near],
+    [false, far],
+  ] as const) {
+    let from: number | null = null;
+    for (let k = near + 1; k <= far; k++) {
+      const open = k < far && !gateCells.has(alongX ? `${k},${line}` : `${line},${k}`);
+      if (open && from === null) from = k;
+      if (!open && from !== null) {
+        runs.push({ alongX, line, from, to: k - 1 });
+        from = null;
+      }
+    }
+  }
+  return runs;
 }
 
 /** A sprite standing on the ground point (gx, gy), `width` cells wide, mirrored for walls along the y axis. */
@@ -349,8 +410,8 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
   scene.addChild(ground, objects);
 
   const fort = city.fortifications;
-  const growth = 1 + FORTIFICATION_GROWTH * (fort.walls - 1);
-  const wallHeight = (art.wall ? ART_WALL_HEIGHT : WALL_HEIGHT) * growth;
+  const wallHeight = WALL_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.walls - 1));
+  const wallArt = forLevel(art.walls, fort.walls);
   const gateSideOf = new Map(
     layout.gates.flatMap((gate) => {
       const cells: [string, typeof gate.side][] = [];
@@ -372,8 +433,9 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
     const mine = plot.ownerHouseId === houseId;
     ground.poly(diamond(plot.x, plot.y, 0.02)).stroke({
       width: mine ? 2 : 1,
-      color: mine ? colors.own : textured ? colors.text : colors.border,
-      alpha: mine ? 0.8 : textured ? 0.12 : 0.6,
+      // On the art, a soft light grid: readable, but quieter than the buildings.
+      color: mine ? colors.own : textured ? 0xffffff : colors.border,
+      alpha: mine ? 0.8 : textured ? 0.3 : 0.6,
     });
   }
   const selected = city.plots.find((p) => p.id === selectedPlotId);
@@ -409,13 +471,15 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
     }
   }
 
-  // Walls and gates: a ring of stone blocks around the inner city.
+  if (wallArt) for (const run of wallRuns(layout)) drawWallRun(objects, wallArt, run);
+
+  // Placeholders for whatever has no art: a ring of stone blocks with gate blocks.
   for (let y = wallNear; y <= wallFar; y++) {
     for (let x = wallNear; x <= wallFar; x++) {
       const onRing = x === wallNear || x === wallFar || y === wallNear || y === wallFar;
       if (!onRing) continue;
       const side = gateSideOf.get(`${x},${y}`);
-      if ((side && gateSprites.has(side)) || (tower && corner(x, y))) continue;
+      if (side ? gateSprites.has(side) : corner(x, y) ? tower : wallArt) continue;
       const g = new Graphics();
       g.eventMode = "none";
       g.zIndex = depth(x, y);
@@ -426,8 +490,6 @@ export function drawCity({ city, siege, houseId, selectedPlotId, onSelectPlot, i
         const front = box(x, y, 0.3, GATE_HEIGHT * 0.65);
         g.poly(front.left).fill(0x1d1a16);
         g.poly(front.right).fill(0x1d1a16);
-      } else if (art.wall) {
-        drawWallArt(g, x, y, y === wallNear || y === wallFar, wallHeight, art.wall);
       } else {
         drawBox(g, x, y, 0.08, wallHeight, colors.wall);
         // Crenellations.

@@ -4,7 +4,6 @@ import {
   box,
   depth,
   diamond,
-  faceTexture,
   fit,
   groundTexture,
   mapBounds,
@@ -12,6 +11,7 @@ import {
   silhouette,
   toGrid,
   toScreen,
+  wallStrips,
   zoomAt,
   type Affine,
 } from "../src/map/iso.ts";
@@ -52,17 +52,19 @@ describe("isometric projection", () => {
     expect(Math.max(...ys)).toBe(toScreen(1, 1, undefined, 0.5).y);
   });
 
-  it("lays textures flat on the ground and upright on wall faces", () => {
+  it("lays textures flat on the ground", () => {
     const apply = (t: Affine, u: number, v: number) => ({ x: t.a * u + t.c * v + t.tx, y: t.b * u + t.d * v + t.ty });
     // One copy of a 600 px texture covers 3 × 3 cells of ground.
     const ground = groundTexture(600, 3);
     expect(apply(ground, 600, 0)).toEqual(toScreen(3, 0));
     expect(apply(ground, 600, 600)).toEqual(toScreen(3, 3));
-    // On a face along x at y = 5, the texture runs along the wall and down from the ground line.
-    const face = faceTexture("x", 5, 600, 3);
-    expect(apply(face, 600, 0)).toEqual(toScreen(3, 5));
-    expect(apply(face, 0, 600)).toEqual(toScreen(0, 5, undefined, -3));
-    expect(apply(faceTexture("y", 2, 600, 3), 600, 0)).toEqual(toScreen(2, 3));
+  });
+
+  it("cuts a wall section into even strips, one per cell, without its painted ends", () => {
+    expect(wallStrips(100, 2, 0.1)).toEqual([
+      { x: 10, width: 40 },
+      { x: 50, width: 40 },
+    ]);
   });
 
   it("outlines any rectangle of cells, a single cell being its diamond", () => {

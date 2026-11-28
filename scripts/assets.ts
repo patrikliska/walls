@@ -26,10 +26,14 @@ interface AssetEntry {
   background?: "transparent" | "opaque";
   /** False when the anchor would only mislead, e.g. for a flat texture. */
   reference?: boolean;
+  /** Another asset to follow instead of the anchor, e.g. a wall section follows its gate. Listed after it. */
+  referenceId?: string;
   /** Crop the transparent margin, so the image is exactly the sprite. */
   trim?: boolean;
   /** Longest side in pixels of the file the client loads. */
   maxSize?: number;
+  /** "wall": shear a wall section so its foot runs at the exact isometric slope. */
+  align?: "wall";
 }
 
 interface Manifest {
@@ -187,9 +191,49 @@ function shrink(png: PNG, maxSize: number): PNG {
   return out;
 }
 
+/** The isometric slope: a line along a grid axis drops half a pixel per pixel across. */
+const ISO_SLOPE = 0.5;
+
+/**
+ * Shears a straight wall section (running from the upper left to the lower right) so its foot runs at exactly
+ * the isometric slope. Painted walls come out a little steeper or flatter, and sections laid end to end would
+ * then step at every joint. Measures the lowest opaque pixel of each column in the middle of the image.
+ */
+function alignWall(png: PNG): PNG {
+  const points: [number, number][] = [];
+  for (let x = Math.floor(png.width * 0.15); x < png.width * 0.85; x++) {
+    for (let y = png.height - 1; y >= 0; y--) {
+      if ((png.data[(y * png.width + x) * 4 + 3] ?? 0) > 128) {
+        points.push([x, y]);
+        break;
+      }
+    }
+  }
+  if (points.length < 2) return png;
+  const mx = points.reduce((s, [x]) => s + x, 0) / points.length;
+  const my = points.reduce((s, [, y]) => s + y, 0) / points.length;
+  const slope =
+    points.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / points.reduce((s, [x]) => s + (x - mx) ** 2, 0);
+  const shift = (x: number) => Math.round((ISO_SLOPE - slope) * (x - png.width / 2));
+  const lowest = Math.min(shift(0), shift(png.width - 1));
+  const highest = Math.max(shift(0), shift(png.width - 1));
+  const out = new PNG({ width: png.width, height: png.height + highest - lowest });
+  for (let x = 0; x < png.width; x++) {
+    const dy = shift(x) - lowest;
+    for (let y = 0; y < png.height; y++) {
+      const from = (y * png.width + x) * 4;
+      const to = ((y + dy) * out.width + x) * 4;
+      for (let c = 0; c < 4; c++) out.data[to + c] = png.data[from + c] ?? 0;
+    }
+  }
+  return trim(out);
+}
+
 /** What the client loads: trimmed to the sprite when asked, and no bigger than the map ever shows it. */
 function fitForClient(image: Buffer, asset: AssetEntry): Buffer {
-  const png = asset.trim ? trim(PNG.sync.read(image)) : PNG.sync.read(image);
+  let png: PNG = PNG.sync.read(image);
+  if (asset.trim) png = trim(png);
+  if (asset.align === "wall") png = alignWall(png);
   return PNG.sync.write(asset.maxSize ? shrink(png, asset.maxSize) : png);
 }
 
@@ -248,8 +292,15 @@ async function main() {
   if (needsAnchor && !missing.includes(anchor) && !existsSync(target(anchor))) missing.unshift(anchor);
   // The anchor goes first, so everything else can follow its style.
   const ordered = [...missing].sort((a, b) => Number(b.id === anchor.id) - Number(a.id === anchor.id));
+  const referenceOf = (asset: AssetEntry): Buffer | null => {
+    if (asset.id === anchor.id || asset.reference === false) return null;
+    const source = asset.referenceId ? manifest.assets.find((a) => a.id === asset.referenceId) : anchor;
+    if (!source) throw new Error(`${asset.id} follows ${asset.referenceId}, which is not in the manifest`);
+    if (!existsSync(target(source))) throw new Error(`${asset.id} follows ${source.id}; generate that first`);
+    return readFileSync(target(source));
+  };
   for (const [i, asset] of ordered.entries()) {
-    const reference = asset.id === anchor.id || asset.reference === false ? null : readFileSync(target(anchor));
+    const reference = referenceOf(asset);
     const prompt = [manifest.style, asset.prompt, reference ? REFERENCE_NOTE : ""].filter(Boolean).join("\n");
     process.stdout.write(`[${i + 1}/${ordered.length}] ${asset.id} … `);
     const image = await provider(prompt, asset, reference);

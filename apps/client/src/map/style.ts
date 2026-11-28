@@ -46,15 +46,15 @@ export const WALL_HEIGHT = 0.8;
 export const GATE_HEIGHT = 1.15;
 /** Walls and gates grow this much per level above the first. */
 export const FORTIFICATION_GROWTH = 0.18;
-/** With generated art: wall height at level 1, as high as the wall stubs painted on the gate sprites. */
-export const ART_WALL_HEIGHT = 1.05;
-/** Wall thickness across its line, in cells. */
-export const ART_WALL_THICKNESS = 0.5;
-/** Height of the merlons on top of a wall. */
-export const ART_MERLON_HEIGHT = 0.2;
-/** One copy of a ground texture covers this many cells each way; one copy of the masonry this many cells. */
-export const GROUND_TEXTURE_CELLS = { grass: 3, earth: 3, street: 1.25, road: 2, square: 2 } as const;
-export const WALL_TEXTURE_CELLS = 1.25;
+/** One copy of a ground texture covers this many cells each way. */
+export const GROUND_TEXTURE_CELLS = { grass: 4, lawn: 4, street: 1.5, road: 3, square: 2 } as const;
+/**
+ * A painted wall section, without its painted ends (`endTrim` of its width each side), spans this many cells
+ * along the wall; it is stretched upwards by `stretch` to stand as tall as the wall stubs painted on the gates.
+ */
+export const WALL_SPRITE = { cells: 2, endTrim: 0.12, stretch: 1.35, footY: 0.22 };
+// footY: the middle of the wall's foot, at the image's middle column, lies this share of the width above its bottom
+// (the asset pipeline shears every section to the exact isometric slope, so this holds for all of them).
 /**
  * Gate and tower sprites: screen width in cell widths, and the point of the image (as a share of its height
  * from the top) that stands on the middle of its cells. Tuned by eye against the generated images.

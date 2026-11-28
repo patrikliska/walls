@@ -99,14 +99,14 @@ export function groundTexture(size: number, cells: number, m: IsoMetrics = METRI
 }
 
 /**
- * Lays a square texture of `size` pixels on an upright face, one copy covering `cells` cells along and `cells` units
- * of height: a face along the x axis standing on the line y = `at`, or along the y axis on the line x = `at`.
+ * How a painted wall section `width` pixels wide is cut into one upright strip per cell: its ends (`endTrim` of
+ * the width on each side, where the painter drew the cut-off end of the wall) are dropped, and the rest is split
+ * evenly into `cells` strips. Sections then meet strip to strip with no end showing in between.
  */
-export function faceTexture(axis: "x" | "y", at: number, size: number, cells: number, m: IsoMetrics = METRICS): Affine {
-  const k = cells / size;
-  const origin = axis === "x" ? toScreen(0, at, m) : toScreen(at, 0, m);
-  const along = axis === "x" ? toScreen(1, 0, m) : toScreen(0, 1, m);
-  return { a: k * along.x, b: k * along.y, c: 0, d: k * m.unitH, tx: origin.x, ty: origin.y };
+export function wallStrips(width: number, cells: number, endTrim: number): { x: number; width: number }[] {
+  const start = width * endTrim;
+  const step = (width - 2 * start) / cells;
+  return Array.from({ length: cells }, (_, i) => ({ x: start + i * step, width: step }));
 }
 
 export interface RoofFaces {
