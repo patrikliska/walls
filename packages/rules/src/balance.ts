@@ -104,8 +104,8 @@ export const BALANCE = {
   },
   levels: {
     max: 5,
-    costGrowth: 1.6,
-    timeGrowth: 1.5,
+    costGrowth: 2,
+    timeGrowth: 2,
   },
   buildings: {
     field: {
@@ -277,6 +277,8 @@ export const BALANCE = {
     maxRounds: 30,
     /** Attackers flee once they are down to this share of the men who arrived. */
     routShare: 0.25,
+    /** Once the gate is down, defenders give up when they are down to this share of their men; the city falls. */
+    defenderYieldShare: 0.35,
     /** Men killed per round per unit of strength. */
     lethality: 0.12,
     /** Losses of a round vary by this share up or down. */
@@ -284,7 +286,7 @@ export const BALANCE = {
     /** Strength added to every man of a city per level of its barracks. */
     barracksBonusPerLevel: 0.1,
     /** Strength added to wall defenders per wall level. */
-    wallBonusPerLevel: 0.25,
+    wallBonusPerLevel: 0.15,
     /** Share of the attackers' blows that reach men on the wall and at the gate. */
     wallCover: 0.4,
     gateHpPerLevel: 100,

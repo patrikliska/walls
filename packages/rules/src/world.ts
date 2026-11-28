@@ -30,7 +30,7 @@ export function validateSite(site: number, taken: ReadonlySet<number>): Founding
   return Number.isInteger(site) && site >= 0 && site < BALANCE.world.sites && !taken.has(site) ? null : "site_taken";
 }
 
-/** When a city founded by a player at `foundedAt` can first be attacked; starting cities are never protected. */
+/** When a city founded at `foundedAt` (by a player, or with its world) can first be attacked; null when never protected. */
 export function protectedUntil(foundedAt: number | null): number | null {
   return foundedAt === null ? null : foundedAt + BALANCE.world.foundingProtectionMs;
 }

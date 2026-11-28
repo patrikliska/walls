@@ -13,7 +13,7 @@ import type { BuildingView, HouseBuildingView, HouseView, PlotView } from "@hrad
 import { useAtom, useAtomValue } from "jotai";
 import { formatAmount, formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
-import { actionErrorAtom, cityAtom, myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
+import { cityAtom, myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
 import { useActions } from "../useGame.ts";
 import { Button } from "./ui.tsx";
 import { useServerNow } from "../useNow.ts";
@@ -212,7 +212,6 @@ export function DistrictPanel({ house }: { house: HouseView }) {
   const plots = useAtomValue(myPlotsAtom);
   const city = useAtomValue(cityAtom);
   const selectedId = useAtomValue(selectedPlotIdAtom);
-  const [error, setError] = useAtom(actionErrorAtom);
   const now = useServerNow();
 
   const selected = selectedId === null ? undefined : city?.plots.find((p) => p.id === selectedId);
@@ -228,14 +227,6 @@ export function DistrictPanel({ house }: { house: HouseView }) {
           {t("panel.residents", { residents: house.residents, retinue: house.retinue })}
         </p>
       </header>
-      {error && (
-        <p role="alert" className="flex items-center justify-between gap-2 rounded-md bg-danger/10 px-3 py-2 text-danger">
-          {t(error)}
-          <button type="button" className="min-h-control px-2" onClick={() => setError(null)} aria-label="×">
-            ×
-          </button>
-        </p>
-      )}
       {selectedForeign && <p className="text-sm text-text-muted">{t("plot.notOwned")}</p>}
       {selected && selected.ownerHouseId === null && (
         <CityPlot plotId={selected.id} kind={selected.kind} building={selectedBuilding ?? null} house={house} />

@@ -81,8 +81,9 @@ export async function createCity(
 /** A world with its starting cities and its season scheduled; returns the world and when its season ends. */
 export async function createSeasonWorld(db: DbOrTx, name: string, now: number): Promise<{ worldId: string; endsAt: number }> {
   const worldId = await createWorld(db, name, now);
+  // The starting cities are founded with the world, so they share the protection of the first days.
   for (let i = 0; i < BALANCE.world.startingCities; i++) {
-    await createCity(db, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město");
+    await createCity(db, worldId, CITY_NAMES[i % CITY_NAMES.length] ?? "Město", { foundedAt: now });
   }
   return { worldId, endsAt: await startSeason(db, worldId) };
 }

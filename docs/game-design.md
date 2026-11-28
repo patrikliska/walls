@@ -43,7 +43,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - A city leads one campaign at a time and faces one army at a time.
 - The attacker picks a gate. The siege plays out on the real layout of the city: first the rural plots at that gate, then the gate, then the buildings closest to it.
 - The siege lasts an hour from the army's arrival. During it a house decides where its retinue stands (wall, gate, firefighting) and whether it joins a sortie, and the council can vote to accept peace.
-- The assault: the sortie fights the besiegers in the field, the besiegers ravage the rural plots at the gate, storm the gate under fire from the wall, then fight inside and set the nearest buildings on fire while firefighters put fires out. A building that burns loses a level; at level 1 it is razed.
+- The assault: the sortie fights the besiegers in the field, the besiegers ravage the rural plots at the gate, storm the gate under fire from the wall, then fight inside and set the nearest buildings on fire while firefighters put fires out. A building that burns loses a level; at level 1 it is razed. Once few defenders are left inside, they give up and the city falls; it keeps its survivors.
 - Walls strengthen the men on them, the gate's level decides how long it holds, barracks make the city's men stronger, granaries keep part of the treasury safe.
 - A defeated city is not destroyed. It becomes a vassal, pays daily tribute from its treasury and can revolt by defeating its overlord. Accepting peace makes the city a vassal without a battle.
 - The victors carry off part of the defeated city's treasury.
@@ -51,7 +51,7 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 ## World
 
 - Cities stand on sites of a regional map; the march between two cities takes longer the farther apart they are.
-- A world starts with two cities. A new player joins a city with room, or founds a new city on a free site and becomes its first house. A newly founded city cannot be attacked for two days.
+- A world starts with two cities. A new player joins a city with room, or founds a new city on a free site and becomes its first house. A newly founded city cannot be attacked for two days; neither can any city in the first two days of a season.
 - Two cities become allies when both councils vote for it; allies cannot attack each other. Either council can end the alliance.
 
 ## Season

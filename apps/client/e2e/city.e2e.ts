@@ -74,16 +74,15 @@ test("two houses trade on the market and the seller sees it live", async ({ brow
   await expect(seller.getByLabel("Rod Prodejců").getByText(/^160$/)).toBeVisible();
 });
 
-test("proposes a campaign against the neighbouring city", async ({ page }, testInfo) => {
+test("offers a campaign against the neighbouring city, which is protected in the first days", async ({ page }, testInfo) => {
   await signUp(page, testInfo.project.name, "Rod Válečníků");
   await page.getByRole("tab", { name: t("tab.war") }).click();
   await expect(page.getByText(t("war.retinue"), { exact: true })).toBeVisible();
-  // The world starts with two cities, so there is a neighbour to march on.
+  // The world starts with two cities, so there is a neighbour to march on, but not yet.
   const target = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: t("war.propose") }) }).first();
   await target.getByLabel(t("war.gate")).selectOption("east");
   await target.getByRole("button", { name: t("war.propose") }).click();
-  await expect(page.getByText(t("war.proposed"))).toBeVisible();
-  await expect(page.getByText(new RegExp(t("gate.east").toLowerCase())).first()).toBeVisible();
+  await expect(page.getByRole("alert")).toContainText(t("error.target_protected"));
 });
 
 test("founds a new city on the regional map and sees it in the region", async ({ page }, testInfo) => {
