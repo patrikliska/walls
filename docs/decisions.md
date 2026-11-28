@@ -54,3 +54,10 @@ One sentence per decision not covered by CLAUDE.md.
 - Live updates are invalidation messages ("market changed", "house changed") over WebSocket and the client fetches what it needs; the hub is in-process, so several server instances would need Postgres LISTEN/NOTIFY.
 - The client no longer polls; between updates it moves displayed amounts forward with the server's rates (display only) and refetches when the server says the rates change (`nextChangeAt`) or a construction finishes.
 - There is no rate limiting on login yet; it belongs with deployment.
+
+## Isometric map
+
+- At the owner's request the city map is isometric instead of top-down (2:1 diamonds); the change is only in the client, the grid, rules and server stay the same.
+- Building shapes and heights are placeholder geometry in `apps/client/src/map/style.ts`; they are visual, not gameplay constants, so they live in the client and not in `balance.ts`.
+- The map opens zoomed on the player's own district; drag pans, the wheel and the +/− buttons zoom (no pinch gesture yet), and ⤢ shows the whole city.
+- PixiJS drawing and the camera live in a plain `MapView` class outside React; React only creates it and passes new state in.

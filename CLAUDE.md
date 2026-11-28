@@ -137,7 +137,7 @@ Do not settle these yourself. Just avoid building anything that locks them in:
 Placeholder graphics for now. The main screen follows the approved design:
 
 - Top: a dark bar with the game name, the city, the house's resources and the city's state (peace or siege).
-- Center: the city plan seen from above. Buildings are roof rectangles: your own in red, other houses' in brown and grey, shared ones in blue with a gold ridge line.
+- Center: the city plan in isometric view (the owner changed this from a top-down view on 2026-11-28), so a player sees their settlement grow: buildings have height and get bigger with each level. Roofs: your own in red, other houses' in brown and grey, shared ones in blue with a gold ridge line. The map opens on the player's own district; it can be dragged and zoomed.
 - Right: a panel with my district and its list of buildings, and below it the current council vote. During a siege, the siege status goes on top.
 - Bottom: a strip showing the house's production chain in peace, and the state of the defense during a siege.
 

@@ -1,0 +1,156 @@
+import { Application, Container, type FederatedPointerEvent } from "pixi.js";
+import { colors } from "../theme.ts";
+import { drawCity, type DrawOptions } from "./drawCity.ts";
+import { METRICS, fit, mapBounds, toScreen, zoomAt } from "./iso.ts";
+import { MAX_HEIGHT } from "./style.ts";
+
+interface Camera {
+  scale: number;
+  x: number;
+  y: number;
+}
+
+/** A drag shorter than this many pixels still counts as a tap. */
+const DRAG_THRESHOLD = 6;
+export const ZOOM_STEP = 1.25;
+/** How much closer than the whole city the first view shows the player's own district. */
+const FOCUS_ZOOM = 2.6;
+
+export type SceneOptions = Omit<DrawOptions, "isDragging">;
+
+/**
+ * The PixiJS side of the city map: owns the application, the camera (drag to pan, wheel to zoom)
+ * and the scene. React only creates it and passes new state in.
+ */
+export class MapView {
+  private readonly app = new Application();
+  private ready = false;
+  private destroyed = false;
+  private camera: Camera | null = null;
+  private world: Container | null = null;
+  private dragging = false;
+  private dragStart: { x: number; y: number; camera: Camera } | null = null;
+  private mapSize = 0;
+  private pending: SceneOptions | null = null;
+
+  constructor(host: HTMLElement) {
+    void this.app
+      .init({ resizeTo: host, background: colors.bg, antialias: true, autoDensity: true, resolution: window.devicePixelRatio })
+      .then(() => {
+        if (this.destroyed) {
+          this.app.destroy(true, { children: true });
+          return;
+        }
+        this.ready = true;
+        host.appendChild(this.app.canvas);
+        this.app.canvas.style.touchAction = "none";
+        this.listen();
+        if (this.pending) this.setScene(this.pending);
+      });
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    if (this.ready) this.app.destroy(true, { children: true });
+  }
+
+  /** Redraws the city; the camera stays where it is, except the first time when it fits the city. */
+  setScene(options: SceneOptions): void {
+    if (!this.ready) {
+      this.pending = options;
+      return;
+    }
+    this.mapSize = options.city.layout.size;
+    if (this.world) {
+      this.app.stage.removeChild(this.world);
+      this.world.destroy({ children: true });
+    }
+    this.world = drawCity({ ...options, isDragging: () => this.dragging });
+    this.app.stage.addChild(this.world);
+    this.camera ??= this.focused(options);
+    this.apply();
+  }
+
+  resize(): void {
+    if (!this.ready) return;
+    this.app.resize();
+
+    this.apply();
+  }
+
+  zoom(factor: number, px = this.app.screen.width / 2, py = this.app.screen.height / 2): void {
+    if (!this.camera) return;
+    const fitted = this.fitted();
+    this.camera = zoomAt(this.camera, factor, px, py, { min: fitted.scale * 0.8, max: Math.max(2, fitted.scale * 6) });
+    this.apply();
+  }
+
+  reset(): void {
+    if (!this.ready) return;
+    this.camera = this.fitted();
+    this.apply();
+  }
+
+  /** The first view: centered on the house's city plots and zoomed in, so the player sees their own settlement. */
+  private focused(options: SceneOptions): Camera {
+    const fitted = this.fitted();
+    const own = options.city.plots.filter((p) => p.ownerHouseId === options.houseId);
+    const centerOn = own.some((p) => p.kind === "city") ? own.filter((p) => p.kind === "city") : own;
+    if (centerOn.length === 0) return fitted;
+    const points = centerOn.map((p) => toScreen(p.x + 0.5, p.y + 0.5, METRICS, 0.4));
+    const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+    const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
+    const scale = fitted.scale * FOCUS_ZOOM;
+    const { width, height } = this.app.screen;
+    return { scale, x: width / 2 - cx * scale, y: height / 2 - cy * scale };
+  }
+
+  private fitted(): Camera {
+    return fit(mapBounds(this.mapSize, MAX_HEIGHT), this.app.screen.width, this.app.screen.height);
+  }
+
+  private apply(): void {
+    if (!this.world || !this.camera) return;
+    this.world.scale.set(this.camera.scale);
+    this.world.position.set(this.camera.x, this.camera.y);
+  }
+
+  private listen(): void {
+    const stage = this.app.stage;
+    stage.eventMode = "static";
+    stage.hitArea = this.app.screen;
+
+    stage.on("pointerdown", (e: FederatedPointerEvent) => {
+      if (!this.camera) return;
+      this.dragStart = { x: e.global.x, y: e.global.y, camera: { ...this.camera } };
+      this.dragging = false;
+    });
+    stage.on("globalpointermove", (e: FederatedPointerEvent) => {
+      const start = this.dragStart;
+      if (!start) return;
+      const dx = e.global.x - start.x;
+      const dy = e.global.y - start.y;
+      if (!this.dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      this.dragging = true;
+      this.camera = { ...start.camera, x: start.camera.x + dx, y: start.camera.y + dy };
+      this.apply();
+    });
+    const end = () => {
+      this.dragStart = null;
+      // Tap handlers of this same pointerup still see the drag; clear it afterwards.
+      setTimeout(() => (this.dragging = false), 0);
+    };
+    stage.on("pointerup", end);
+    stage.on("pointerupoutside", end);
+
+    this.app.canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const rect = this.app.canvas.getBoundingClientRect();
+        this.zoom(e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, e.clientX - rect.left, e.clientY - rect.top);
+      },
+      { passive: false },
+    );
+  }
+}

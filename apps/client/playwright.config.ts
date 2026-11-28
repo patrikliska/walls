@@ -28,7 +28,8 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "pnpm --filter @hradby/client dev",
+      // --bypass-lock: e2e may run next to a developer's own dev server; they use different ports.
+      command: "pnpm --filter @hradby/client exec vite --bypass-lock",
       url: `http://localhost:${CLIENT_PORT}`,
       env: { SERVER_PORT, CLIENT_PORT },
       reuseExistingServer: false,

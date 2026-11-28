@@ -1,0 +1,61 @@
+import type { BuildingType } from "@hradby/rules";
+
+/**
+ * How each building looks on the isometric map: placeholder shapes until the art pass in M6.
+ * Heights are in map units (one unit is half a cell's width on screen). Purely visual.
+ */
+export interface BuildingShape {
+  kind: "house" | "flat" | "field" | "pile";
+  /** Wall height at level 1. */
+  height: number;
+  /** Roof height above the walls (houses only). */
+  roof: number;
+  /** Space left around the footprint at level 1, 0..0.5. */
+  inset: number;
+  /** Plaster or material of the walls. */
+  walls: number;
+  /** Extra feature drawn on top. */
+  feature?: "chimney" | "wheel" | "logs" | "entrance";
+}
+
+export const SHAPES: Record<BuildingType, BuildingShape> = {
+  home: { kind: "house", height: 0.45, roof: 0.35, inset: 0.22, walls: 0xe9dcc3 },
+  mill: { kind: "house", height: 0.75, roof: 0.4, inset: 0.24, walls: 0xe4d6b8, feature: "wheel" },
+  bakery: { kind: "house", height: 0.5, roof: 0.35, inset: 0.2, walls: 0xeadfc8, feature: "chimney" },
+  smelter: { kind: "house", height: 0.55, roof: 0.3, inset: 0.18, walls: 0xb9ab95, feature: "chimney" },
+  armory: { kind: "house", height: 0.6, roof: 0.35, inset: 0.16, walls: 0xc9bca5 },
+  warehouse: { kind: "house", height: 0.5, roof: 0.3, inset: 0.1, walls: 0xd8c7a6 },
+  field: { kind: "field", height: 0, roof: 0, inset: 0.06, walls: 0xd9c46a },
+  sawmill: { kind: "flat", height: 0.3, roof: 0, inset: 0.18, walls: 0xa8865c, feature: "logs" },
+  quarry: { kind: "pile", height: 0.25, roof: 0, inset: 0.14, walls: 0xa7a39a },
+  mine: { kind: "flat", height: 0.25, roof: 0, inset: 0.2, walls: 0x7d7468, feature: "entrance" },
+};
+
+/** Each level above the first adds this share of the level-1 height. */
+export const LEVEL_GROWTH = 0.3;
+/** Each level above the first widens the footprint by this much (smaller inset). */
+export const LEVEL_SPREAD = 0.03;
+/** Never let a building fill its plot completely. */
+export const MIN_INSET = 0.06;
+
+export const WALL_HEIGHT = 0.8;
+export const GATE_HEIGHT = 1.15;
+/** Tallest object on the map, for fitting the view. */
+export const MAX_HEIGHT = 2.6;
+
+export function shapeAt(type: BuildingType, level: number) {
+  const shape = SHAPES[type];
+  const extra = Math.max(0, level - 1);
+  return {
+    ...shape,
+    height: shape.height * (1 + LEVEL_GROWTH * extra),
+    roof: shape.roof * (1 + (LEVEL_GROWTH / 2) * extra),
+    inset: Math.max(MIN_INSET, shape.inset - LEVEL_SPREAD * extra),
+  };
+}
+
+/** Darker or lighter version of a color, for shading faces. */
+export function shade(color: number, factor: number): number {
+  const channel = (shift: number) => Math.min(255, Math.max(0, Math.round(((color >> shift) & 0xff) * factor)));
+  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
+}
