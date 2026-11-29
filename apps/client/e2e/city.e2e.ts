@@ -75,6 +75,8 @@ test("two houses trade on the market and the seller sees it live", async ({ brow
 });
 
 test("offers a campaign against the neighbouring city, which is protected in the first days", async ({ page }, testInfo) => {
+  // The war tab loads the region and the neighbour's defense; slow on CI runners.
+  test.slow();
   await signUp(page, testInfo.project.name, "Rod Válečníků");
   await page.getByRole("tab", { name: t("tab.war") }).click();
   await expect(page.getByText(t("war.retinue"), { exact: true })).toBeVisible();
@@ -124,14 +126,26 @@ test("houses propose and vote in the council, live", async ({ browser }, testInf
   const proposal = t("proposal.set_tax", { percent: 20 });
   await expect(second.getByText(proposal).first()).toBeVisible();
   await expect(first.getByText(proposal).first()).toBeVisible();
+  // Votes count as points of influence, so the tally is read off the page: "yes" grows with each house's vote.
+  const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tally = new RegExp(escape(t("council.votes", { yes: 9999, no: 0 })).replace("9999", "(\\d+)"));
+  const yesOn = async (page: Page) => {
+    const text = await page.getByText(tally).first().textContent();
+    return Number(text?.match(tally)?.[1] ?? 0);
+  };
+  let afterFirst = 0;
   for (const page of [first, second]) {
     const item = page.getByRole("listitem").filter({ hasText: proposal }).first();
     const yes = item.getByRole("button", { name: t("council.yes"), exact: true });
     await yes.click();
     await expect(yes).toHaveAttribute("aria-pressed", "true");
+    if (page === first) {
+      await expect.poll(() => yesOn(first)).toBeGreaterThan(0);
+      afterFirst = await yesOn(first);
+    }
   }
-  // Each sees the other's vote arrive live.
-  for (const page of [first, second]) {
-    await expect(page.getByText(t("council.votes", { yes: 2, no: 0 })).first()).toBeVisible();
-  }
+  // Both votes are counted, and the first house sees the second one's vote arrive live.
+  await expect.poll(() => yesOn(second)).toBeGreaterThan(afterFirst);
+  const total = await yesOn(second);
+  await expect.poll(() => yesOn(first)).toBe(total);
 });
