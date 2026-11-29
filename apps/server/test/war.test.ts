@@ -2,7 +2,7 @@ import { BALANCE, withResources, type GateSide } from "@hradby/rules";
 import type { CityView, CouncilView, HouseView, RegionView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cities, houses, plots } from "../src/db/schema.ts";
+import { cities, grudges, houses, plots } from "../src/db/schema.ts";
 import { createCity } from "../src/game/setup.ts";
 import { createTestGame, type TestGame, type TestPlayer } from "./fixtures.ts";
 
@@ -21,6 +21,9 @@ beforeEach(async () => {
   a = await game.player("Rod Útočníků");
   b = await game.player("Rod Pomocníků");
   d = await game.player("Rod Obránců", targetCityId);
+  // Settlements of fewer houses stay out of the war (M8): fill both cities up with houses that have no men.
+  await game.fill(game.cityId, 1);
+  await game.fill(targetCityId, BALANCE.war.minHouses - 1);
 });
 
 afterEach(async () => {
@@ -50,7 +53,11 @@ async function propose(p: TestPlayer, action: Record<string, unknown>): Promise<
   return response.json().id;
 }
 
-const vote = (p: TestPlayer, id: string) => p.request("POST", `/api/council/proposals/${id}/vote`, { choice: "yes" });
+/** The player votes yes, after the houses without players in its city (fillers) do, so it closes the vote. */
+async function vote(p: TestPlayer, id: string) {
+  await game.fillersVote(p.house.cityId, id);
+  return p.request("POST", `/api/council/proposals/${id}/vote`, { choice: "yes" });
+}
 const pledge = (p: TestPlayer, campaignId: string, men: number) =>
   p.request("POST", `/api/war/campaigns/${campaignId}/contribution`, { men });
 
@@ -263,6 +270,21 @@ describe("sieges", () => {
     });
   });
 
+  it("an exile who marches against the city that drove it out is avenged when it gives in", async () => {
+    await game.db
+      .insert(grudges)
+      .values({ worldId: game.worldId, houseId: a.house.id, cityId: targetCityId, since: new Date(game.clock.now()) });
+    expect((await warOf(a)).grudges).toEqual([{ city: { id: targetCityId, name: "Lipník" }, since: game.clock.now() }]);
+    expect((await warOf(a)).grudgeBonus).toBe(BALANCE.exile.grudgeBonus);
+    const campaignId = await launch();
+    await pledge(a, campaignId, 2);
+    await advance(W.musterDurationMs + MARCH);
+    const peace = await propose(d, { type: "accept_peace", campaignId });
+    await vote(d, peace);
+    await game.catchUp();
+    expect((await warOf(a)).grudges).toEqual([]);
+  });
+
   it("a vassal that defeats its overlord is free again", async () => {
     await game.db.update(cities).set({ overlordCityId: game.cityId, vassalSince: new Date(game.clock.now()) }).where(eq(cities.id, targetCityId));
     // Nobody in the overlord's city is at home to defend it.
@@ -284,7 +306,7 @@ describe("joining", () => {
   it("lists the world's cities and joins the chosen one", async () => {
     const list = await get<{ id: string; houseCount: number }[]>(a, "/api/world/cities");
     expect(list.map((c) => c.id)).toEqual([game.cityId, targetCityId]);
-    expect(list.map((c) => c.houseCount)).toEqual([2, 1]);
+    expect(list.map((c) => c.houseCount)).toEqual([3, BALANCE.war.minHouses]);
     const e = await game.player("Rod Nových", targetCityId);
     expect(e.house.cityId).toBe(targetCityId);
   });

@@ -10,6 +10,8 @@ import type {
   HouseView,
   InfluenceView,
   JoinRequest,
+  LoanRequest,
+  LoansView,
   MarketView,
   MeView,
   OrderPlacedView,
@@ -86,6 +88,12 @@ export const api = {
     request<{ takenOver: boolean }>(`/api/shares/offers/${offerId}/accept`, send("POST", { count })),
   withdrawOffer: (offerId: string) => request<{ ok: true }>(`/api/shares/offers/${offerId}`, send("DELETE")),
   declareLord: () => request<{ ok: true }>("/api/lord", send("POST")),
+
+  loans: () => request<LoansView>("/api/loans"),
+  requestLoan: (body: LoanRequest) => request<{ id: string }>("/api/loans", send("POST", body)),
+  fundLoan: (loanId: string) => request<{ dueAt: number }>(`/api/loans/${loanId}/fund`, send("POST")),
+  repayLoan: (loanId: string) => request<{ ok: true }>(`/api/loans/${loanId}/repay`, send("POST")),
+  withdrawLoan: (loanId: string) => request<{ ok: true }>(`/api/loans/${loanId}/withdraw`, send("POST")),
 
   war: () => request<WarView>("/api/war"),
   siege: (campaignId: string) => request<SiegeView>(`/api/war/sieges/${campaignId}`),

@@ -4,6 +4,7 @@ import type {
   DefenseRequest,
   HouseView,
   LiveMessage,
+  LoanRequest,
   LiveTopic,
   OrderPlacedView,
   OrderRequest,
@@ -21,6 +22,7 @@ import {
   councilAtom,
   houseAtom,
   influenceAtom,
+  loansAtom,
   marketAtom,
   meAtom,
   receiveHouseAtom,
@@ -94,8 +96,10 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   const setRegion = useSetAtom(regionAtom);
   const setSeason = useSetAtom(seasonAtom);
   const setInfluence = useSetAtom(influenceAtom);
+  const setLoans = useSetAtom(loansAtom);
   const setMe = useSetAtom(meAtom);
   const house = useAtomValue(houseAtom);
+  const city = useAtomValue(cityAtom);
   const [state, setState] = useState<LoadState>("loading");
   const [attempt, setAttempt] = useState(0);
 
@@ -111,9 +115,10 @@ export function useGameData(): { state: LoadState; reload: () => void } {
         topics.includes("region") && api.region().then(setRegion),
         topics.includes("season") && api.season().then(setSeason),
         topics.includes("influence") && api.influence().then(setInfluence),
+        topics.includes("loans") && api.loans().then(setLoans),
       ]);
     },
-    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar, setRegion, setSeason, setInfluence],
+    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar, setRegion, setSeason, setInfluence, setLoans],
   );
 
   const refreshRef = useRef(refresh);
@@ -126,7 +131,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let failures = 0;
-    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war", "region", "season", "influence"];
+    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war", "region", "season", "influence", "loans"];
 
     refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
@@ -181,6 +186,13 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     setAttempt((n) => n + 1);
   }, []);
 
+  // An exiled house (M8) wakes up in its camp: asking who it is again starts the game afresh in the camp (the
+  // game is keyed by the house's city), with everything loaded anew and the socket listening to the camp.
+  const movedTo = house && city && house.cityId !== city.id ? house.cityId : null;
+  useEffect(() => {
+    if (movedTo !== null) void api.me().then(setMe, () => {});
+  }, [movedTo, setMe]);
+
   return { state, reload };
 }
 
@@ -199,6 +211,7 @@ export function useActions() {
   const setWar = useSetAtom(warAtom);
   const setReplay = useSetAtom(replayAtom);
   const setInfluence = useSetAtom(influenceAtom);
+  const setLoans = useSetAtom(loansAtom);
   const setError = useSetAtom(actionErrorAtom);
   const [pending, setPending] = useState(false);
 
@@ -234,8 +247,19 @@ export function useActions() {
     setCouncil(council);
   };
 
+  // A loan moves silver between two houses.
+  const afterLoan = async () => {
+    const [loans, house] = await Promise.all([api.loans(), api.house()]);
+    setLoans(loans);
+    setHouse(house);
+  };
+
   return {
     pending,
+    requestLoan: (body: LoanRequest) => run(() => api.requestLoan(body), afterLoan),
+    fundLoan: (loanId: string) => run(() => api.fundLoan(loanId), afterLoan),
+    repayLoan: (loanId: string) => run(() => api.repayLoan(loanId), afterLoan),
+    withdrawLoan: (loanId: string) => run(() => api.withdrawLoan(loanId), afterLoan),
     buyShares: (body: ShareTradeRequest) => run(() => api.buyShares(body), afterShares),
     sellShares: (body: ShareTradeRequest) => run(() => api.sellShares(body), afterShares),
     offerShares: (body: ShareOfferRequest) => run(() => api.offerShares(body), afterShares),

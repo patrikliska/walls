@@ -7,6 +7,8 @@ import { treasuryAtom } from "../state.ts";
 import { project, useServerNow } from "../useNow.ts";
 import { SeasonCard } from "./RegionPanel.tsx";
 import { Card } from "./ui.tsx";
+import { armsOf } from "../heraldry.ts";
+import { ArmsShield } from "./Arms.tsx";
 
 export function TreasuryCard() {
   const treasury = useAtomValue(treasuryAtom);
@@ -38,9 +40,20 @@ export function TreasuryCard() {
   );
 }
 
+export function CampCard({ city }: { city: CityView }) {
+  if (!city.camp) return null;
+  return (
+    <Card className="border-own/40">
+      <h2 className="text-lg font-semibold">{t("camp.title")}</h2>
+      <p className="text-sm">{city.camp.from ? t("camp.from", { city: city.camp.from.name }) : t("camp.fromNone")}</p>
+    </Card>
+  );
+}
+
 export function CityPanel({ city, house }: { city: CityView; house: HouseView }) {
   return (
     <>
+      <CampCard city={city} />
       <SeasonCard />
       <TreasuryCard />
       <Card>
@@ -53,7 +66,8 @@ export function CityPanel({ city, house }: { city: CityView; house: HouseView })
         <ul className="flex flex-col gap-1">
           {city.houses.map((h) => (
             <li key={h.id} className="flex justify-between gap-2 text-sm">
-              <span className={h.id === house.id ? "font-semibold text-own" : ""}>
+              <span className={`flex items-center gap-1.5 ${h.id === house.id ? "font-semibold text-own" : ""}`}>
+                <ArmsShield arms={armsOf(h.id, h.id === house.id ? "own" : "other")} />
                 {h.name}
                 {h.id === house.id && ` (${t("city.you")})`}
               </span>

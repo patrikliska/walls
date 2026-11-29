@@ -17,7 +17,7 @@ import {
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { DbOrTx } from "../db/client.ts";
-import { buildings, houses, npcHouses, plots, shareHoldings } from "../db/schema.ts";
+import { buildings, cities, houses, npcHouses, plots, shareHoldings } from "../db/schema.ts";
 
 export type NpcRow = typeof npcHouses.$inferSelect;
 
@@ -28,6 +28,9 @@ export type NpcRow = typeof npcHouses.$inferSelect;
 export async function ensureNpcHouses(db: DbOrTx, worldId: string, cityId: string, now: number): Promise<void> {
   const [existing] = await db.select({ id: npcHouses.id }).from(npcHouses).where(eq(npcHouses.cityId, cityId)).limit(1);
   if (existing) return;
+  // Camps of exiles (M8) have none, also once they have grown into cities.
+  const [city] = await db.select({ campOf: cities.campOfCityId }).from(cities).where(eq(cities.id, cityId));
+  if (!city || city.campOf !== null) return;
   const cityPlots = await db.select().from(plots).where(eq(plots.cityId, cityId));
   const built = new Set(
     (await db.select({ plotId: buildings.plotId }).from(buildings).where(eq(buildings.cityId, cityId))).map((b) => b.plotId),

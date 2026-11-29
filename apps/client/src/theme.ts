@@ -25,10 +25,21 @@ export const colors = {
   forest: 0x3f6b2c,
 } as const;
 
+/**
+ * The map coloured by domains (M8): the own house keeps its red and the city its blue (from `colors`); NPC houses
+ * are grey and other houses take these in turn, muted and none of them red or blue.
+ */
+export const domainColors = {
+  npc: 0x8e918b,
+  houses: [0xc9a227, 0x5b8c3a, 0x7a5c99, 0x3f8f8a, 0xd0782a, 0x8a6a4f, 0xb5607a, 0x8c8f3a],
+} as const;
+
 /** Placeholder colors of the regional map (SVG); the UI tokens come from CSS variables. */
 export const regionColors = {
   ground: "#e4e8dc",
   site: "#9aa293",
   city: "#8a6a4f",
   tower: "#6e6a61",
+  /** A city's outline while its walls are a wooden palisade (M8). */
+  palisade: "#7a5530",
 } as const;

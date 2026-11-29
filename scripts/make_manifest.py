@@ -187,6 +187,40 @@ for level, text in WALL_LEVELS.items():
         "size": {"width": 1536, "height": 1024}, "path": f"assets/art/map/wall-{level}.png",
         "trim": True, "maxSize": 512, "referencePath": f"assets/reference/gates/gate-{level}.png", "referenceNote": WALL_NOTE, "align": "wall-tile",
     })
+# Level 1 of the fortifications (M8): every city starts without walls and raises a wooden palisade first, with
+# wooden gates and watchtowers; stone comes from level 2. The palisade follows its gate like the stone walls do.
+PALISADE_WOOD = "of thick logs of warm brown wood, bound with rope, no stone"
+assets.append({
+    "id": "gate-palisade", "type": "gate",
+    "prompt": "\n".join([SPRITE_FRAME, GATE_FRAME,
+        "A simple wooden gate of a frontier settlement: two square wooden watchtowers on log stilts with small plank "
+        "platforms and low pointed shingle roofs, flanking a heavy double gate of vertical logs with iron bands, "
+        "everything " + PALISADE_WOOD + "."]),
+    "size": {"width": 1024, "height": 1024}, "path": "assets/art/map/gate-palisade.png", "trim": True, "maxSize": 768,
+    "referencePath": CONCEPT, "referenceNote": CONCEPT_NOTE,
+})
+assets.append({
+    "id": "tower-palisade", "type": "tower",
+    "prompt": "\n".join([SPRITE_FRAME,
+        "A single wooden corner watchtower of a palisade, no wall attached: a square tower of logs on four log stilts "
+        "with a small plank platform, a low railing and a low pointed shingle roof, " + PALISADE_WOOD + "."]),
+    "size": {"width": 1024, "height": 1024}, "path": "assets/art/map/tower-palisade.png", "trim": True, "maxSize": 384,
+    "referencePath": CONCEPT, "referenceNote": CONCEPT_NOTE,
+})
+assets.append({
+    "id": "wall-palisade", "type": "wall",
+    "prompt": "\n".join([SPRITE_FRAME,
+        "One long straight section of a wooden palisade, about three times as long as it is tall, running diagonally "
+        "from the upper left to the lower right of the image along the isometric axis: a single row of upright logs "
+        "all the same thickness and height, each with a sharpened pointed top, evenly spaced along the whole length, "
+        "bound together by two horizontal ropes, both ends cut off flat and straight, the long face towards the "
+        "viewer at the lower left. No towers, no gate, no ground under it."]),
+    "size": {"width": 1536, "height": 1024}, "path": "assets/art/map/wall-palisade.png",
+    "trim": True, "maxSize": 512, "referencePath": "assets/art/map/gate-palisade.png",
+    "referenceNote": "Match the logs of the reference gate exactly: the same wood, color, log thickness, pointed tops, "
+        "ropes, lighting and isometric angle. Draw only the palisade section described, no gate and no towers.",
+    "align": "wall-tile",
+})
 DECOR = {
     "tree-1": "a round leafy deciduous tree with a chunky cartoon crown of bright fresh green and a short brown trunk",
     "tree-2": "a large broad leafy deciduous tree with a lumpy round crown in a slightly deeper green",

@@ -4,6 +4,8 @@ import {
   everyoneVoted,
   fortificationCost,
   fortificationTime,
+  gatesWithWalls,
+  validateFortification,
   payFromTreasury,
   quorumFor,
   sharedBuildingCost,
@@ -62,6 +64,20 @@ describe("council rules", () => {
     expect(sharedBuildingCost("granary", 2).wood).toBeGreaterThan(sharedBuildingCost("granary", 1).wood);
     expect(fortificationCost("walls", 2).stone).toBe(BALANCE.fortifications.walls.cost.stone);
     expect(fortificationTime("north", 3)).toBeGreaterThan(fortificationTime("north", 2));
+  });
+
+  it("starts every city without walls: a wooden palisade with its gates first, stone after (M8)", () => {
+    expect(BALANCE.fortifications.startLevel).toBe(0);
+    expect(fortificationCost("walls", 1)).toEqual(withResources(BALANCE.fortifications.palisade.cost));
+    expect(fortificationTime("walls", 1)).toBe(BALANCE.fortifications.palisade.buildTimeMs);
+    // Gates come with the palisade; on their own they are raised only once there are walls.
+    expect(validateFortification("north", 0, 0)).toBe("no_walls");
+    expect(validateFortification("walls", 0, 0)).toBeNull();
+    expect(validateFortification("north", 1, 1)).toBeNull();
+    expect(validateFortification("walls", 5, BALANCE.fortifications.maxLevel)).toBe("max_level");
+    const gates = { north: 0, east: 0, south: 0, west: 2 };
+    expect(gatesWithWalls(gates, 0)).toEqual(gates);
+    expect(gatesWithWalls(gates, 1)).toEqual({ north: 1, east: 1, south: 1, west: 2 });
   });
 
   it("pays from the treasury only what it has", () => {

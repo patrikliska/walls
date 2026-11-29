@@ -74,7 +74,11 @@ export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
     if (!found) return reply;
     const rows = await listCities(ctx.db, found.worldId);
     return reply.send(
-      rows.map(({ site: _site, ...c }) => ({ ...c, maxHouses: BALANCE.city.maxHouses })) satisfies WorldCityView[],
+      rows.map(({ site: _site, campOf, ...c }) => ({
+        ...c,
+        maxHouses: BALANCE.city.maxHouses,
+        camp: campOf !== null,
+      })) satisfies WorldCityView[],
     );
   });
 

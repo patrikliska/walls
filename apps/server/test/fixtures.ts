@@ -7,13 +7,18 @@ import type { Clock } from "../src/clock.ts";
 import { createDb, type Db } from "../src/db/client.ts";
 import { processDueEvents } from "../src/events/queue.ts";
 import { CouncilService, councilEventHandlers } from "../src/game/council.ts";
+import { DebtService, debtEventHandlers } from "../src/game/debts.ts";
+import { exileEventHandlers } from "../src/game/exile.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
-import { createCity, createWorld } from "../src/game/setup.ts";
+import { lockCity } from "../src/game/repository.ts";
+import { createCity, createHouse, createWorld } from "../src/game/setup.ts";
 import { InfluenceService } from "../src/game/influence.ts";
 import { upkeepEventHandlers } from "../src/game/upkeep.ts";
 import { WarService, warEventHandlers } from "../src/game/war.ts";
 import { WorldService, seasonEventHandlers } from "../src/game/world.ts";
+import { houses } from "../src/db/schema.ts";
 import { LiveHub, type Change } from "../src/live/hub.ts";
+import { eq } from "drizzle-orm";
 import { testDatabaseUrl } from "./db-url.ts";
 
 export class TestClock implements Clock {
@@ -46,12 +51,15 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   const war = new WarService(db, clock, service, publish);
   const world = new WorldService(db, clock);
   const influence = new InfluenceService(db, clock, publish);
+  const debts = new DebtService(db, clock, publish);
   const handlers = {
     ...gameEventHandlers,
     ...councilEventHandlers(),
     ...warEventHandlers(),
     ...seasonEventHandlers(),
     ...upkeepEventHandlers(),
+    ...debtEventHandlers(),
+    ...exileEventHandlers(),
   };
   // The test clock does not move on its own, so catch up on each request instead of arming timers.
   const catchUp = async () => {
@@ -59,7 +67,7 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   };
   const app = await buildApp({
     logger: false,
-    game: { db, clock, service, council, war, world, influence, accounts: new Accounts(db), hub, catchUp, secureCookies: false },
+    game: { db, clock, service, council, war, world, influence, debts, accounts: new Accounts(db), hub, catchUp, secureCookies: false },
   });
 
   /** Registers a fresh user, joins the world (the given city, or the oldest with room) and returns a client. */
@@ -90,10 +98,31 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
     return { username, cookie, house: me.house, request };
   }
 
+  /** Houses without players or men, by city: they make a settlement big enough for war without changing who fights. */
+  const fillers = new Map<string, string[]>();
+  async function fill(cityId: string, count: number): Promise<string[]> {
+    for (let i = 0; i < count; i++) {
+      const id = await db.transaction(async (tx) => {
+        await lockCity(tx, cityId);
+        const houseId = await createHouse(tx, cityId, `Rod Sedláků ${(fillers.get(cityId)?.length ?? 0) + 1}`, clock.now());
+        await tx.update(houses).set({ retinue: 0 }).where(eq(houses.id, houseId));
+        return houseId;
+      });
+      fillers.set(cityId, [...(fillers.get(cityId) ?? []), id]);
+    }
+    return fillers.get(cityId) ?? [];
+  }
+  /** The filler houses of a city vote yes on a proposal. */
+  async function fillersVote(cityId: string, proposalId: string) {
+    for (const id of fillers.get(cityId) ?? []) await council.vote(id, proposalId, "yes");
+  }
+
   return {
     db,
     clock,
     worldId,
+    fill,
+    fillersVote,
     cityId,
     hub,
     published,

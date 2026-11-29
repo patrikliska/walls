@@ -63,6 +63,8 @@ export const MOAT = {
   cells: 3,
   tint: 0xeef1e2,
 };
+/** The moat is dug once the walls reach this level (M8: a palisade at 1, the first stone at 2, the moat with 3). */
+export const MOAT_FROM = 3;
 /** Buildings and decor on the plots just outside the walls move this far away from the moat and shrink to `scale`. */
 export const MOAT_CLEARANCE = { push: 0.3, scale: 0.75 };
 /**
@@ -71,14 +73,46 @@ export const MOAT_CLEARANCE = { push: 0.3, scale: 0.75 };
  */
 export const BRIDGE = { half: 0.42, from: 0.1, beyond: 0.16 };
 /**
- * Building sprites: width in cell widths at level 1, growing by `growth` per level; the bottom of the image
- * stands this far (`margin`, in cells) inside the plot's front corner. Tuned by eye against the generated images.
+ * Building sprites grow with their level: from a cottage `small` cells wide at level 1, with a yard all round it,
+ * to `full` cells at the top level, which fills the plot. An image is drawn as wide as the square it stands on
+ * (an isometric square of side s is s cells wide on screen), so the width is also the side of its footprint.
+ * The footprint is centred on the plot, moved `back` cells towards the plot's far corner so more of the yard
+ * shows in front. Shared city buildings stand `shared` times bigger, as the town's landmarks, but never wider
+ * than `max`. A building site is `site` cells wide.
  */
-export const BUILDING_SPRITE = { width: 0.8, growth: 0.02, margin: 0.12, shared: 1.15 };
-// growth stays small: the higher-level images are bigger buildings already, and plots must keep some yard.
-// shared: shared city buildings stand this much bigger, so the town's own landmarks read from afar.
-/** The yard under a building: a soft patch of trodden earth on its plot, inset this much. */
-export const BUILDING_YARD = { inset: 0.1, color: 0xb59a68, alpha: 0.55 };
+export const BUILDING_SPRITE = { small: 0.5, full: 0.88, back: 0.03, shared: 1.12, max: 1, site: 0.6 };
+
+/** A building sprite's width in cells (also the side of its footprint) at `level` of `maxLevel`. */
+export function buildingWidth(level: number, maxLevel: number, shared = false): number {
+  const t = maxLevel > 1 ? (Math.min(Math.max(level, 1), maxLevel) - 1) / (maxLevel - 1) : 1;
+  const width = BUILDING_SPRITE.small + (BUILDING_SPRITE.full - BUILDING_SPRITE.small) * t;
+  return shared ? Math.min(BUILDING_SPRITE.max, width * BUILDING_SPRITE.shared) : width;
+}
+
+/**
+ * The front corner of a footprint `width` cells wide centred on a plot, as an offset in cells from the plot's
+ * back corner along both axes: where the bottom of the image stands.
+ */
+export function buildingFoot(width: number): number {
+  // Moved back only as far as the footprint stays on the plot.
+  return Math.min(1, Math.max(width, 0.5 - BUILDING_SPRITE.back + width / 2));
+}
+
+/**
+ * The yard under a building: a soft patch of trodden earth on its plot, `size` of a cell across. Buildings up to
+ * level `gardenUpTo` also get a bush or flowers in the yard's side corners, where the building leaves room.
+ */
+export const BUILDING_YARD = { size: 1.0, color: 0xb59a68, alpha: 0.55, gardenUpTo: 3 };
+/**
+ * Estates (M8): neighbouring plots of one house share one yard of trodden earth (`yard`) and one banner with the
+ * house's arms (`banner`: a pole `pole` map units tall standing `inset` cells inside the front corner of the
+ * estate's front plot, a cloth `width` units wide and `cloth` tall with a pointed tail `tail` of its height).
+ */
+export const ESTATE_LOOK = {
+  yard: 0xb59a68,
+  yardAlpha: 0.55,
+  banner: { pole: 1.05, width: 0.34, cloth: 0.4, tail: 0.3, inset: 0.12 },
+};
 /** Scenery sprites: width in cell widths at scale 1; trees about as big as a house, as in the concept art. */
 export const DECOR_WIDTH: Record<string, number> = {
   tree: 0.95,
@@ -107,6 +141,8 @@ export const ROAD_WIDTH = 1.2;
  * the towers and gates at their ends, so no cut end shows. Tuned by eye against the generated images.
  */
 export const WALL_TILE = { height: 1.45, growth: 0.06, stretch: 1.35, pad: 2, front: 0.12, overhang: 0.45, intoGate: 0.45 };
+/** The palisade (fortification level 1, M8) repeats its own tile at this height instead, as tall as its gate's logs. */
+export const PALISADE_TILE = { height: 0.78, stretch: 1.1 };
 /**
  * Gatehouses: the fronts of their two towers span `span` cells along the wall, centred on the road, and stand
  * `front` cells beyond the wall's middle line, in front of the wall's face. Where exactly the towers stand in

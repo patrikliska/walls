@@ -147,12 +147,45 @@ export function RegionMap({ region, selectedCityId = null, onSelectCity, selecte
             <circle cx={c.x} cy={c.y} r={5} fill="transparent" />
             {isProtected && <circle cx={c.x} cy={c.y} r={4} fill="none" stroke="var(--color-shared)" strokeWidth={0.35} strokeDasharray="1 0.6" />}
             {selected && <circle cx={c.x} cy={c.y} r={4.6} fill="none" stroke="var(--color-text)" strokeWidth={0.5} />}
-            {/* A walled square with four towers. */}
-            <rect x={c.x - half} y={c.y - half} width={CITY_SIZE} height={CITY_SIZE} fill={fill} stroke="var(--color-text)" strokeWidth={0.3} rx={0.4} />
-            {[-1, 1].flatMap((dx) =>
-              [-1, 1].map((dy) => (
-                <rect key={`${dx},${dy}`} x={c.x + dx * half - 0.7} y={c.y + dy * half - 0.7} width={1.4} height={1.4} fill={regionColors.tower} />
-              )),
+            {c.walls < 1 ? (
+              /* No walls yet: a cluster of houses in the open. */
+              <g aria-hidden="true">
+                {[
+                  [-1.3, 0.6],
+                  [1.2, 0.8],
+                  [0, -0.9],
+                ].map(([dx = 0, dy = 0]) => (
+                  <path
+                    key={`${dx},${dy}`}
+                    d={`M ${c.x + dx - 1} ${c.y + dy + 0.8} V ${c.y + dy - 0.2} L ${c.x + dx} ${c.y + dy - 1.1} L ${c.x + dx + 1} ${c.y + dy - 0.2} V ${c.y + dy + 0.8} Z`}
+                    fill={fill}
+                    stroke="var(--color-text)"
+                    strokeWidth={0.25}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              </g>
+            ) : (
+              <>
+                {/* A walled square: a wooden palisade at level 1, stone with four towers from level 2. */}
+                <rect
+                  x={c.x - half}
+                  y={c.y - half}
+                  width={CITY_SIZE}
+                  height={CITY_SIZE}
+                  fill={fill}
+                  stroke={c.walls < 2 ? regionColors.palisade : "var(--color-text)"}
+                  strokeWidth={c.walls < 2 ? 0.55 : 0.3}
+                  strokeDasharray={c.walls < 2 ? "0.5 0.25" : undefined}
+                  rx={0.4}
+                />
+                {c.walls >= 2 &&
+                  [-1, 1].flatMap((dx) =>
+                    [-1, 1].map((dy) => (
+                      <rect key={`${dx},${dy}`} x={c.x + dx * half - 0.7} y={c.y + dy * half - 0.7} width={1.4} height={1.4} fill={regionColors.tower} />
+                    )),
+                  )}
+              </>
             )}
             <text x={c.x} y={c.y + half + 3} textAnchor="middle" fontSize={2.4} fill="var(--color-text)" fontWeight={mine ? 700 : 500}>
               {c.name}

@@ -2514,6 +2514,49 @@
       "align": "wall-tile"
     },
     {
+      "id": "gate-palisade",
+      "type": "gate",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA city gatehouse standing alone, its two towers side by side along a line from the upper left to the lower right of the image, with no wall attached on either side: the gatehouse ends at the outer faces of its towers. The gate passage faces the viewer at the lower left and runs through to the upper right.\nA simple wooden gate of a frontier settlement: two square wooden watchtowers on log stilts with small plank platforms and low pointed shingle roofs, flanking a heavy double gate of vertical logs with iron bands, everything of thick logs of warm brown wood, bound with rope, no stone.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "assets/art/map/gate-palisade.png",
+      "trim": true,
+      "maxSize": 768,
+      "referencePath": "assets/reference/concept-valley.png",
+      "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
+    },
+    {
+      "id": "tower-palisade",
+      "type": "tower",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nA single wooden corner watchtower of a palisade, no wall attached: a square tower of logs on four log stilts with a small plank platform, a low railing and a low pointed shingle roof, of thick logs of warm brown wood, bound with rope, no stone.",
+      "size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "path": "assets/art/map/tower-palisade.png",
+      "trim": true,
+      "maxSize": 384,
+      "referencePath": "assets/reference/concept-valley.png",
+      "referenceNote": "The reference image is concept art of the whole game: match its art style, rendering, palette, saturation, lighting and isometric angle exactly, but draw only the single object described above, isolated, not a scene."
+    },
+    {
+      "id": "wall-palisade",
+      "type": "wall",
+      "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around.\nOne long straight section of a wooden palisade, about three times as long as it is tall, running diagonally from the upper left to the lower right of the image along the isometric axis: a single row of upright logs all the same thickness and height, each with a sharpened pointed top, evenly spaced along the whole length, bound together by two horizontal ropes, both ends cut off flat and straight, the long face towards the viewer at the lower left. No towers, no gate, no ground under it.",
+      "size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "path": "assets/art/map/wall-palisade.png",
+      "trim": true,
+      "maxSize": 512,
+      "referencePath": "assets/art/map/gate-palisade.png",
+      "referenceNote": "Match the logs of the reference gate exactly: the same wood, color, log thickness, pointed tops, ropes, lighting and isometric angle. Draw only the palisade section described, no gate and no towers.",
+      "align": "wall-tile"
+    },
+    {
       "id": "decor-tree-1",
       "type": "decor",
       "prompt": "Isometric game sprite, classic 2:1 isometric angle seen from the south-east, standing alone with no ground plot and no grass under it, transparent background all around. A single a round leafy deciduous tree with a chunky cartoon crown of bright fresh green and a short brown trunk.",

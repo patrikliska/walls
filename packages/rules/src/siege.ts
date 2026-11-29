@@ -25,6 +25,12 @@ export interface SiegeInput {
   /** Sum of the barracks levels of each city. */
   attackerBarracks: number;
   defenderBarracks: number;
+  /**
+   * Extra strength of each side from a grudge (M8, see grudgeMorale): 0.1 makes its men fight 10 % stronger.
+   * Missing means none.
+   */
+  attackerMorale?: number;
+  defenderMorale?: number;
   wallsLevel: number;
   /** Level of the attacked gate. */
   gateLevel: number;
@@ -115,8 +121,8 @@ export function simulateSiege(input: SiegeInput): SiegeResult {
   const defenders: Group[] = input.defenders.filter((d) => d.men > 0).map((d) => ({ ...d }));
   const attackerLosses: Record<string, number> = {};
   const defenderLosses: Record<string, number> = {};
-  const attackMult = 1 + w.barracksBonusPerLevel * input.attackerBarracks;
-  const defenseMult = 1 + w.barracksBonusPerLevel * input.defenderBarracks;
+  const attackMult = (1 + w.barracksBonusPerLevel * input.attackerBarracks) * (1 + (input.attackerMorale ?? 0));
+  const defenseMult = (1 + w.barracksBonusPerLevel * input.defenderBarracks) * (1 + (input.defenderMorale ?? 0));
   const wallMult = 1 + w.wallBonusPerLevel * input.wallsLevel;
 
   const initialAttackers = sum(attackers);

@@ -3,6 +3,7 @@ import type {
   CouncilView,
   HouseView,
   InfluenceView,
+  LoansView,
   MarketView,
   MeView,
   RegionView,
@@ -23,6 +24,7 @@ export const treasuryAtom = atom<TreasuryView | null>(null);
 export const marketAtom = atom<MarketView | null>(null);
 export const councilAtom = atom<CouncilView | null>(null);
 export const influenceAtom = atom<InfluenceView | null>(null);
+export const loansAtom = atom<LoansView | null>(null);
 export const warAtom = atom<WarView | null>(null);
 export const regionAtom = atom<RegionView | null>(null);
 export const seasonAtom = atom<SeasonView | null>(null);
@@ -53,7 +55,7 @@ export const selectedPlotIdAtom = atom<string | null>(null);
 /** Last action error to show, as a translation key. */
 export const actionErrorAtom = atom<MessageKey | null>(null);
 
-export type PanelTab = "district" | "market" | "influence" | "city" | "war";
+export type PanelTab = "district" | "market" | "loans" | "influence" | "city" | "war";
 export const panelTabAtom = atom<PanelTab>("district");
 
 /** Clears everything that belongs to a signed-in player. */
@@ -64,6 +66,7 @@ export const resetGameAtom = atom(null, (_get, set) => {
   set(marketAtom, null);
   set(councilAtom, null);
   set(influenceAtom, null);
+  set(loansAtom, null);
   set(warAtom, null);
   set(regionAtom, null);
   set(seasonAtom, null);

@@ -23,6 +23,8 @@ import {
   treasuryView,
   warView,
   influenceView,
+  loansView,
+  HOME_PLOT,
   NPC_ID,
 } from "./fixtures.ts";
 
@@ -49,9 +51,10 @@ function routes(url: string): Reply {
   if (url === "/api/council") return { status: 200, body: councilView() };
   if (url === "/api/war") return { status: 200, body: warView() };
   if (url === "/api/influence") return { status: 200, body: influenceView() };
+  if (url === "/api/loans") return { status: 200, body: loansView() };
   if (url === "/api/world/region") return { status: 200, body: regionView() };
   if (url === "/api/world/season") return { status: 200, body: seasonView() };
-  if (url === "/api/world/cities") return { status: 200, body: [{ id: "city", name: "Vranov", houseCount: 2, maxHouses: 50 }] };
+  if (url === "/api/world/cities") return { status: 200, body: [{ id: "city", name: "Vranov", houseCount: 2, maxHouses: 50, camp: false }] };
   return { status: 404, body: { error: "not_found" } };
 }
 
@@ -259,6 +262,82 @@ describe("council", () => {
     await waitFor(() =>
       expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "set_tax", rate: 0.1 }),
     );
+  });
+});
+
+describe("debts", () => {
+  const request = {
+    id: "loan-1",
+    borrower: { id: "other", name: "Rod Sousedů" },
+    lender: null,
+    amount: 50,
+    repay: 60,
+    termDays: 2,
+    status: "open" as const,
+    createdAt: Date.now(),
+    fundedAt: null,
+    dueAt: null,
+    closedAt: null,
+    collateral: [{ plotId: "x", x: 9, y: 9, kind: "city" as const, building: { type: "mill" as const, level: 2 } }],
+    value: 420,
+  };
+
+  it("asks for a loan with a pledged plot and lends to another house", async () => {
+    override = (url) => {
+      if (url === "/api/loans") return { status: 200, body: loansView({ requests: [request] }) };
+      if (url === "/api/loans/loan-1/fund") return { status: 200, body: { dueAt: Date.now() } };
+      return undefined;
+    };
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.loans") }));
+    expect(await screen.findByText(t("loan.asks", { house: "Rod Sousedů" }))).toBeTruthy();
+    expect(screen.getByText(t("loan.collateral", { plots: t("loan.collateralBuilding", { building: t("building.mill"), level: 2 }), value: "420" }))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("loan.lend", { silver: "50" }) }));
+    await waitFor(() => expect(calls.some((c) => c.url === "/api/loans/loan-1/fund" && c.method === "POST")).toBe(true));
+
+    override = (url, init) =>
+      url === "/api/loans" && init?.method === "POST" ? { status: 200, body: { id: "mine" } } : undefined;
+    fireEvent.change(screen.getByLabelText(t("loan.amount")), { target: { value: "100" } });
+    fireEvent.change(screen.getByLabelText(t("loan.repay")), { target: { value: "130" } });
+    fireEvent.change(screen.getByLabelText(t("loan.days")), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: t("loan.collateralBuilding", { building: t("building.home"), level: 1 }) }));
+    fireEvent.click(screen.getByRole("button", { name: t("loan.ask") }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.url === "/api/loans" && c.method === "POST")?.body).toEqual({
+        amount: 100,
+        repay: 130,
+        termDays: 4,
+        plotIds: [HOME_PLOT],
+      }),
+    );
+  });
+});
+
+describe("exile", () => {
+  it("proposes to drive another house out of the city", async () => {
+    override = (url) => (url === "/api/council/proposals" ? { status: 200, body: { id: "new" } } : undefined);
+    renderApp();
+    fireEvent.click(await screen.findByRole("button", { name: t("council.new") }));
+    fireEvent.change(screen.getByLabelText(t("council.type")), { target: { value: "exile" } });
+    expect(screen.getByText(t("council.exileHint"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: t("council.submit") }));
+    await waitFor(() => expect(calls.find((c) => c.url === "/api/council/proposals")?.body).toEqual({ type: "exile", houseId: "other" }));
+  });
+
+  it("shows the camp and the grudge after an exile", async () => {
+    override = (url) => {
+      if (url === "/api/city") return { status: 200, body: cityView({ name: "Tábor Vydrů", camp: { from: { id: "old", name: "Vranov" } } }) };
+      if (url === "/api/war") return { status: 200, body: warView({ outOfWar: true, grudges: [{ city: { id: "old", name: "Vranov" }, since: 0 }] }) };
+      return undefined;
+    };
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.city") }));
+    expect(await screen.findByText(t("camp.from", { city: "Vranov" }))).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: t("tab.war") }));
+    expect(await screen.findByText(t("war.grudgeLine", { city: "Vranov" }))).toBeTruthy();
+    expect(screen.getByText(t("war.outOfWar", { count: 3 }))).toBeTruthy();
+    // A camp leads no campaigns.
+    expect(screen.queryByRole("button", { name: t("war.propose") })).toBeNull();
   });
 });
 

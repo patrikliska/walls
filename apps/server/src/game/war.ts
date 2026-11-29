@@ -5,6 +5,7 @@ import {
   credit,
   dismiss,
   generateCityLayout,
+  canWage,
   isProtected,
   mapDistance,
   marchDuration,
@@ -42,6 +43,7 @@ import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
 import { flushTreasury, loadHousesLocked, lockCities, lockCity, saveHouse, type CityRow } from "./repository.ts";
 import { lockHouse, toHouseView, type GameService, type ServiceResult } from "./service.ts";
+import { avenge, grudgesOf, sideMorale } from "./exile.ts";
 import { areAllies } from "./world.ts";
 
 export const CAMPAIGN_DEPART = "campaign_depart";
@@ -121,6 +123,11 @@ export async function isUnderSiege(db: DbOrTx, cityId: string): Promise<boolean>
   return !!row;
 }
 
+async function houseCount(db: DbOrTx, cityId: string): Promise<number> {
+  const rows = await db.select({ id: houses.id }).from(houses).where(eq(houses.cityId, cityId));
+  return rows.length;
+}
+
 async function contributionsOf(db: DbOrTx, campaignId: string) {
   return db
     .select()
@@ -138,8 +145,11 @@ export async function validateCampaign(
   now: number,
 ): Promise<CouncilError | "not_found" | null> {
   if (action.targetCityId === city.id) return "same_city";
+  // Settlements of too few houses stay out of the war (M8).
+  if (!canWage(await houseCount(tx, city.id))) return "too_few_houses";
   const [target] = await tx.select().from(cities).where(eq(cities.id, action.targetCityId));
   if (!target || target.worldId !== city.worldId) return "not_found";
+  if (!canWage(await houseCount(tx, target.id))) return "target_too_small";
   if (target.overlordCityId === city.id) return "target_is_vassal";
   if (await areAllies(tx, city.id, target.id)) return "target_is_ally";
   if (isProtected(target.foundedAt?.getTime() ?? null, now, await lastSiegeAt(tx, target.id))) return "target_protected";
@@ -342,12 +352,17 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
         })),
       );
 
+      const attackers = contributions.map((c) => ({ houseId: c.houseId, men: c.men }));
+      const defenders = defenderRows.map((h) => ({ houseId: h.id, men: h.retinue, post: h.defensePost, sortie: h.sortie }));
       const result = simulateSiege({
         seed: campaign.seed,
-        attackers: contributions.map((c) => ({ houseId: c.houseId, men: c.men })),
-        defenders: defenderRows.map((h) => ({ houseId: h.id, men: h.retinue, post: h.defensePost, sortie: h.sortie })),
+        attackers,
+        defenders,
         attackerBarracks: await sharedLevels(tx, attackerCity.id, "barracks"),
         defenderBarracks: await sharedLevels(tx, target.id, "barracks"),
+        // Exiles fight harder against the city that drove them out (M8).
+        attackerMorale: await sideMorale(tx, target.id, attackers),
+        defenderMorale: await sideMorale(tx, attackerCity.id, defenders),
         wallsLevel: target.wallsLevel,
         gateLevel: target.gateLevels[gate],
         rural: reached.rural,
@@ -384,6 +399,12 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
         await tx.update(cities).set({ treasury: seized.left }).where(eq(cities.id, target.id));
         const tribute = await settleConquest(tx, attackerCity, target, now);
         if (tribute !== null) onScheduled(tribute);
+        await avenge(
+          tx,
+          target.id,
+          contributions.filter((c) => c.men > 0).map((c) => c.houseId),
+          now,
+        );
       }
 
       const returnsAt = now + (await marchBetween(tx, campaign.worldId, campaign.cityId, campaign.targetCityId));
@@ -427,6 +448,12 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
       if (tribute !== null) onScheduled(tribute);
       // Nobody fought: every man comes home.
       const contributions = await contributionsOf(tx, campaignId);
+      await avenge(
+        tx,
+        target.id,
+        contributions.filter((c) => c.men > 0).map((c) => c.houseId),
+        now,
+      );
       for (const c of contributions) {
         await tx
           .update(campaignContributions)
@@ -608,6 +635,8 @@ export class WarService {
 
     return {
       cityId,
+      outOfWar: !canWage(counts.filter((h) => h.cityId === cityId).length),
+      minHouses: BALANCE.war.minHouses,
       cities: worldCities
         .filter((c) => c.id !== cityId)
         .map((c) => {
@@ -619,6 +648,7 @@ export class WarService {
             distance,
             marchMs: marchDuration(distance),
             overlordCityId: c.overlordCityId,
+            outOfWar: !canWage(counts.filter((h) => h.cityId === c.id).length),
           };
         })
         .toSorted((a, b) => a.distance - b.distance || a.name.localeCompare(b.name)),
@@ -627,6 +657,8 @@ export class WarService {
       outgoing: await this.views(outgoing, houseId),
       incoming: (await this.views(incoming, houseId)).map((c) => ({ ...c, defense })),
       history: await this.views(history, houseId),
+      grudges: await grudgesOf(this.db, houseId),
+      grudgeBonus: BALANCE.exile.grudgeBonus,
     };
   }
 
