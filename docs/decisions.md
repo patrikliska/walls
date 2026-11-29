@@ -161,6 +161,10 @@ One sentence per decision not covered by CLAUDE.md.
 - The client's new Influence tab holds influence, the lord and the NPC shares; the council shows votes as points of influence.
 - The owner found the city map too crowded (buildings glued together, 2026-11-29). Agreed fix, in this order: building sprites grow with level, leaving a yard (start of M8); neighbouring plots of one house drawn as one estate (with M8's domain map); city blocks with lanes in a new layout (M9, for new worlds only, since it moves plots). A see-through building under the pointer was offered as a later help for clicking hidden buildings.
 
+## M8
+
+- Building sprites grow with their level (`buildingWidth` in the client's `map/style.ts`): a cottage half a cell wide at level 1, standing in the middle of its plot with a yard of trodden earth around it and a bush or flowers in the yard's side corners up to level 3, growing evenly to 0.88 of a cell at the top level, the size every building had before; the higher-level images are bigger buildings already, so the plot fills up only as a house invests. A building site is as big as a level-2 building. `preview.html?scene=levels` shows the same corner of the town and the plots before the west gate with every building at level 1 to 5, with plots and footprints outlined.
+
 ## Process
 
 - Context is handed over between sessions with a short note the owner pastes after `/clear`; the full state lives in CLAUDE.md (milestones), `docs/game-design.md` (rules), this file (reasoning) and the assistant's memory.

@@ -158,6 +158,34 @@ export function squareDecor(square: { x: number; y: number; w: number; h: number
   ];
 }
 
+/**
+ * Garden things in the yard of a building on plot (x, y) whose footprint is `width` cells wide, centred on the
+ * plot as in buildingFoot: a bush or flowers in the plot's left and right corners (the ones the building does
+ * not hide), only where the footprint leaves at least `room` cells between it and the decor. Never on fields.
+ */
+export function yardDecor(x: number, y: number, width: number, back: number, room = 0.08): Decor[] {
+  const out: Decor[] = [];
+  const lo = 0.5 - back - width / 2;
+  const hi = 0.5 - back + width / 2;
+  // The left corner is low x, high y; the right corner high x, low y.
+  const corners = [
+    [0.14, 0.86],
+    [0.86, 0.14],
+  ] as const;
+  corners.forEach(([cx, cy], i) => {
+    const clear = cx < lo - room || cx > hi + room || cy < lo - room || cy > hi + room;
+    if (!clear || hash(x, y, 121 + i) < 0.25) return;
+    out.push({
+      kind: pick(GARDEN, hash(x, y, 131 + i)),
+      x: x + cx,
+      y: y + cy,
+      scale: 0.75 + 0.3 * hash(x, y, 141 + i),
+      flip: hash(x, y, 151 + i) < 0.5,
+    });
+  });
+  return out;
+}
+
 /** Small things on an empty plot, more of them outside the walls than in the town. */
 export function plotDecor(x: number, y: number, rural: boolean): Decor[] {
   const chance = rural ? 0.45 : 0.12;
