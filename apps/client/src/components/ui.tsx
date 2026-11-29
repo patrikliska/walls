@@ -3,13 +3,16 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react
 import { t } from "../i18n/index.ts";
 import { actionErrorAtom } from "../state.ts";
 
+// Game buttons (M10): a raised face with a darker lip under it that sinks when pressed.
 const buttonBase =
-  "min-h-control rounded-md px-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-control items-center justify-center gap-2 rounded-[10px] px-4 font-semibold transition active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 const variants = {
-  primary: "bg-own text-card hover:bg-own/90",
-  secondary: "border border-border bg-card text-text hover:bg-bg",
-  shared: "bg-shared text-card hover:bg-shared/90",
+  primary:
+    "bg-gradient-to-b from-[#d44a2f] to-own text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_3px_0_var(--color-own-dark)] hover:brightness-105",
+  secondary: "bg-paper text-text shadow-[inset_0_0_0_1.5px_var(--color-border),0_3px_0_var(--color-border)] hover:bg-white",
+  shared:
+    "bg-gradient-to-b from-[#3d6290] to-shared text-white shadow-[inset_0_0_0_1.5px_var(--color-gold),0_3px_0_var(--color-shared-dark)] hover:brightness-105",
 } as const;
 
 export function Button({
@@ -31,7 +34,7 @@ export function Field({
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">{label}</span>
         <input
-          className="min-h-control rounded-md border border-border bg-card px-3 text-text focus:border-text focus:outline-none"
+          className="min-h-control rounded-md border-[1.5px] border-border bg-paper px-3 text-text focus:border-wood focus:outline-none"
           {...props}
         />
       </label>
@@ -55,5 +58,7 @@ export function ActionError() {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`flex flex-col gap-3 rounded-lg border border-border bg-card p-4 ${className}`}>{children}</section>;
+  return (
+    <section className={`flex flex-col gap-3 rounded-lg border-[1.5px] border-border bg-paper/70 p-4 ${className}`}>{children}</section>
+  );
 }

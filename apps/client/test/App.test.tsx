@@ -146,6 +146,8 @@ describe("city screen", () => {
     expect(screen.getByText(t("district.0"))).toBeTruthy();
     expect(screen.getByText(t("building.home"))).toBeTruthy();
     expect(screen.getByText(t("strip.title"))).toBeTruthy();
+    // The council has its own tab (M10).
+    fireEvent.click(screen.getByRole("tab", { name: t("tab.council") }));
     expect(screen.getByRole("heading", { name: t("council.title") })).toBeTruthy();
   });
 
@@ -173,7 +175,8 @@ describe("city screen", () => {
     await waitFor(() =>
       expect(calls.find((c) => c.url === "/api/house/build")?.body).toEqual({ plotId: FREE_PLOT, type: "mill" }),
     );
-    expect(await screen.findByText(new RegExp(t("status.constructing")))).toBeTruthy();
+    // On its tile and in the plot's card.
+    expect((await screen.findAllByText(new RegExp(t("status.constructing")))).length).toBeGreaterThan(0);
   });
 
   it("shows the server's error in Czech", async () => {
@@ -244,6 +247,7 @@ describe("council", () => {
     override = (url) =>
       url === `/api/council/proposals/${PROPOSAL_ID}/vote` ? { status: 200, body: { resolved: false } } : undefined;
     renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.council") }));
     expect(await screen.findByText(t("proposal.set_tax", { percent: 20 }))).toBeTruthy();
     expect(screen.getByText(t("council.votes", { yes: 1, no: 0 }))).toBeTruthy();
 
@@ -256,6 +260,7 @@ describe("council", () => {
   it("proposes a tax change from the form", async () => {
     override = (url) => (url === "/api/council/proposals" ? { status: 200, body: { id: "new" } } : undefined);
     renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.council") }));
     fireEvent.click(await screen.findByRole("button", { name: t("council.new") }));
     fireEvent.change(screen.getByLabelText(t("council.taxPercent")), { target: { value: "10" } });
     fireEvent.click(screen.getByRole("button", { name: t("council.submit") }));
@@ -317,6 +322,7 @@ describe("exile", () => {
   it("proposes to drive another house out of the city", async () => {
     override = (url) => (url === "/api/council/proposals" ? { status: 200, body: { id: "new" } } : undefined);
     renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.council") }));
     fireEvent.click(await screen.findByRole("button", { name: t("council.new") }));
     fireEvent.change(screen.getByLabelText(t("council.type")), { target: { value: "exile" } });
     expect(screen.getByText(t("council.exileHint"))).toBeTruthy();

@@ -33,7 +33,7 @@ export function RegionCityCard() {
   return (
     <section
       aria-label={city.name}
-      className="absolute top-2 left-2 flex max-h-[calc(100%-1rem)] w-[min(22rem,calc(100%-1rem))] flex-col gap-2 overflow-y-auto rounded-lg border border-border bg-card/95 p-3 shadow-md"
+      className="absolute top-2 left-2 flex max-h-[calc(100%-1rem)] w-[min(22rem,calc(100%-1rem))] flex-col gap-2 overflow-y-auto rounded-lg border-[1.5px] border-border bg-paper/70/95 p-3 shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

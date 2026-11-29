@@ -17,7 +17,7 @@ import { useActions } from "../useGame.ts";
 import { useServerNow } from "../useNow.ts";
 import { Button, Card, Field } from "./ui.tsx";
 
-const select = "min-h-control rounded-md border border-border bg-card px-3";
+const select = "min-h-control rounded-md border-[1.5px] border-border bg-paper px-3";
 
 function OpenProposal({ proposal, city, now }: { proposal: ProposalView; city: CityView; now: number }) {
   const { vote, pending } = useActions();

@@ -134,14 +134,15 @@ Do not settle these yourself. Just avoid building anything that locks them in:
 
 ## Look
 
-Placeholder graphics for now. The main screen follows the approved design:
+The main screen follows the design the owner approved on 2026-11-29 (M10): the interface is made of the map's own materials, dark wood for bars, rails and map buttons, parchment for panels.
 
-- Top: a dark bar with the game name, the city, the house's resources and the city's state (peace or siege).
-- Center: the city plan in isometric view (the owner changed this from a top-down view on 2026-11-28), so a player sees their settlement grow: buildings have height and get bigger with each level. Roofs: your own in red, other houses' in brown and grey, shared ones in blue with a gold ridge line. The map opens on the player's own district; it can be dragged and zoomed.
-- Right: a panel with my district and its list of buildings, and below it the current council vote. During a siege, the siege status goes on top.
-- Bottom: a strip showing the house's production chain in peace, and the state of the defense during a siege.
+- The city plan fills the screen, in isometric view (the owner changed this from a top-down view on 2026-11-28), so a player sees their settlement grow: buildings have height and get bigger with each level. Roofs: your own in red, other houses' in brown and grey, shared ones in blue with a gold ridge line. The map opens on the player's own district; it can be dragged and zoomed.
+- Top: a wooden bar with the house's arms, the game name, the city and the house, the resources as icons with amount and hourly change (what runs out in red), the city's state (peace or siege), the council's seal with the votes waiting and a menu.
+- On a computer: a parchment panel on the right over the map, with a wooden rail of tab icons (district, market, council, war, influence, loans, city). The district shows its buildings as tiles with their pictures from the map and level pips. Choosing a plot opens its card over the map next to it, with its cost and one main action. During a siege, the siege status goes on top of the panel.
+- On a phone: the map fills the height, a bar of five icons at the bottom (district, market, council, war, more) and the panel as a sheet rising over the map; a chosen plot's card goes in the sheet.
+- Bottom of the map: a wooden strip with the house's production chain in peace, and the state of the defense during a siege.
 
-Colors: background `#EDEFEA`, cards `#F8F9F5`, text `#18221D`, secondary text `#55615A`, borders `#CFD3CA`, own buildings and primary actions `#C23B22`, shared buildings and council `#2F4A6B`, danger `#8C1D18`. Font: Rubik. Keep the colors as tokens in the Tailwind config.
+Colors (tokens in `apps/client/src/index.css`): parchment `#F5ECD6` with edges `#C9B088`, ink `#2A1E14`, secondary ink `#6E5B45`, wood `#3A2919` to `#6B4A2E`, own buildings and primary actions `#C23B22`, shared buildings and council `#2F4A6B` with gold `#D9A82E`, danger `#8C1D18`. Fonts: Rubik for the interface, Alegreya for titles. Keep the colors as tokens in the Tailwind config.
 
 Controls are at least 44 px tall, and the interface has to work at phone width.
 

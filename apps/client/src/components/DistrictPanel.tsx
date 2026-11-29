@@ -1,245 +1,126 @@
-import {
-  BALANCE,
-  BUILDING_TYPES,
-  RESOURCE_IDS,
-  SHARED_BUILDING_TYPES,
-  levelBuildTime,
-  levelCost,
-  type BuildingType,
-  type ProposalAction,
-} from "@hradby/rules";
-import { useState } from "react";
-import type { BuildingView, HouseBuildingView, HouseView, PlotView } from "@hradby/shared";
+import type { HouseBuildingView, HouseView, PlotView } from "@hradby/shared";
 import { useAtom, useAtomValue } from "jotai";
-import { formatAmount, formatDuration } from "../format.ts";
+import type { ReactNode } from "react";
+import { formatDuration } from "../format.ts";
+import { armsOf } from "../heraldry.ts";
 import { t } from "../i18n/index.ts";
-import { cityAtom, myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
-import { useActions } from "../useGame.ts";
-import { Button } from "./ui.tsx";
+import { myPlotsAtom, selectedPlotIdAtom } from "../state.ts";
 import { useServerNow } from "../useNow.ts";
+import { ArmsShield } from "./Arms.tsx";
+import { Icon } from "./icons.tsx";
+import { BuildingPicture, LevelPips, buildingImage } from "./PlotCard.tsx";
 
-function CostList({ type, level, house }: { type: BuildingType; level: number; house: HouseView }) {
-  const cost = levelCost(type, level);
-  return (
-    <ul className="flex flex-wrap gap-x-3 text-sm">
-      {RESOURCE_IDS.filter((r) => cost[r] > 0).map((r) => (
-        <li key={r} className={house.resources[r] < cost[r] ? "text-danger" : "text-text-muted"}>
-          {t(`resource.${r}`)} {formatAmount(cost[r])}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const button =
-  "min-h-control rounded-md px-4 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-
-function BuildingDetail({ building, house }: { building: HouseBuildingView; house: HouseView }) {
-  const { upgrade, pending } = useActions();
-  const flow = house.flows.find((f) => f.buildingId === building.id);
-  const nextLevel = building.level + 1;
-  const canUpgrade = building.status === "active" && building.level < BALANCE.levels.max;
-  const def = BALANCE.buildings[building.type];
-
-  return (
-    <div className="flex flex-col gap-2">
-      {flow && def.workers > 0 && (
-        <p className="text-sm text-text-muted">
-          {t("panel.staffing", { percent: Math.round(flow.staffing * 100) })} ·{" "}
-          {t("panel.efficiency", { percent: Math.round(flow.efficiency * 100) })}
-        </p>
-      )}
-      {canUpgrade ? (
-        <>
-          <CostList type={building.type} level={nextLevel} house={house} />
-          <p className="text-sm text-text-muted">
-            {t("panel.duration", { time: formatDuration(levelBuildTime(building.type, nextLevel)) })}
-          </p>
-          <button
-            type="button"
-            className={`${button} bg-own text-card hover:bg-own/90`}
-            disabled={pending}
-            onClick={() => void upgrade(building.id)}
-          >
-            {t("panel.upgrade", { level: nextLevel })}
-          </button>
-        </>
-      ) : (
-        building.level >= BALANCE.levels.max && <p className="text-sm text-text-muted">{t("panel.maxLevel")}</p>
-      )}
-    </div>
-  );
-}
-
-function BuildOptions({ plot, house }: { plot: PlotView; house: HouseView }) {
-  const { build, pending } = useActions();
-  const options = BUILDING_TYPES.filter((type) => BALANCE.buildings[type].plotKind === plot.kind);
-  return (
-    <div className="flex flex-col gap-2">
-      <h4 className="text-sm font-semibold">{t("panel.buildTitle")}</h4>
-      <ul className="flex flex-col gap-2">
-        {options.map((type) => (
-          <li key={type} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-2">
-            <div>
-              <p className="font-medium">{t(`building.${type}`)}</p>
-              <CostList type={type} level={1} house={house} />
-              <p className="text-sm text-text-muted">
-                {t("panel.duration", { time: formatDuration(levelBuildTime(type, 1)) })}
-              </p>
-            </div>
-            <button
-              type="button"
-              className={`${button} bg-own text-card hover:bg-own/90`}
-              disabled={pending}
-              onClick={() => void build(plot.id, type)}
-              aria-label={`${t("panel.build")}: ${t(`building.${type}`)}`}
-            >
-              {t("panel.build")}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function PlotRow({
-  plot,
-  building,
-  house,
-  now,
-}: {
-  plot: PlotView;
-  building: HouseBuildingView | null;
-  house: HouseView;
-  now: number;
-}) {
+/** One of the house's plots as a tile: the building's picture from the map and its level, or room to build. */
+function PlotTile({ plot, building, now }: { plot: PlotView; building: HouseBuildingView | null; now: number }) {
   const [selectedId, setSelectedId] = useAtom(selectedPlotIdAtom);
   const selected = selectedId === plot.id;
+  const name = building ? t(`building.${building.type}`) : t("plot.empty");
+  const constructing = building?.status === "constructing";
   const remaining = building?.completesAt != null ? building.completesAt - now : 0;
-
+  const detail = building
+    ? building.status === "active"
+      ? t("panel.level", { level: building.level })
+      : `${t(`status.${building.status}`)} · ${t("panel.remaining", { time: formatDuration(remaining) })}`
+    : t(`plot.${plot.kind}`);
+  const base = "relative flex min-h-[92px] flex-col items-center justify-center gap-0.5 rounded-[9px] px-1 pt-1 pb-1.5 text-center";
   return (
-    <li className={`rounded-md border ${selected ? "border-text bg-card" : "border-border bg-card/60"}`}>
+    <li>
       <button
         type="button"
-        className="flex min-h-control w-full items-center justify-between gap-2 px-3 py-2 text-left"
-        aria-expanded={selected}
+        aria-pressed={selected}
+        aria-label={`${name}, ${detail}`}
+        className={
+          building
+            ? `${base} w-full border-[1.5px] bg-paper ${selected ? "border-own shadow-[0_0_0_2px_var(--color-own),0_2px_0_var(--color-own-dark)]" : "border-border shadow-[0_2px_0_var(--color-border)] hover:bg-white"}`
+            : `${base} w-full border-[1.5px] border-dashed ${selected ? "border-own bg-own/10" : "border-border text-text-muted hover:bg-paper/60"}`
+        }
         onClick={() => setSelectedId(selected ? null : plot.id)}
       >
-        <span>
-          <span className="font-medium">{building ? t(`building.${building.type}`) : t("plot.empty")}</span>
-          <span className="block text-sm text-text-muted">
-            {building
-              ? building.status === "active"
-                ? t("panel.level", { level: building.level })
-                : `${t(`status.${building.status}`)} · ${t("panel.remaining", { time: formatDuration(remaining) })}`
-              : t(`plot.${plot.kind}`)}
-          </span>
-        </span>
-        <span
-          aria-hidden
-          className={`h-4 w-4 shrink-0 rounded-sm ${building ? (building.status === "active" ? "bg-own" : "bg-own/40") : "border border-border"}`}
-        />
+        {building ? (
+          <>
+            {constructing && (
+              <span className="absolute top-1 right-1 rounded-md bg-wood-dark px-1.5 text-[10.5px] font-bold text-on-wood tabular-nums">
+                {formatDuration(remaining)}
+              </span>
+            )}
+            <BuildingPicture
+              src={buildingImage(building.type, building.level || 1, "own")}
+              className={`h-[54px] w-[68px] ${constructing ? "opacity-70" : ""}`}
+            />
+            <span className="text-[12.5px] leading-tight font-semibold">{name}</span>
+            {constructing ? <span className="text-[11px] text-text-muted">{t(`status.${building.status}`)}</span> : <LevelPips level={building.level} />}
+          </>
+        ) : (
+          <>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-own/12 text-own">
+              <Icon name="plus" size={20} />
+            </span>
+            <span className="text-[12.5px] leading-tight font-semibold">{t("panel.build")}</span>
+          </>
+        )}
       </button>
-      {selected && (
-        <div className="border-t border-border px-3 py-3">
-          {building ? <BuildingDetail building={building} house={house} /> : <BuildOptions plot={plot} house={house} />}
-        </div>
-      )}
     </li>
   );
 }
 
-/** A plot that belongs to no house: the council can grant it or build a shared building on it. */
-function CityPlot({
-  plotId,
-  kind,
-  building,
-  house,
-}: {
-  plotId: string;
-  kind: PlotView["kind"];
-  building: BuildingView | null;
-  house: HouseView;
-}) {
-  const { propose, pending } = useActions();
-  const [sent, setSent] = useState(false);
-  if (building) {
-    return (
-      <div className="rounded-md border border-shared/40 p-3">
-        <p className="font-medium text-shared">{t(`building.${building.type}`)}</p>
-        <p className="text-sm text-text-muted">
-          {t("plot.shared")} ·{" "}
-          {building.status === "active" ? t("panel.level", { level: building.level }) : t(`status.${building.status}`)}
-        </p>
-      </div>
-    );
-  }
-  const run = async (action: ProposalAction) => {
-    if (await propose(action)) setSent(true);
-  };
-  return (
-    <div className="flex flex-col gap-2 rounded-md border border-shared/40 p-3">
-      <p className="font-medium text-shared">{t("plot.free")}</p>
-      <p className="text-sm text-text-muted">{t("plot.freeText")}</p>
-      {sent ? (
-        <p role="status" className="text-sm">
-          {t("council.proposed")}
-        </p>
-      ) : (
-        <>
-          <Button variant="shared" disabled={pending} onClick={() => void run({ type: "grant_plot", plotId, houseId: house.id })}>
-            {t("plot.proposeGrant")}
-          </Button>
-          {kind === "city" &&
-            SHARED_BUILDING_TYPES.map((type) => (
-              <Button
-                key={type}
-                variant="secondary"
-                disabled={pending}
-                onClick={() => void run({ type: "build_shared", buildingType: type, plotId })}
-              >
-                {t("plot.proposeShared", { building: t(`building.${type}`) })}
-              </Button>
-            ))}
-        </>
-      )}
-    </div>
-  );
+function Chip({ children }: { children: ReactNode }) {
+  return <span className="flex items-center gap-1.5 rounded-full bg-wood/12 py-1 pr-2.5 pl-1.5 text-[13px] font-semibold">{children}</span>;
 }
 
+/**
+ * The house's district (M10): its arms and name, its people at a glance, and its plots in town and outside the
+ * walls as tiles with the buildings' pictures. Choosing a tile selects the plot on the map, where its card opens.
+ */
 export function DistrictPanel({ house }: { house: HouseView }) {
   const plots = useAtomValue(myPlotsAtom);
-  const city = useAtomValue(cityAtom);
-  const selectedId = useAtomValue(selectedPlotIdAtom);
   const now = useServerNow();
-
-  const selected = selectedId === null ? undefined : city?.plots.find((p) => p.id === selectedId);
-  // A plot of another house, or of an NPC house (whose estate can only be won by taking the house over).
-  const selectedForeign =
-    selected && ((selected.ownerHouseId !== null && selected.ownerHouseId !== house.id) || !!selected.npcHouseId);
-  const selectedBuilding = selected && city?.buildings.find((b) => b.plotId === selected.id);
-
+  const building = house.buildings.filter((b) => b.status === "constructing").length;
+  const groups = [
+    { key: "panel.cityPlots", items: plots.filter(({ plot }) => plot.kind === "city") },
+    { key: "panel.ruralPlots", items: plots.filter(({ plot }) => plot.kind === "rural") },
+  ] as const;
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
-      <header>
-        <p className="text-sm text-text-muted">{t("panel.myDistrict")}</p>
-        <h2 className="text-lg font-semibold">{t(`district.${house.district}`)}</h2>
-        <p className="text-sm text-text-muted">
-          {t("panel.residents", { residents: house.residents, retinue: house.retinue })}
-        </p>
+    <section className="flex flex-col gap-3">
+      <header className="flex items-center gap-3">
+        <ArmsShield arms={armsOf(house.id, "own")} size={38} />
+        <div className="grid">
+          <span className="text-xs font-semibold tracking-wide text-text-muted uppercase">{t("panel.myDistrict")}</span>
+          <h2 className="font-display text-xl leading-tight font-extrabold">{house.name}</h2>
+          <span className="text-sm text-text-muted">{t(`district.${house.district}`)}</span>
+        </div>
       </header>
-      {selectedForeign && <p className="text-sm text-text-muted">{t("plot.notOwned")}</p>}
-      {selected && selected.ownerHouseId === null && !selected.npcHouseId && (
-        <CityPlot plotId={selected.id} kind={selected.kind} building={selectedBuilding ?? null} house={house} />
+      <div className="flex flex-wrap gap-1.5">
+        <Chip>
+          <Icon name="people" size={20} />
+          {t("panel.working", { residents: house.residents, workers: house.workers })}
+        </Chip>
+        <Chip>
+          <Icon name="helmet" size={20} />
+          {t("panel.retinueShort", { retinue: house.retinue })}
+        </Chip>
+        {building > 0 && (
+          <Chip>
+            <Icon name="hammer" size={20} />
+            {t("panel.builds", { count: building })}
+          </Chip>
+        )}
+      </div>
+      {groups.map(
+        (group) =>
+          group.items.length > 0 && (
+            <div key={group.key} className="flex flex-col gap-2">
+              <div className="flex items-baseline justify-between">
+                <h3 className="font-display text-base font-extrabold">{t(group.key)}</h3>
+                <span className="text-xs text-text-muted">{t("panel.plotCount", { count: group.items.length })}</span>
+              </div>
+              <ul className="grid grid-cols-3 gap-2">
+                {group.items.map(({ plot, building: b }) => (
+                  <PlotTile key={plot.id} plot={plot} building={b} now={now} />
+                ))}
+              </ul>
+            </div>
+          ),
       )}
-      <h3 className="text-sm font-semibold">{t("panel.plots")}</h3>
-      {/* On wide screens the list scrolls on its own so the council below stays in view. */}
-      <ul className="flex flex-col gap-2 lg:max-h-[38vh] lg:overflow-y-auto lg:pr-1">
-        {plots.map(({ plot, building }) => (
-          <PlotRow key={plot.id} plot={plot} building={building} house={house} now={now} />
-        ))}
-      </ul>
     </section>
   );
 }

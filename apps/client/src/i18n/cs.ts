@@ -460,6 +460,21 @@ export const cs = {
   "error.target_too_small": "Osadu s tak málo rody napadnout nelze.",
   "error.too_few_houses": "Vaše osada má na tažení příliš málo rodů.",
   "error.no_walls": "Nejdřív palisádu; brány se postaví s ní.",
+
+  "tab.council": "Rada",
+  "tab.more": "Více",
+  "top.menu": "Nabídka",
+  "map.home": "Na můj rod",
+  "sheet.toggle": "Vysunout nebo schovat panel",
+  "sheet.close": "Zavřít",
+  "panel.cityPlots": "Ve městě",
+  "panel.ruralPlots": "Za hradbami",
+  "panel.plotCount": "{count} parcel",
+  "panel.working": "{residents} obyvatel · {workers} pracuje",
+  "panel.retinueShort": "{retinue} v družině",
+  "panel.builds": "Staví se: {count}",
+  "panel.produces": "{amount} {resource}/h",
+  "panel.workers": "{count} dělníků",
 } as const;
 
 export type MessageKey = keyof typeof cs;

@@ -95,7 +95,7 @@ export function MarketPanel({ house }: { house: HouseView }) {
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">{t("market.resource")}</span>
         <select
-          className="min-h-control rounded-md border border-border bg-card px-3"
+          className="min-h-control rounded-md border-[1.5px] border-border bg-paper px-3"
           value={resource}
           onChange={(e) => setResource(e.target.value as TradableResource)}
         >

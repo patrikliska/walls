@@ -39,7 +39,7 @@ test("builds a mill on a free city plot", async ({ page }, testInfo) => {
   await signUp(page, testInfo.project.name, "Rod Stavitelů");
   await page.getByRole("button", { name: new RegExp(t("plot.city")) }).first().click();
   await page.getByRole("button", { name: `${t("panel.build")}: ${t("building.mill")}` }).click();
-  await expect(page.getByText(new RegExp(t("status.constructing")))).toBeVisible();
+  await expect(page.getByText(new RegExp(t("status.constructing"))).first()).toBeVisible();
 });
 
 test("two houses trade on the market and the seller sees it live", async ({ browser }, testInfo) => {
@@ -135,6 +135,8 @@ test("houses propose and vote in the council, live", async ({ browser }, testInf
   const second = await (await browser.newContext()).newPage();
   await signUp(first, testInfo.project.name, "Rod Radních");
   await signUp(second, testInfo.project.name, "Rod Poslanců");
+  // The council has its own tab (M10).
+  for (const page of [first, second]) await page.getByRole("tab", { name: t("tab.council") }).click();
 
   await first.getByRole("button", { name: t("council.new") }).click();
   await first.getByLabel(t("council.taxPercent")).fill("20");

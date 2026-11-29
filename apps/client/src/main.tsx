@@ -1,3 +1,4 @@
+import "@fontsource-variable/alegreya";
 import "@fontsource-variable/rubik";
 import "./index.css";
 import { StrictMode } from "react";

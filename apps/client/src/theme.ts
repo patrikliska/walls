@@ -3,11 +3,11 @@
  * the ground and roof shades are placeholders until the art pass in M6.
  */
 export const colors = {
-  bg: 0xedefea,
-  card: 0xf8f9f5,
-  text: 0x18221d,
-  textMuted: 0x55615a,
-  border: 0xcfd3ca,
+  bg: 0xe9d9b5,
+  card: 0xf5ecd6,
+  text: 0x2a1e14,
+  textMuted: 0x6e5b45,
+  border: 0xc9b088,
   own: 0xc23b22,
   shared: 0x2f4a6b,
   danger: 0x8c1d18,

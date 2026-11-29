@@ -55,8 +55,15 @@ export const selectedPlotIdAtom = atom<string | null>(null);
 /** Last action error to show, as a translation key. */
 export const actionErrorAtom = atom<MessageKey | null>(null);
 
-export type PanelTab = "district" | "market" | "loans" | "influence" | "city" | "war";
+export type PanelTab = "district" | "market" | "council" | "war" | "influence" | "loans" | "city";
 export const panelTabAtom = atom<PanelTab>("district");
+/** On a phone (M10): whether the panel sheet is pulled up over the map or lowered to its handle. */
+export const sheetOpenAtom = atom(true);
+/**
+ * Where the selected plot is on the screen, in pixels from the map's top left corner, as the city map last drew
+ * it (M10): the card of the selected building hangs there. Null while the map does not know (or is not drawn).
+ */
+export const plotAnchorAtom = atom<{ x: number; y: number } | null>(null);
 
 /** Clears everything that belongs to a signed-in player. */
 export const resetGameAtom = atom(null, (_get, set) => {
@@ -76,6 +83,8 @@ export const resetGameAtom = atom(null, (_get, set) => {
   set(selectedPlotIdAtom, null);
   set(actionErrorAtom, null);
   set(panelTabAtom, "district");
+  set(sheetOpenAtom, true);
+  set(plotAnchorAtom, null);
 });
 
 /** The house's plots with whatever stands on them, sorted with city plots first. */
