@@ -11,6 +11,18 @@ import {
   RESOURCE_IDS,
   afterUpkeep,
   availableWorkers,
+  buyOut,
+  buyShares,
+  canDeclareLord,
+  cityInfluence,
+  conspiracyPasses,
+  dividendRate,
+  influenceShare,
+  lordRules,
+  marketFee,
+  npcEstates,
+  npcLevel,
+  propertyValue,
   completeConstruction,
   computeFlows,
   credit,
@@ -40,7 +52,9 @@ import {
   storageCapacity,
   totalResidents,
   withResources,
+  type BuildingState,
   type BuildingType,
+  type CityInfluence,
   type CityLayout,
   type DefensePost,
   type DistrictIndex,
@@ -82,6 +96,10 @@ const ATTACK_RATIO = 1.1;
 const MIN_ARMY = 10;
 /** Every this many days the council grants each house one more plot. */
 const PLOT_GRANT_DAYS = 7;
+/** Silver a house keeps for its own needs before buying shares. */
+const SHARE_RESERVE = 300;
+/** On the exchange, the leading holder of an NPC house offers others this many times the current price. */
+const BUYOUT_MARKUP = 1.2;
 
 // ---- State
 
@@ -108,6 +126,17 @@ interface SimHouse {
   battle: number;
   hungryHours: number;
   cappedHours: number;
+  /** Share of its spare silver the house puts into NPC shares each day, 0..1: bots differ in ambition. */
+  ambition: number;
+}
+
+interface SimNpc {
+  id: string;
+  name: string;
+  buildings: { type: BuildingType; level: number; plotId: string }[];
+  /** Shares held by players' houses. */
+  holders: Map<string, number>;
+  takenBy: string | null;
 }
 
 interface SharedBuilding {
@@ -144,6 +173,11 @@ interface SimCity {
   vassalSince: number | null;
   /** When the city was last besieged, for the protection that follows. */
   lastSiegeAt: number | null;
+  npcs: SimNpc[];
+  lord: string | null;
+  lordSince: number;
+  /** Houses deposed as lord, until when they cannot declare themselves again. */
+  lordCooldown: Map<string, number>;
 }
 
 export interface SeasonOptions {
@@ -196,6 +230,24 @@ export interface SeasonResult {
     /** Times a city became someone's vassal or was freed. */
     vassalChanges: number;
   };
+  politics: {
+    sharesBought: number;
+    /** Shares that changed hands between houses on the exchange. */
+    sharesTraded: number;
+    /** Silver paid for shares, fees included. */
+    shareSilver: number;
+    takeovers: number;
+    /** Day of the first takeover, and the median day of all of them. */
+    firstTakeoverDay: number | null;
+    medianTakeoverDay: number | null;
+    /** Times a house declared itself lord, and times one was deposed by a conspiracy. */
+    lords: number;
+    deposed: number;
+    /** City-days under a lord. */
+    lordDays: number;
+    /** The largest share of its city's influence any house held at the end. */
+    topShare: number;
+  };
 }
 
 const SNAPSHOT_DAYS = [1, 7, 14, 28, 42, 56];
@@ -239,7 +291,22 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       overlord: null,
       vassalSince: null,
       lastSiegeAt: null,
+      npcs: [],
+      lord: null,
+      lordSince: 0,
+      lordCooldown: new Map(),
     };
+    // The NPC houses own the plots nearest the square before any player arrives.
+    for (const [i, estate] of npcEstates(layout).entries()) {
+      const npcId = `${cityId}:npc${i}`;
+      const buildings = estate.plots.map((p) => {
+        const plotId = `${cityId}:${p.plot.x},${p.plot.y}`;
+        const plot = plots.get(plotId);
+        if (plot) plot.owner = npcId;
+        return { type: p.type, level: p.level, plotId };
+      });
+      city.npcs.push({ id: npcId, name: estate.name, buildings, holders: new Map(), takenBy: null });
+    }
     const housesHere = options.housesPerCity ?? 4 + Math.floor(random() * 9);
     for (let h = 0; h < housesHere; h++) {
       const district = (h % 4) as DistrictIndex;
@@ -264,6 +331,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
         battle: 0,
         hungryHours: 0,
         cappedHours: 0,
+        ambition: random(),
       });
     }
     cities.push(city);
@@ -284,6 +352,14 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     armies: [] as number[],
     defenderLossShares: [] as number[],
     vassalChanges: 0,
+    sharesBought: 0,
+    shareSilver: 0,
+    takeovers: 0,
+    lords: 0,
+    deposed: 0,
+    lordDays: 0,
+    takeoverDays: [] as number[],
+    sharesTraded: 0,
   };
   const snapshots: Snapshot[] = [];
   const campaigns: Campaign[] = [];
@@ -438,7 +514,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       return true;
     };
     // Barracks, then a granary, then the walls and the weakest gate in turn; upgrades of shared buildings last.
-    for (const type of ["barracks", "granary"] as const) {
+    for (const type of ["barracks", "granary", "market", "town_hall"] as const) {
       if (city.shared.some((s) => s.type === type)) continue;
       if (pay(sharedBuildingCost(type, 1))) {
         const plot = [...city.plots.values()].find((p) => p.kind === "city" && p.owner === null && !p.shared);
@@ -465,6 +541,178 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       const kind: PlotKind = round % 2 === 0 ? "city" : "rural";
       const plot = freePlots(city, house.district, kind, layout)[0];
       if (plot) plot.owner = house.id;
+    }
+  }
+
+  // ---- Politics: influence, NPC shares, the lord and the conspiracy (M7)
+
+  let clock = startAt;
+  const npcValue = (npc: SimNpc, city: SimCity) =>
+    propertyValue({
+      plots: npc.buildings.map((b) => city.plots.get(b.plotId)?.kind ?? "city"),
+      buildings: npc.buildings.map((b) => ({ type: b.type, level: npcLevel(b.level, clock - startAt) })),
+    });
+  const propertyOf = (city: SimCity, h: SimHouse) =>
+    propertyValue({
+      plots: [...city.plots.values()].filter((p) => p.owner === h.id).map((p) => p.kind),
+      buildings: h.state.buildings.filter((b) => b.level > 0),
+    });
+  function influenceOf(city: SimCity): CityInfluence {
+    return cityInfluence({
+      houses: city.houses.map((h) => ({
+        id: h.id,
+        property: propertyOf(city, h),
+        shares: new Map(city.npcs.filter((n) => !n.takenBy).map((n) => [n.id, n.holders.get(h.id) ?? 0])),
+      })),
+      npcs: city.npcs.filter((n) => !n.takenBy).map((n) => ({ id: n.id, property: npcValue(n, city) })),
+    });
+  }
+  /** Dividends follow the shares a house holds; the house is settled up to now first. */
+  function refreshIncome(city: SimCity) {
+    for (const h of city.houses) {
+      const silver = city.npcs
+        .filter((n) => !n.takenBy)
+        .reduce((total, n) => total + dividendRate(npcValue(n, city), n.holders.get(h.id) ?? 0), 0);
+      h.state = { ...h.state, income: { silver } };
+    }
+  }
+
+  function takeOver(city: SimCity, npc: SimNpc, taker: SimHouse) {
+    const payouts = buyOut(npcValue(npc, city), npc.holders, taker.id);
+    for (const [houseId, silver] of payouts) {
+      const holder = city.houses.find((h) => h.id === houseId);
+      if (!holder) continue;
+      taker.state = debit(taker.state, { silver });
+      holder.state = credit(holder.state, { silver });
+    }
+    // The house's own buildings keep their workers first; the taken ones queue after them.
+    const after = Math.max(0, ...taker.state.buildings.map((b) => b.order)) + 1;
+    const buildings: BuildingState[] = npc.buildings.map((b, i) => ({
+      id: id("b"),
+      plotId: b.plotId,
+      type: b.type,
+      level: npcLevel(b.level, clock - startAt),
+      status: "active",
+      completesAt: null,
+      order: after + i,
+    }));
+    for (const b of npc.buildings) {
+      const plot = city.plots.get(b.plotId);
+      if (plot) plot.owner = taker.id;
+    }
+    taker.state = { ...taker.state, buildings: [...taker.state.buildings, ...buildings] };
+    npc.takenBy = taker.id;
+    npc.holders.clear();
+    metrics.takeovers += 1;
+  }
+
+  function politics(city: SimCity, t: number) {
+    clock = t;
+    let influence = influenceOf(city);
+    const share = (houseId: string) => influenceShare(influence, houseId);
+    // A lord who fell to half or less no longer rules; otherwise the opposition may depose them.
+    if (city.lord && !lordRules(share(city.lord))) city.lord = null;
+    if (city.lord) {
+      const lordId = city.lord;
+      const opposition = influence.voting - (influence.houses.get(lordId) ?? 0);
+      if (conspiracyPasses({ yes: opposition, no: 0 }, influence, t - city.lordSince)) {
+        city.lordCooldown.set(lordId, t + BALANCE.lord.cooldownMs);
+        city.lord = null;
+        metrics.deposed += 1;
+      } else {
+        metrics.lordDays += 1;
+      }
+    }
+
+    // Ambitious houses put spare silver into the NPC house they hold most of (aiming at a takeover).
+    const fee = marketFee(levels(city, "market"));
+    if (fee !== null) {
+      const boughtToday = new Map<string, number>();
+      for (const h of city.houses.toSorted((a, b) => b.ambition - a.ambition)) {
+        let budget = Math.floor(Math.max(0, h.state.resources.silver - SHARE_RESERVE) * h.ambition);
+        const open = city.npcs.filter((n) => !n.takenBy);
+        const target = open.toSorted((a, b) => (b.holders.get(h.id) ?? 0) - (a.holders.get(h.id) ?? 0))[0];
+        if (!target) break;
+        const value = npcValue(target, city);
+        let bought = 0;
+        while (budget > 0 && bought < BALANCE.shares.maxPerDay) {
+          const held = [...target.holders.values()].reduce((a, b) => a + b, 0);
+          if (held >= BALANCE.shares.perHouse) break;
+          const trade = buyShares(value, held, 1, fee, city.lord === h.id);
+          const mine = (target.holders.get(h.id) ?? 0) + 1;
+          const payout =
+            mine === BALANCE.shares.takeover
+              ? [...buyOut(value, target.holders, h.id).values()].reduce((a, b) => a + b, 0)
+              : 0;
+          if (trade.silver + payout > budget) break;
+          budget -= trade.silver;
+          h.state = debit(h.state, { silver: trade.silver });
+          city.treasury.silver += trade.fee;
+          target.holders.set(h.id, mine);
+          bought += 1;
+          metrics.shareSilver += trade.silver;
+          if (mine >= BALANCE.shares.takeover) {
+            metrics.takeoverDays.push(dayOf(t));
+            takeOver(city, target, h);
+            break;
+          }
+        }
+        metrics.sharesBought += bought;
+        boughtToday.set(h.id, bought);
+      }
+
+      // The exchange: the leading holder of each NPC house buys from less ambitious holders above the price.
+      for (const npc of city.npcs.filter((n) => !n.takenBy)) {
+        const [leaderId] = [...npc.holders].toSorted((a, b) => b[1] - a[1])[0] ?? [];
+        const leader = city.houses.find((h) => h.id === leaderId);
+        if (!leader || leader.ambition < 0.5) continue;
+        const value = npcValue(npc, city);
+        const held = [...npc.holders.values()].reduce((a, b) => a + b, 0);
+        const price = Math.ceil(buyShares(value, held - 1, 1, fee, false).silver * BUYOUT_MARKUP);
+        const sellers = city.houses
+          .filter((h) => h.id !== leader.id && (npc.holders.get(h.id) ?? 0) > 0 && h.ambition < leader.ambition)
+          .toSorted((a, b) => a.ambition - b.ambition);
+        for (const seller of sellers) {
+          let room = BALANCE.shares.maxPerDay - (boughtToday.get(leader.id) ?? 0);
+          while (room > 0 && (npc.holders.get(seller.id) ?? 0) > 0) {
+            const mine = (npc.holders.get(leader.id) ?? 0) + 1;
+            const payout =
+              mine === BALANCE.shares.takeover
+                ? [...buyOut(value, npc.holders, leader.id).values()].reduce((a, b) => a + b, 0)
+                : 0;
+            if (leader.state.resources.silver - SHARE_RESERVE < price + payout) break;
+            leader.state = debit(leader.state, { silver: price });
+            seller.state = credit(seller.state, { silver: price - Math.ceil(price * fee) });
+            city.treasury.silver += Math.ceil(price * fee);
+            npc.holders.set(seller.id, (npc.holders.get(seller.id) ?? 0) - 1);
+            npc.holders.set(leader.id, mine);
+            boughtToday.set(leader.id, (boughtToday.get(leader.id) ?? 0) + 1);
+            room -= 1;
+            metrics.sharesTraded += 1;
+            if (mine >= BALANCE.shares.takeover) {
+              metrics.takeoverDays.push(dayOf(t));
+              takeOver(city, npc, leader);
+              break;
+            }
+          }
+          if (npc.takenBy) break;
+        }
+      }
+      refreshIncome(city);
+      influence = influenceOf(city);
+    }
+
+    // A house above half of the city declares itself lord as soon as it may.
+    if (!city.lord) {
+      const townHall = levels(city, "town_hall");
+      for (const h of city.houses) {
+        if (canDeclareLord(share(h.id), townHall, city.lordCooldown.get(h.id) ?? null, t) === null) {
+          city.lord = h.id;
+          city.lordSince = t;
+          metrics.lords += 1;
+          break;
+        }
+      }
     }
   }
 
@@ -664,7 +912,10 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       const day = dayOf(t);
       for (const city of cities) {
         council(city, t);
-        city.treasury = afterUpkeep(city.treasury, levels(city, "granary"));
+        politics(city, t);
+        // A lord's city pays the upkeep of keeping order several times over.
+        const upkeeps = city.lord ? BALANCE.lord.upkeepFactor : 1;
+        for (let k = 0; k < upkeeps; k++) city.treasury = afterUpkeep(city.treasury, levels(city, "granary"));
         if (day % PLOT_GRANT_DAYS === 0) grantPlots(city, day / PLOT_GRANT_DAYS);
         considerCampaign(city, t);
         // Tribute, once a day from the day of conquest.
@@ -722,6 +973,24 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       avgArmy: mean(metrics.armies),
       avgDefenderLossShare: mean(metrics.defenderLossShares),
       vassalChanges: metrics.vassalChanges,
+    },
+    politics: {
+      sharesBought: metrics.sharesBought,
+      sharesTraded: metrics.sharesTraded,
+      shareSilver: metrics.shareSilver,
+      takeovers: metrics.takeovers,
+      firstTakeoverDay: metrics.takeoverDays[0] ?? null,
+      medianTakeoverDay: metrics.takeoverDays.toSorted((a, b) => a - b)[Math.floor(metrics.takeoverDays.length / 2)] ?? null,
+      lords: metrics.lords,
+      deposed: metrics.deposed,
+      lordDays: metrics.lordDays,
+      topShare: Math.max(
+        0,
+        ...cities.map((c) => {
+          const influence = influenceOf(c);
+          return Math.max(0, ...c.houses.map((h) => influenceShare(influence, h.id)));
+        }),
+      ),
     },
   };
 }

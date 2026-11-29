@@ -5,6 +5,7 @@ import type {
   CouncilView,
   HouseBuildingView,
   HouseView,
+  InfluenceView,
   MarketView,
   MeView,
   RegionView,
@@ -45,6 +46,7 @@ export function cityView(overrides: Partial<CityView> = {}): CityView {
       { id: HOUSE_ID, name: "Rod Vydrů", district: 0 },
       { id: "other", name: "Rod Sousedů", district: 1 },
     ],
+    npcs: [],
     fortifications: { walls: 1, gates: { north: 1, east: 2, south: 1, west: 1 }, work: null },
     ...overrides,
   };
@@ -96,11 +98,46 @@ export function marketView(overrides: Partial<MarketView> = {}): MarketView {
 }
 
 export const PROPOSAL_ID = "33333333-3333-4333-8333-333333333333";
+export const NPC_ID = "44444444-4444-4444-8444-444444444444";
+
+export function influenceView(overrides: Partial<InfluenceView> = {}): InfluenceView {
+  return {
+    cityId: "city",
+    total: 10_000,
+    voting: 600,
+    houses: [
+      { id: HOUSE_ID, name: "Rod Vydrů", influence: 400, share: 0.04 },
+      { id: "other", name: "Rod Sousedů", influence: 200, share: 0.02 },
+    ],
+    npcs: [
+      {
+        id: NPC_ID,
+        name: "Rod Kupců",
+        district: 0,
+        value: 2000,
+        held: 10,
+        mine: 4,
+        buyPrice: 45,
+        sellPrice: 37,
+        dividendPerShare: 0.08,
+        canBuyToday: 6,
+      },
+    ],
+    offers: [{ id: "offer", npcHouseId: NPC_ID, seller: { id: "other", name: "Rod Sousedů" }, count: 3, price: 50 }],
+    fee: 0.1,
+    lord: null,
+    me: { influence: 400, share: 0.04, declare: "not_enough_influence", cooldownUntil: null },
+    ...overrides,
+  };
+}
 
 export function councilView(overrides: Partial<CouncilView> = {}): CouncilView {
   return {
     cityId: "city",
     houseCount: 2,
+    voting: 600,
+    myInfluence: 300,
+    lord: null,
     quorum: 1,
     open: [
       {

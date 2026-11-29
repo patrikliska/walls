@@ -38,6 +38,11 @@ export interface HouseState {
   taxOwed: Record<ResourceId, number>;
   /** Units the house produced this season, tax included; its production score in the season ranking. */
   produced: number;
+  /**
+   * Income per game hour from outside its buildings (dividends of NPC shares), untaxed and not counted as
+   * production. Derived from what the house holds when it is loaded, never stored.
+   */
+  income?: Partial<Record<ResourceId, number>>;
 }
 
 export interface PlotInfo {

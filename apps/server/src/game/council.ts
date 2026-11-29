@@ -1,18 +1,19 @@
 import {
   BALANCE,
+  conspiracyPasses,
   credit,
   everyoneVoted,
   fortificationCost,
   fortificationTime,
   payFromTreasury,
-  quorumFor,
   settle,
   sharedBuildingCost,
   sharedBuildingTime,
-  tally,
   validateTaxRate,
-  voteDuration,
+  voteDurationAt,
+  weightedTally,
   withResources,
+  type CityInfluence,
   type CouncilError,
   type FortificationTarget,
   type GateSide,
@@ -30,7 +31,9 @@ import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
 import { flushTreasury, loadHouse, lockCity, saveHouse, type CityRow } from "./repository.ts";
 import type { ServiceResult } from "./service.ts";
-import { acceptPeace, isUnderSiege, startCampaign, validateCampaign, validatePeace } from "./war.ts";
+import { activeLord, deposeLord, settleLord } from "./lord.ts";
+import { loadInfluence } from "./npc.ts";
+import { acceptPeace, isUnderSiege, sharedLevels, startCampaign, validateCampaign, validatePeace } from "./war.ts";
 import { executeAlliance, validateAlliance } from "./world.ts";
 
 export const PROPOSAL_CLOSE = "proposal_close";
@@ -50,7 +53,7 @@ async function houseInCity(tx: Tx, houseId: string, cityId: string): Promise<boo
 
 async function freePlot(tx: Tx, plotId: string, cityId: string) {
   const [plot] = await tx.select().from(plots).where(and(eq(plots.id, plotId), eq(plots.cityId, cityId)));
-  if (!plot || plot.ownerHouseId !== null) return null;
+  if (!plot || plot.ownerHouseId !== null || plot.npcHouseId !== null) return null;
   const [occupied] = await tx.select({ id: buildings.id }).from(buildings).where(eq(buildings.plotId, plotId));
   return occupied ? null : plot;
 }
@@ -60,7 +63,9 @@ async function sharedSlotFree(tx: Tx, city: CityRow): Promise<boolean> {
   const [busy] = await tx
     .select({ n: count() })
     .from(buildings)
-    .where(and(eq(buildings.cityId, city.id), isNull(buildings.houseId), ne(buildings.status, "active")));
+    .where(
+      and(eq(buildings.cityId, city.id), isNull(buildings.houseId), isNull(buildings.npcHouseId), ne(buildings.status, "active")),
+    );
   return (busy?.n ?? 0) + (city.fortificationWork ? 1 : 0) < BALANCE.council.constructionSlots;
 }
 
@@ -98,7 +103,8 @@ async function validateProposal(
       return (await freePlot(tx, action.plotId, city.id)) ? null : "plot_not_free";
     case "upgrade_shared": {
       const [b] = await tx.select().from(buildings).where(and(eq(buildings.id, action.buildingId), eq(buildings.cityId, city.id)));
-      if (!b || b.houseId !== null) return "not_found";
+      // Shared buildings belong to nobody: neither a house nor an NPC house.
+      if (!b || b.houseId !== null || b.npcHouseId !== null) return "not_found";
       return b.level >= BALANCE.levels.max ? "max_level" : null;
     }
     case "upgrade_fortification":
@@ -118,6 +124,10 @@ async function validateProposal(
     case "alliance":
     case "end_alliance":
       return validateAlliance(tx, city, action);
+    case "depose_lord": {
+      const { influence } = await loadInfluence(tx, city.id, now);
+      return activeLord(city, influence) ? null : "no_lord";
+    }
   }
 }
 
@@ -223,7 +233,39 @@ async function execute(tx: Tx, proposal: ProposalRow, city: CityRow, now: number
     case "alliance":
     case "end_alliance":
       return { ok: true, cities: await executeAlliance(tx, city, action, now) };
+
+    case "depose_lord": {
+      const deposed = city.lordHouseId;
+      await deposeLord(tx, city, now);
+      return { ok: true, houses: deposed ? [deposed] : [] };
+    }
   }
+}
+
+/**
+ * How a proposal's votes count (M7), given the city's influence and its lord:
+ * - deposing the lord: only the other houses vote, and the yes side must reach the conspiracy's bar;
+ * - while a lord rules, only the lord's vote counts;
+ * - otherwise votes weigh by influence, a majority of the influence cast deciding, given the quorum.
+ */
+function countVotes(
+  proposal: ProposalRow,
+  cast: readonly { houseId: string; choice: VoteChoice }[],
+  influence: CityInfluence,
+  lord: string | null,
+  lordSince: number,
+  now: number,
+): { yes: number; no: number; passed: boolean } {
+  if (proposal.type === "depose_lord") {
+    const tally = weightedTally(
+      cast.filter((v) => v.houseId !== lord),
+      influence,
+    );
+    return { yes: tally.yes, no: tally.no, passed: lord !== null && conspiracyPasses(tally, influence, now - lordSince) };
+  }
+  const tally = weightedTally(cast, influence);
+  if (lord) return { yes: tally.yes, no: tally.no, passed: cast.some((v) => v.houseId === lord && v.choice === "yes") };
+  return tally;
 }
 
 /**
@@ -241,9 +283,13 @@ async function resolve(
   const [city] = await tx.select().from(cities).where(eq(cities.id, proposal.cityId));
   if (!city) throw new Error(`City ${proposal.cityId} missing`);
 
-  const cast = await tx.select({ choice: votes.choice }).from(votes).where(eq(votes.proposalId, proposalId));
-  const [houseCount] = await tx.select({ n: count() }).from(houses).where(eq(houses.cityId, city.id));
-  const result = tally(cast, houseCount?.n ?? 0);
+  const cast = await tx
+    .select({ houseId: votes.houseId, choice: votes.choice })
+    .from(votes)
+    .where(eq(votes.proposalId, proposalId));
+  const { influence } = await loadInfluence(tx, city.id, now);
+  const lord = await settleLord(tx, city, influence);
+  const result = countVotes(proposal, cast, influence, lord, city.lordSince?.getTime() ?? now, now);
 
   let status: ProposalRow["status"] = "rejected";
   let failure: CouncilError | null = null;
@@ -274,7 +320,7 @@ async function resolve(
 
   await tx
     .update(proposals)
-    .set({ status, yes: result.yes, no: result.no, failure, resolvedAt: new Date(now) })
+    .set({ status, yes: Math.round(result.yes), no: Math.round(result.no), failure, resolvedAt: new Date(now) })
     .where(eq(proposals.id, proposalId));
   return [
     {
@@ -329,7 +375,13 @@ export class CouncilService {
   async getCouncil(cityId: string, houseId: string): Promise<CouncilView> {
     const [city] = await this.db.select().from(cities).where(eq(cities.id, cityId));
     if (!city) throw new Error(`City ${cityId} missing`);
+    const now = this.clock.now();
     const [houseCount] = await this.db.select({ n: count() }).from(houses).where(eq(houses.cityId, cityId));
+    const { influence } = await loadInfluence(this.db, cityId, now);
+    const lordId = activeLord(city, influence);
+    const [lordRow] = lordId
+      ? await this.db.select({ id: houses.id, name: houses.name }).from(houses).where(eq(houses.id, lordId))
+      : [];
     const [open, recent] = await Promise.all([
       this.db.select().from(proposals).where(and(eq(proposals.cityId, cityId), eq(proposals.status, "open"))).orderBy(proposals.closesAt),
       this.db
@@ -349,6 +401,8 @@ export class CouncilService {
           .where(inArray(houses.id, [...new Set(all.map((p) => p.proposerHouseId))]))
       : [];
 
+    const weight = (rows: typeof voteRows, choice: VoteChoice) =>
+      rows.filter((v) => v.choice === choice).reduce((total, v) => total + (influence.houses.get(v.houseId) ?? 0), 0);
     const view = async (p: ProposalRow): Promise<ProposalView> => {
       const mine = voteRows.filter((v) => v.proposalId === p.id);
       return {
@@ -359,19 +413,21 @@ export class CouncilService {
         createdAt: p.createdAt.getTime(),
         closesAt: p.closesAt.getTime(),
         resolvedAt: p.resolvedAt?.getTime() ?? null,
-        yes: p.status === "open" ? mine.filter((v) => v.choice === "yes").length : (p.yes ?? 0),
-        no: p.status === "open" ? mine.filter((v) => v.choice === "no").length : (p.no ?? 0),
+        yes: p.status === "open" ? Math.round(weight(mine, "yes")) : (p.yes ?? 0),
+        no: p.status === "open" ? Math.round(weight(mine, "no")) : (p.no ?? 0),
         myVote: mine.find((v) => v.houseId === houseId)?.choice ?? null,
         failure: (p.failure as CouncilError | null) ?? null,
         cost: await costOf(this.db, p.action, city),
       };
     };
 
-    const n = houseCount?.n ?? 0;
     return {
       cityId,
-      houseCount: n,
-      quorum: quorumFor(n),
+      houseCount: houseCount?.n ?? 0,
+      quorum: Math.ceil(influence.voting * BALANCE.influence.quorumShare),
+      voting: Math.round(influence.voting),
+      myInfluence: Math.round(influence.houses.get(houseId) ?? 0),
+      lord: lordRow && city.lordSince ? { ...lordRow, since: city.lordSince.getTime() } : null,
       open: await Promise.all(open.map(view)),
       recent: await Promise.all(recent.map(view)),
     };
@@ -392,8 +448,12 @@ export class CouncilService {
       if ((mine?.n ?? 0) >= BALANCE.council.maxOpenProposalsPerHouse) return { ok: false as const, error: "too_many_proposals" as const };
       const invalid = await validateProposal(tx, action, city, now);
       if (invalid) return { ok: false as const, error: invalid };
+      if (action.type === "depose_lord" && city.lordHouseId === houseId) {
+        return { ok: false as const, error: "lord_cannot_depose" as const };
+      }
 
-      const closesAt = now + voteDuration(await isUnderSiege(tx, city.id));
+      const closesAt =
+        now + voteDurationAt(await isUnderSiege(tx, city.id), await sharedLevels(tx, city.id, "town_hall"));
       const [row] = await tx
         .insert(proposals)
         .values({
@@ -430,6 +490,11 @@ export class CouncilService {
         return { ok: false as const, error: "proposal_closed" as const };
       }
 
+      const [city] = await tx.select().from(cities).where(eq(cities.id, house.cityId));
+      const lord = city?.lordHouseId ?? null;
+      const deposing = proposal.type === "depose_lord";
+      if (deposing && houseId === lord) return { ok: false as const, error: "lord_cannot_depose" as const };
+
       await tx
         .insert(votes)
         .values({ worldId: proposal.worldId, proposalId, houseId, choice, castAt: new Date(now) })
@@ -437,9 +502,12 @@ export class CouncilService {
 
       const [cast] = await tx.select({ n: count() }).from(votes).where(eq(votes.proposalId, proposalId));
       const [houseCount] = await tx.select({ n: count() }).from(houses).where(eq(houses.cityId, house.cityId));
-      const change = everyoneVoted(cast?.n ?? 0, houseCount?.n ?? 0)
-        ? await resolve(tx, proposalId, now, this.onScheduled)
-        : null;
+      // A vote ends early once everyone who counts has voted: everybody, the lord alone, or (deposing the lord)
+      // everybody but the lord.
+      const done = deposing
+        ? everyoneVoted(cast?.n ?? 0, (houseCount?.n ?? 0) - (lord ? 1 : 0))
+        : (lord !== null && houseId === lord) || everyoneVoted(cast?.n ?? 0, houseCount?.n ?? 0);
+      const change = done ? await resolve(tx, proposalId, now, this.onScheduled) : null;
       return { ok: true as const, value: { cityId: house.cityId, change } };
     });
 

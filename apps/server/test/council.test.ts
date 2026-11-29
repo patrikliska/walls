@@ -52,14 +52,17 @@ describe("voting", () => {
     await vote(a, id, "yes");
     await vote(b, id, "yes");
 
+    // Votes weigh by influence; the three houses own the same, so each weighs a third.
     const open = await council(c);
-    expect(open.open[0]).toMatchObject({ id, yes: 2, no: 0, myVote: null, status: "open" });
-    expect(open.quorum).toBe(1);
+    const one = open.myInfluence;
+    expect(open.voting).toBe(3 * one);
+    expect(open.open[0]).toMatchObject({ id, yes: 2 * one, no: 0, myVote: null, status: "open" });
+    expect(open.quorum).toBe(Math.ceil(3 * one * BALANCE.influence.quorumShare));
 
     game.clock.advance(BALANCE.council.voteDurationMs);
     const closed = await council(c);
     expect(closed.open).toEqual([]);
-    expect(closed.recent[0]).toMatchObject({ id, status: "passed", yes: 2, no: 0 });
+    expect(closed.recent[0]).toMatchObject({ id, status: "passed", yes: 2 * one, no: 0 });
     expect((await treasury(a)).taxRate).toBe(0.25);
     expect(((await a.request("GET", "/api/house")).json() as HouseView).taxRate).toBe(0.25);
   });
@@ -86,7 +89,8 @@ describe("voting", () => {
 
     const last = await vote(c, id, "no");
     expect(last.json()).toEqual({ resolved: true });
-    expect((await council(a)).recent[0]).toMatchObject({ id, status: "passed", yes: 2, no: 1 });
+    const one = (await council(a)).myInfluence;
+    expect((await council(a)).recent[0]).toMatchObject({ id, status: "passed", yes: 2 * one, no: one });
     expect((await vote(a, id, "no")).json()).toEqual({ error: "proposal_closed" });
   });
 
@@ -167,7 +171,9 @@ describe("carrying out", () => {
   it("never gives a new house a plot that holds a shared building", async () => {
     // The fourth house goes to district 3; put a shared building on the plot it would get first.
     const view = await city(a);
-    const taken = new Set(view.plots.filter((p) => p.ownerHouseId !== null).map((p) => `${p.x},${p.y}`));
+    const taken = new Set(
+      view.plots.filter((p) => p.ownerHouseId !== null || p.npcHouseId).map((p) => `${p.x},${p.y}`),
+    );
     const [first] = pickStartingPlots(generateCityLayout(), 3, taken);
     const plot = view.plots.find((p) => p.x === first?.x && p.y === first?.y);
     if (!plot) throw new Error("No starting plot");

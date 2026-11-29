@@ -14,6 +14,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db, DbOrTx, Tx } from "../db/client.ts";
 import { buildings, cities, houses, plots, scheduledEvents, worlds } from "../db/schema.ts";
 import { scheduleEvent } from "../events/queue.ts";
+import { ensureNpcHouses } from "./npc.ts";
 import { lockCity, saveHouse } from "./repository.ts";
 
 /** Names for the cities a world starts with and for cities created when every city is full. */
@@ -90,6 +91,9 @@ export async function createCity(
   if (!city) throw new Error("City insert returned nothing");
   const layout = generateCityLayout();
   await db.insert(plots).values(layout.plots.map((p) => ({ worldId, cityId: city.id, ...p })));
+  // Its NPC houses grow from its founding, or from the start of the season for the cities a world begins with.
+  const [world] = await db.select({ startsAt: worlds.startsAt }).from(worlds).where(eq(worlds.id, worldId));
+  await ensureNpcHouses(db, worldId, city.id, options.foundedAt ?? world?.startsAt.getTime() ?? 0);
   return city.id;
 }
 
@@ -126,11 +130,11 @@ export async function createHouse(
   const district = ([0, 1, 2, 3] as const).reduce<DistrictIndex>((best, d) => (count(d) < count(best) ? d : best), 0);
 
   const cityPlots = await db.select().from(plots).where(eq(plots.cityId, cityId));
-  // Taken: owned by a house, or holding a shared building (those plots have no owner).
+  // Taken: owned by a house or an NPC house, or holding a shared building (those plots have no owner).
   const built = new Set(
     (await db.select({ plotId: buildings.plotId }).from(buildings).where(eq(buildings.cityId, cityId))).map((b) => b.plotId),
   );
-  const taken = cityPlots.filter((p) => p.ownerHouseId !== null || built.has(p.id));
+  const taken = cityPlots.filter((p) => p.ownerHouseId !== null || p.npcHouseId !== null || built.has(p.id));
   const picked = pickStartingPlots(generateCityLayout(), district, new Set(taken.map((p) => `${p.x},${p.y}`)));
   const pickedRows = picked.map((spec) => {
     const row = cityPlots.find((p) => p.x === spec.x && p.y === spec.y);
@@ -181,6 +185,10 @@ export async function ensureCurrentWorld(db: Db, now: number): Promise<string> {
     }
     const [world] = await tx.select({ status: worlds.status }).from(worlds).where(eq(worlds.id, existing));
     if (world?.status === "running") await startSeason(tx, existing, now);
+    // Cities from before M7 get their NPC houses now.
+    for (const city of await tx.select({ id: cities.id }).from(cities).where(eq(cities.worldId, existing))) {
+      await ensureNpcHouses(tx, existing, city.id, now);
+    }
     return existing;
   });
 }

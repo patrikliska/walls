@@ -99,6 +99,9 @@ export const cities = pgTable(
     .default(Object.fromEntries(GATE_SIDES.map((side) => [side, BALANCE.fortifications.startLevel])) as Record<GateSide, number>),
   /** Walls or a gate being raised, if any. */
   fortificationWork: jsonb("fortification_work").$type<{ target: FortificationTarget; completesAt: number } | null>(),
+  /** The house ruling the city as its lord, if any (M7); whether it still rules is checked on use. */
+  lordHouseId: uuid("lord_house_id").references((): AnyPgColumn => houses.id, { onDelete: "set null" }),
+  lordSince: timestamp("lord_since", { withTimezone: true }),
   /** The city this one is a vassal of. */
   overlordCityId: uuid("overlord_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   vassalSince: timestamp("vassal_since", { withTimezone: true }),
@@ -134,6 +137,8 @@ export const houses = pgTable(
     /** Amounts as of settled_at; current amounts are computed on read (architecture rule 3). */
     resources: jsonb("resources").$type<Record<ResourceId, number>>().notNull(),
     settledAt: timestamp("settled_at", { withTimezone: true }).notNull(),
+    /** A house deposed as lord cannot declare itself again before this. */
+    lordCooldownUntil: timestamp("lord_cooldown_until", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [index("houses_city_idx").on(t.cityId), unique("houses_world_user_unique").on(t.worldId, t.userId)],
@@ -153,6 +158,8 @@ export const plots = pgTable(
     district: integer("district").notNull(),
     gate: text("gate").notNull(),
     ownerHouseId: uuid("owner_house_id").references(() => houses.id, { onDelete: "set null" }),
+    /** The NPC house owning the plot (M7); a plot is free only without either owner. */
+    npcHouseId: uuid("npc_house_id").references((): AnyPgColumn => npcHouses.id, { onDelete: "set null" }),
   },
   (t) => [unique("plots_city_xy_unique").on(t.cityId, t.x, t.y), index("plots_owner_idx").on(t.ownerHouseId)],
 );
@@ -165,8 +172,13 @@ export const buildings = pgTable(
     cityId: uuid("city_id")
       .notNull()
       .references(() => cities.id, { onDelete: "cascade" }),
-    /** Null for shared city buildings. */
+    /** Null for shared city buildings and for buildings of NPC houses. */
     houseId: uuid("house_id").references(() => houses.id, { onDelete: "cascade" }),
+    /**
+     * The NPC house owning the building (M7). Its `level` is the level it started at; it grows with the NPC
+     * house's age (see npcLevel).
+     */
+    npcHouseId: uuid("npc_house_id").references((): AnyPgColumn => npcHouses.id, { onDelete: "cascade" }),
     plotId: uuid("plot_id")
       .notNull()
       .unique()
@@ -352,4 +364,89 @@ export const alliances = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.cityId, t.otherCityId] })],
+);
+
+/**
+ * NPC houses of a city (M7): they own plots and buildings, do not vote, and have shares players can buy. Once a
+ * house takes one over, its estate becomes that house's and `takenByHouseId` is set.
+ */
+export const npcHouses = pgTable(
+  "npc_houses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    district: integer("district").notNull(),
+    takenByHouseId: uuid("taken_by_house_id").references(() => houses.id, { onDelete: "set null" }),
+    takenAt: timestamp("taken_at", { withTimezone: true }),
+    /** Its buildings grow from this moment (see npcLevel). */
+    ...timestamps,
+  },
+  (t) => [index("npc_houses_city_idx").on(t.cityId)],
+);
+
+/** Shares of NPC houses held by players' houses. Shares on offer are not held: they sit in the offer. */
+export const shareHoldings = pgTable(
+  "share_holdings",
+  {
+    worldId: worldId(),
+    npcHouseId: uuid("npc_house_id")
+      .notNull()
+      .references(() => npcHouses.id, { onDelete: "cascade" }),
+    houseId: uuid("house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.npcHouseId, t.houseId] })],
+);
+
+/** Shares a house offers to the others on the exchange, at a price per share in silver. */
+export const shareOffers = pgTable(
+  "share_offers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    npcHouseId: uuid("npc_house_id")
+      .notNull()
+      .references(() => npcHouses.id, { onDelete: "cascade" }),
+    sellerHouseId: uuid("seller_house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    count: integer("count").notNull(),
+    price: integer("price").notNull(),
+    ...timestamps,
+  },
+  (t) => [index("share_offers_city_idx").on(t.cityId)],
+);
+
+/**
+ * Every trade of shares: from the NPC house (no seller), back to it (no buyer), or between houses. It counts the
+ * shares a house bought of an NPC house in the last game day (see BALANCE.shares.maxPerDay).
+ */
+export const shareTrades = pgTable(
+  "share_trades",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    npcHouseId: uuid("npc_house_id")
+      .notNull()
+      .references(() => npcHouses.id, { onDelete: "cascade" }),
+    buyerHouseId: uuid("buyer_house_id").references(() => houses.id, { onDelete: "cascade" }),
+    sellerHouseId: uuid("seller_house_id").references(() => houses.id, { onDelete: "cascade" }),
+    count: integer("count").notNull(),
+    silver: integer("silver").notNull(),
+    fee: integer("fee").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("share_trades_buyer_idx").on(t.buyerHouseId, t.npcHouseId, t.at)],
 );

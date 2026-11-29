@@ -23,18 +23,37 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - Paid for from the treasury. The treasury is filled by a tax on production, 15% by default. The tax is taken in kind from every building output.
 - Once a day the city's upkeep takes 5% of the treasury above what its granaries keep safe.
 
+## Time
+
+- Game time runs four times faster than real time: a game hour lasts 15 real minutes, a game day 6 real hours, the season of 8 game weeks 14 real days. Every number in these rules is in game time unless it says otherwise.
+- Windows people need in real time keep their real length: mustering 30 minutes, the time before an assault 30 minutes, a vote during a siege 15 minutes.
+
 ## Market
 
 - Houses post buy and sell orders priced in whole silver per unit. Players set the prices.
 - An order locks its goods or silver until it is filled or cancelled. Orders trade at the price of the order already waiting in the book; best price first, then oldest.
 
+## Influence (M7)
+
+- A house's influence in its city is the value of what it owns there (plots, and its buildings valued at what all their levels cost) plus its part of the NPC houses it holds shares in.
+- Every city starts with four NPC houses, one per district, owning the plots nearest the square with a mill, a bakery, a warehouse, a smelter, an armory and a home. Their buildings gain a level every 12 game days up to level 5, so they stay worth fighting over. NPC houses do not vote.
+- Each NPC house has 100 shares. Players buy them from the NPC house at a price that rises with every share players hold (the last costs twice the first) and sell them back at the price falling back; they can also sell them to each other on the exchange. Shares pay dividends: silver every hour, by the house's value. A house buys at most 10 shares of one NPC house per game day, so a takeover takes days and the others can answer it.
+- Shares can only be traded once the city has a market. Every trade pays a fee to the treasury: 10% at market level 1, 2% at level 5.
+- A house that holds 51 shares takes the NPC house over: it buys the other holders out at the base price and the NPC house's plots and buildings become its own.
+
 ## Council
 
-- Each house has one vote. The council votes on: spending from the treasury, the tax rate, granting plots, alliances, campaigns, accepting peace.
-- Provisional rule: a majority of votes cast decides, a vote lasts 4 hours (15 minutes during a siege), and quorum is 20% of houses.
+- Each house votes with the weight of its influence. The council votes on: spending from the treasury, the tax rate, granting plots, alliances, campaigns, accepting peace.
+- The influence cast decides by majority; a vote lasts 4 hours (1 hour during a siege) and needs a quorum of 20% of the voting houses' influence. Each level of the town hall makes votes 10% shorter, to half at most.
 - A vote ends early once every house has voted. A house can change its vote until the end.
 - A passed proposal that cannot be carried out (for example the treasury is short) fails and spends nothing.
 - The city builds one shared construction at a time.
+
+## The lord of the city (M7)
+
+- A house holding more than half of the whole city's influence (NPC houses included) can declare itself lord, once the city has a town hall. While it rules, it decides alone: only its vote counts.
+- Ruling costs: the treasury pays double upkeep and the lord pays half as much again for NPC shares. A lord whose influence falls to half or below rules no more.
+- The opposition (every house but the lord) can vote to depose the lord. It passes when the yes side reaches a share of the whole city's influence: 50% when the lord takes power, two points less for every game day of rule (unrest grows), down to 20%. A deposed lord cannot declare itself again for two game days.
 
 ## War
 
@@ -58,8 +77,8 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## Season
 
-- A season lasts 8 weeks. The city with the most vassals wins; between cities with as many vassals, the higher average score of its houses decides. Inside a city, houses are ranked by what they contributed in production and in battle. Then the world restarts.
-- A house's score is everything its buildings produced plus a weight for every man it sent into battle, attacking or defending. Cities with as many vassals are ranked by the sum of their houses' scores.
+- A season lasts 8 game weeks (14 real days). The city with the most vassals wins; between cities with as many vassals, the higher average score of its houses decides. Inside a city, houses are ranked by what they contributed in production and in battle. Then the world restarts.
+- A house's score is everything its buildings produced plus a weight for every man it sent into battle, attacking or defending. Cities with as many vassals are ranked by their houses' average score.
 - When the season ends, the final ranking is kept and a new world starts; every player joins it afresh.
 
 ## Open questions

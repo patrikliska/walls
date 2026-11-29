@@ -45,5 +45,7 @@ export function describeProposal(action: ProposalAction, city: CityView | null, 
       const campaign = [...(war?.incoming ?? []), ...(war?.history ?? [])].find((c) => c.id === action.campaignId);
       return t("proposal.accept_peace", { city: campaign?.attacker.name ?? "?" });
     }
+    case "depose_lord":
+      return t("proposal.depose_lord");
   }
 }

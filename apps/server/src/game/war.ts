@@ -107,7 +107,7 @@ export async function sharedLevels(db: DbOrTx, cityId: string, type: SharedBuild
   const rows = await db
     .select({ level: buildings.level })
     .from(buildings)
-    .where(and(eq(buildings.cityId, cityId), isNull(buildings.houseId), eq(buildings.type, type)));
+    .where(and(eq(buildings.cityId, cityId), isNull(buildings.houseId), isNull(buildings.npcHouseId), eq(buildings.type, type)));
   return rows.reduce((total, r) => total + r.level, 0);
 }
 

@@ -8,6 +8,8 @@ import type {
   OrderPlacedView,
   OrderRequest,
   RetinueRequest,
+  ShareOfferRequest,
+  ShareTradeRequest,
 } from "@hradby/shared";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,6 +20,7 @@ import {
   cityAtom,
   councilAtom,
   houseAtom,
+  influenceAtom,
   marketAtom,
   meAtom,
   receiveHouseAtom,
@@ -90,6 +93,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
   const setWar = useSetAtom(warAtom);
   const setRegion = useSetAtom(regionAtom);
   const setSeason = useSetAtom(seasonAtom);
+  const setInfluence = useSetAtom(influenceAtom);
   const setMe = useSetAtom(meAtom);
   const house = useAtomValue(houseAtom);
   const [state, setState] = useState<LoadState>("loading");
@@ -106,9 +110,10 @@ export function useGameData(): { state: LoadState; reload: () => void } {
         topics.includes("war") && api.war().then(setWar),
         topics.includes("region") && api.region().then(setRegion),
         topics.includes("season") && api.season().then(setSeason),
+        topics.includes("influence") && api.influence().then(setInfluence),
       ]);
     },
-    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar, setRegion, setSeason],
+    [setCity, setHouse, setTreasury, setMarket, setCouncil, setWar, setRegion, setSeason, setInfluence],
   );
 
   const refreshRef = useRef(refresh);
@@ -121,7 +126,7 @@ export function useGameData(): { state: LoadState; reload: () => void } {
     let socket: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout> | null = null;
     let failures = 0;
-    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war", "region", "season"];
+    const all: LiveTopic[] = ["city", "house", "treasury", "market", "council", "war", "region", "season", "influence"];
 
     refreshRef.current(all).then(
       () => !cancelled && setState("ready"),
@@ -193,6 +198,7 @@ export function useActions() {
   const setMarket = useSetAtom(marketAtom);
   const setWar = useSetAtom(warAtom);
   const setReplay = useSetAtom(replayAtom);
+  const setInfluence = useSetAtom(influenceAtom);
   const setError = useSetAtom(actionErrorAtom);
   const [pending, setPending] = useState(false);
 
@@ -219,8 +225,23 @@ export function useActions() {
     setCity(await api.city());
   };
 
+  // Shares move silver and influence, and a takeover moves plots and buildings: refresh all of it.
+  const afterShares = async () => {
+    const [influence, house, city, council] = await Promise.all([api.influence(), api.house(), api.city(), api.council()]);
+    setInfluence(influence);
+    setHouse(house);
+    setCity(city);
+    setCouncil(council);
+  };
+
   return {
     pending,
+    buyShares: (body: ShareTradeRequest) => run(() => api.buyShares(body), afterShares),
+    sellShares: (body: ShareTradeRequest) => run(() => api.sellShares(body), afterShares),
+    offerShares: (body: ShareOfferRequest) => run(() => api.offerShares(body), afterShares),
+    acceptOffer: (offerId: string, count: number) => run(() => api.acceptOffer(offerId, count), afterShares),
+    withdrawOffer: (offerId: string) => run(() => api.withdrawOffer(offerId), afterShares),
+    declareLord: () => run(() => api.declareLord(), afterShares),
     build: (plotId: string, type: BuildingType) => run(() => api.build({ plotId, type }), afterConstruction),
     upgrade: (buildingId: string) => run(() => api.upgrade(buildingId), afterConstruction),
     placeOrder: (order: OrderRequest) =>

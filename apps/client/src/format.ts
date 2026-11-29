@@ -1,11 +1,13 @@
+import { BALANCE } from "@hradby/rules";
 import { getLocale } from "./i18n/index.ts";
 
 export function formatAmount(value: number): string {
   return Math.floor(value).toLocaleString(getLocale());
 }
 
+/** A rate per game hour (as the rules and the server give it), shown per real hour. */
 export function formatRate(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
+  const rounded = Math.round(value * BALANCE.time.SPEED * 10) / 10;
   const text = rounded.toLocaleString(getLocale(), { maximumFractionDigits: 1 });
   return rounded > 0 ? `+${text}` : text;
 }

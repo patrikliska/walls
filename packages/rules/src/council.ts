@@ -24,7 +24,9 @@ export type ProposalAction =
   | { type: "accept_peace"; campaignId: string }
   /** Offer an alliance to another city, or accept its offer. Allies cannot attack each other. */
   | { type: "alliance"; cityId: string }
-  | { type: "end_alliance"; cityId: string };
+  | { type: "end_alliance"; cityId: string }
+  /** The opposition's vote to depose the lord of the city (M7); only houses other than the lord vote. */
+  | { type: "depose_lord" };
 
 export type ProposalType = ProposalAction["type"];
 export type VoteChoice = "yes" | "no";
@@ -49,7 +51,9 @@ export type CouncilError =
   | "target_protected"
   | "already_allied"
   | "alliance_offered"
-  | "not_allied";
+  | "not_allied"
+  | "no_lord"
+  | "lord_cannot_depose";
 
 export interface Tally {
   yes: number;

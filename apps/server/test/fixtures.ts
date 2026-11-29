@@ -9,6 +9,7 @@ import { processDueEvents } from "../src/events/queue.ts";
 import { CouncilService, councilEventHandlers } from "../src/game/council.ts";
 import { gameEventHandlers, GameService } from "../src/game/service.ts";
 import { createCity, createWorld } from "../src/game/setup.ts";
+import { InfluenceService } from "../src/game/influence.ts";
 import { upkeepEventHandlers } from "../src/game/upkeep.ts";
 import { WarService, warEventHandlers } from "../src/game/war.ts";
 import { WorldService, seasonEventHandlers } from "../src/game/world.ts";
@@ -44,6 +45,7 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   const council = new CouncilService(db, clock, publish);
   const war = new WarService(db, clock, service, publish);
   const world = new WorldService(db, clock);
+  const influence = new InfluenceService(db, clock, publish);
   const handlers = {
     ...gameEventHandlers,
     ...councilEventHandlers(),
@@ -57,7 +59,7 @@ export async function createTestGame(start = Date.UTC(2026, 0, 1)) {
   };
   const app = await buildApp({
     logger: false,
-    game: { db, clock, service, council, war, world, accounts: new Accounts(db), hub, catchUp, secureCookies: false },
+    game: { db, clock, service, council, war, world, influence, accounts: new Accounts(db), hub, catchUp, secureCookies: false },
   });
 
   /** Registers a fresh user, joins the world (the given city, or the oldest with room) and returns a client. */

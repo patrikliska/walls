@@ -1,10 +1,16 @@
 /**
  * Every game constant lives here (architecture rule 5).
  * All values are first guesses; tuning happens in M6 with the simulator.
- * Rates are per hour, durations in milliseconds.
+ * Rates are per hour, durations in milliseconds, both in game time (see SPEED).
  */
 
-const MINUTE_MS = 60_000;
+/**
+ * Game time runs this many times faster than real time: a game hour lasts 15 real minutes, the 8-week season
+ * 14 real days. Every duration and every rate here is in game time, so the game itself plays the same at any
+ * speed; only the calendar shrinks. Clients show rates per real hour.
+ */
+const SPEED = 4;
+const MINUTE_MS = 60_000 / SPEED;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -68,7 +74,7 @@ export interface BuildingDefinition {
 }
 
 export const BALANCE = {
-  time: { MINUTE_MS, HOUR_MS, DAY_MS },
+  time: { SPEED, MINUTE_MS, HOUR_MS, DAY_MS },
   city: {
     maxHouses: 50,
     districts: 4,
@@ -229,7 +235,8 @@ export const BALANCE = {
   },
   council: {
     voteDurationMs: 4 * HOUR_MS,
-    siegeVoteDurationMs: 15 * MINUTE_MS,
+    /** Long enough in real time (15 minutes) for the besieged to gather and vote on peace. */
+    siegeVoteDurationMs: 1 * HOUR_MS,
     /** Share of the city's houses that must vote for a result to count. */
     quorumShare: 0.2,
     maxOpenProposalsPerHouse: 3,
@@ -250,6 +257,83 @@ export const BALANCE = {
     maxLevel: 5,
     walls: { cost: { stone: 400, wood: 100 }, buildTimeMs: 3 * HOUR_MS } satisfies SharedBuildingDefinition,
     gate: { cost: { wood: 200, stone: 150, iron: 20 }, buildTimeMs: 2 * HOUR_MS } satisfies SharedBuildingDefinition,
+  },
+  influence: {
+    /** Influence points per unit of each resource a house's buildings cost, so property is valued as it was paid. */
+    values: {
+      grain: 1,
+      wood: 1,
+      stone: 1,
+      ore: 2,
+      flour: 2,
+      bread: 3,
+      iron: 4,
+      weapons: 8,
+      silver: 1,
+    } satisfies Record<ResourceId, number>,
+    /** Influence points of an owned plot. */
+    plotValue: { city: 60, rural: 30 } satisfies Record<PlotKind, number>,
+    /** Share of the influence of the houses that vote that must vote for a result to count. */
+    quorumShare: 0.2,
+  },
+  npc: {
+    /** NPC houses every city starts with, one per district. */
+    housesPerCity: 4,
+    /** What each NPC house owns: its buildings at these levels, on the city plots of its district nearest the square. */
+    estate: [
+      { type: "home", level: 2 },
+      { type: "mill", level: 2 },
+      { type: "bakery", level: 2 },
+      { type: "warehouse", level: 2 },
+      { type: "smelter", level: 1 },
+      { type: "armory", level: 1 },
+    ] satisfies readonly { type: BuildingType; level: number }[],
+    names: ["Rod Kupců", "Rod Sládků", "Rod Zlatníků", "Rod Soukeníků"],
+    /**
+     * NPC houses grow like players do: every this long since the city was founded, each of their buildings gains a
+     * level (up to the maximum), so they stay worth fighting over all season.
+     */
+    growthMs: 12 * DAY_MS,
+  },
+  shares: {
+    /** Shares of every NPC house. */
+    perHouse: 100,
+    /** Silver per influence point of a share's base price: a share is worth 1/100 of the house's value. */
+    silverPerPoint: 2,
+    /** Each share sold makes the next one dearer by this share of the base price (the last costs twice the first). */
+    priceGrowth: 1,
+    /** Shares one house must hold to take the NPC house over. */
+    takeover: 51,
+    /**
+     * Shares of one NPC house a house can buy per game day: a takeover takes days, in plain sight, so the others
+     * can answer it by buying too.
+     */
+    maxPerDay: 10,
+    /** Silver per game hour an NPC house pays out per influence point of its value, split by shares. */
+    dividendPerPointHour: 0.004,
+    /** Fee on every trade of shares, paid to the treasury: by market level, index 0 for level 1. */
+    marketFee: [0.1, 0.08, 0.06, 0.04, 0.02],
+  },
+  lord: {
+    /** Share of the whole city's influence (NPC houses included) above which a house may declare itself lord. */
+    threshold: 0.5,
+    /** A lord pays this much more for NPC shares: the houses distrust a ruler. */
+    sharePremium: 0.5,
+    /** A lord's city spends this many times the usual upkeep: keeping order costs. */
+    upkeepFactor: 2,
+    /**
+     * The opposition deposes the lord when its yes votes reach a share of the whole city's influence: `start` when
+     * the lord takes power, falling by `perDay` for every game day of rule (unrest grows) down to `min`. A fresh
+     * lord is safe, one who rules on a thin majority falls within days, a dominant one lasts.
+     */
+    conspiracy: { start: 0.5, perDay: 0.02, min: 0.2 },
+    /** A deposed lord cannot declare itself again for this long. */
+    cooldownMs: 2 * DAY_MS,
+  },
+  townHall: {
+    /** Each level of the town hall shortens votes by this share, down to `minVoteShare` of their length. */
+    voteSpeedupPerLevel: 0.1,
+    minVoteShare: 0.5,
   },
   season: {
     durationMs: 8 * 7 * DAY_MS,
@@ -278,10 +362,10 @@ export const BALANCE = {
     recruitCost: { weapons: 2 } satisfies ResourceAmounts,
     maxRecruitAtOnce: 1000,
     /** Time between a campaign passing and the army setting out; houses pledge men meanwhile. */
-    musterDurationMs: 30 * MINUTE_MS,
+    musterDurationMs: 2 * HOUR_MS,
     marchLeaguesPerHour: 4,
     /** Time from the army's arrival to the assault; defenders take their posts meanwhile. */
-    siegeDurationMs: 1 * HOUR_MS,
+    siegeDurationMs: 2 * HOUR_MS,
     /** Rounds of the sortie, at most. */
     sortieRounds: 3,
     /** Rounds of the assault (gate and city together), at most; the attackers withdraw after them. */
