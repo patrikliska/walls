@@ -347,6 +347,8 @@ function standing(texture: Texture, gx: number, gy: number, width: number, groun
 }
 
 function roofColor(building: BuildingView, houseId: string, houseIndex: Map<string, number>): number {
+  // NPC houses' buildings wear the grey roofs of other houses.
+  if (building.npcHouseId) return colors.otherRoofs[1];
   if (building.ownerHouseId === null) return colors.shared;
   if (building.ownerHouseId === houseId) return colors.own;
   return colors.otherRoofs[(houseIndex.get(building.ownerHouseId) ?? 0) % colors.otherRoofs.length] ?? colors.otherRoofs[0];
@@ -354,6 +356,7 @@ function roofColor(building: BuildingView, houseId: string, houseIndex: Map<stri
 
 /** Which roof a building's sprite has: own red, shared blue, other houses brown or grey (as in roofColor). */
 function roofVariant(building: BuildingView, houseId: string, houseIndex: Map<string, number>): RoofVariant {
+  if (building.npcHouseId) return "grey";
   if (building.ownerHouseId === null) return "shared";
   if (building.ownerHouseId === houseId) return "own";
   return (houseIndex.get(building.ownerHouseId) ?? 0) % 2 === 0 ? "brown" : "grey";
@@ -378,7 +381,8 @@ function buildingSprite(
   // Mirrored on some plots, so a street of the same building does not read as copies. Shared buildings stand
   // bigger, as the town's landmarks.
   const flip = hash(x, y, 201) < 0.5 ? -1 : 1;
-  const size = (building.ownerHouseId === null ? BUILDING_SPRITE.shared : 1) * clear.scale;
+  const shared = building.ownerHouseId === null && !building.npcHouseId;
+  const size = (shared ? BUILDING_SPRITE.shared : 1) * clear.scale;
   const place = (texture: Texture, cells: number, at = foot) => {
     const sprite = new Sprite(texture);
     const scale = (cells * size * METRICS.tileW) / texture.width;
@@ -747,7 +751,7 @@ export function drawCity({
         shadows.addChild(contactShadow(middle.x, middle.y, sprite.width));
       } else {
         const g = new Graphics();
-        const shared = building.ownerHouseId === null;
+        const shared = building.ownerHouseId === null && !building.npcHouseId;
         const tint = roofColor(building, houseId, houseIndex);
         height = drawBuilding(g, plot.x, plot.y, building, tint, shared ? colors.ridgeGold : shade(tint, 0.6));
         holder.addChild(g);

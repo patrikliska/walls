@@ -1,5 +1,6 @@
 import type { HouseBuildingView, LiveMessage, MeView } from "@hradby/shared";
 import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { BALANCE } from "@hradby/rules";
 import { Provider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
@@ -21,6 +22,8 @@ import {
   siegeView,
   treasuryView,
   warView,
+  influenceView,
+  NPC_ID,
 } from "./fixtures.ts";
 
 // Flows wait for several renders in a row; when every package's tests run at once, the default second per wait
@@ -45,6 +48,7 @@ function routes(url: string): Reply {
   if (url === "/api/market") return { status: 200, body: marketView() };
   if (url === "/api/council") return { status: 200, body: councilView() };
   if (url === "/api/war") return { status: 200, body: warView() };
+  if (url === "/api/influence") return { status: 200, body: influenceView() };
   if (url === "/api/world/region") return { status: 200, body: regionView() };
   if (url === "/api/world/season") return { status: 200, body: seasonView() };
   if (url === "/api/world/cities") return { status: 200, body: [{ id: "city", name: "Vranov", houseCount: 2, maxHouses: 50 }] };
@@ -205,6 +209,30 @@ describe("market and city tabs", () => {
     fireEvent.click(await screen.findByRole("tab", { name: t("tab.city") }));
     expect(screen.getByText("Rod Sousedů")).toBeTruthy();
     expect(screen.getByText(t("treasury.tax", { percent: 15 }))).toBeTruthy();
+  });
+});
+
+describe("influence tab", () => {
+  it("shows who weighs what, buys NPC shares and buys from another house's offer", async () => {
+    override = (url, init) =>
+      init?.method === "POST" && (url === "/api/shares/buy" || url.startsWith("/api/shares/offers/"))
+        ? { status: 200, body: { takenOver: false } }
+        : undefined;
+    renderApp();
+    fireEvent.click(await screen.findByRole("tab", { name: t("tab.influence") }));
+    expect(await screen.findByText(t("influence.title"))).toBeTruthy();
+    expect(screen.getByText("Rod Kupců")).toBeTruthy();
+    expect(screen.getByText(t("npc.takeover", { needed: BALANCE.shares.takeover - 4 }), { exact: false })).toBeTruthy();
+    // Not enough influence: declaring is offered but disabled, with the reason.
+    expect((screen.getByRole("button", { name: t("lord.declare") }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(t("error.not_enough_influence"))).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(t("npc.count")), { target: { value: "2" } });
+    fireEvent.click(screen.getByRole("button", { name: t("npc.buy") }));
+    await waitFor(() => expect(calls.find((c) => c.url === "/api/shares/buy")?.body).toEqual({ npcHouseId: NPC_ID, count: 2 }));
+
+    fireEvent.click(screen.getByRole("button", { name: t("offer.buyOne", { price: "50" }) }));
+    await waitFor(() => expect(calls.find((c) => c.url === "/api/shares/offers/offer/accept")?.body).toEqual({ count: 1 }));
   });
 });
 

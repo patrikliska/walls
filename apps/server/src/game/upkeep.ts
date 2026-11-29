@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import { cities, worlds } from "../db/schema.ts";
 import { scheduleEvent, type EventHandlers } from "../events/queue.ts";
 import type { Change } from "../live/hub.ts";
+import { settleLord } from "./lord.ts";
+import { loadInfluence } from "./npc.ts";
 import { flushTreasury, lockCities } from "./repository.ts";
 import { TREASURY_UPKEEP } from "./setup.ts";
 import { sharedLevels } from "./war.ts";
@@ -31,7 +33,12 @@ export function upkeepEventHandlers(onScheduled: (dueAt: number) => void = () =>
       const changes: Change[] = [];
       for (const cityId of locked.keys()) {
         const city = await flushTreasury(tx, cityId, now);
-        const treasury = afterUpkeep(withResources(city.treasury), await sharedLevels(tx, cityId, "granary"));
+        const granary = await sharedLevels(tx, cityId, "granary");
+        // A lord's city pays the upkeep of keeping order several times over.
+        const { influence } = await loadInfluence(tx, cityId, now);
+        const times = (await settleLord(tx, city, influence)) ? BALANCE.lord.upkeepFactor : 1;
+        let treasury = withResources(city.treasury);
+        for (let k = 0; k < times; k++) treasury = afterUpkeep(treasury, granary);
         await tx.update(cities).set({ treasury }).where(eq(cities.id, cityId));
         changes.push({ cityId, city: ["treasury"] });
       }

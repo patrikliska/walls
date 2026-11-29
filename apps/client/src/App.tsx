@@ -6,6 +6,7 @@ import { CityPanel } from "./components/CityPanel.tsx";
 import { CouncilCard } from "./components/CouncilCard.tsx";
 import { DefenseStrip } from "./components/DefenseStrip.tsx";
 import { DistrictPanel } from "./components/DistrictPanel.tsx";
+import { InfluencePanel } from "./components/InfluencePanel.tsx";
 import { MarketPanel } from "./components/MarketPanel.tsx";
 import { RegionMap } from "./components/RegionMap.tsx";
 import { RegionCityCard } from "./components/RegionPanel.tsx";
@@ -54,7 +55,7 @@ export function App() {
   return <Game key={me.house.id} onLogout={() => void session.logout()} />;
 }
 
-const TABS: PanelTab[] = ["district", "market", "city", "war"];
+const TABS: PanelTab[] = ["district", "market", "influence", "city", "war"];
 const VIEWS: MainView[] = ["city", "region"];
 
 function Game({ onLogout }: { onLogout: () => void }) {
@@ -150,7 +151,7 @@ function Game({ onLogout }: { onLogout: () => void }) {
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
           <SiegeCard house={house} />
           <ActionError />
-          <div role="tablist" className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-card p-1">
+          <div role="tablist" className="grid grid-cols-5 gap-1 rounded-lg border border-border bg-card p-1">
             {TABS.map((id) => (
               <button
                 key={id}
@@ -166,6 +167,7 @@ function Game({ onLogout }: { onLogout: () => void }) {
           </div>
           {tab === "district" && <DistrictPanel house={house} />}
           {tab === "market" && <MarketPanel house={house} />}
+          {tab === "influence" && <InfluencePanel />}
           {tab === "city" && <CityPanel city={city} house={house} />}
           {tab === "war" && <WarPanel house={house} />}
           <CouncilCard house={house} />

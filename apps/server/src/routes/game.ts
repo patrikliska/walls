@@ -1,5 +1,8 @@
 import {
+  acceptOfferSchema,
   buildRequestSchema,
+  shareOfferSchema,
+  shareTradeSchema,
   contributionRequestSchema,
   defenseRequestSchema,
   orderRequestSchema,
@@ -16,6 +19,7 @@ const buildingParams = z.object({ buildingId: z.uuid() });
 const orderParams = z.object({ orderId: z.uuid() });
 const proposalParams = z.object({ proposalId: z.uuid() });
 const campaignParams = z.object({ campaignId: z.uuid() });
+const offerParams = z.object({ offerId: z.uuid() });
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -29,7 +33,7 @@ function send<T>(reply: FastifyReply, result: ServiceResult<T>) {
 
 /** Routes that act for the signed-in player's house in the current world. */
 export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
-  const { service, council, war } = ctx;
+  const { service, council, war, influence } = ctx;
   app.decorateRequest("house", null as unknown as PlayerHouse);
 
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -132,6 +136,46 @@ export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
   });
 
   /** Live updates: the server says what changed, the client fetches it. */
+  // ---- Influence (M7)
+
+  app.get("/api/influence", async (request, reply) => {
+    const view = await influence.getInfluence(request.house.cityId, request.house.id);
+    return view ? reply.send(view) : sendError(reply, 404, "not_found");
+  });
+
+  app.post("/api/shares/buy", async (request, reply) => {
+    const body = shareTradeSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await influence.buyFromNpc(request.house.id, body.data));
+  });
+
+  app.post("/api/shares/sell", async (request, reply) => {
+    const body = shareTradeSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await influence.sellToNpc(request.house.id, body.data));
+  });
+
+  app.post("/api/shares/offers", async (request, reply) => {
+    const body = shareOfferSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await influence.offer(request.house.id, body.data));
+  });
+
+  app.post("/api/shares/offers/:offerId/accept", async (request, reply) => {
+    const params = offerParams.safeParse(request.params);
+    const body = acceptOfferSchema.safeParse(request.body);
+    if (!params.success || !body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await influence.accept(request.house.id, params.data.offerId, body.data.count));
+  });
+
+  app.delete("/api/shares/offers/:offerId", async (request, reply) => {
+    const params = offerParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await influence.withdraw(request.house.id, params.data.offerId));
+  });
+
+  app.post("/api/lord", async (request, reply) => send(reply, await influence.declareLord(request.house.id)));
+
   app.get("/ws", { websocket: true }, (socket, request) => {
     const leave = ctx.hub.add(socket, request.house.cityId, request.house.id);
     socket.on("close", leave);

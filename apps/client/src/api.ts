@@ -8,6 +8,7 @@ import type {
   DefenseRequest,
   FoundRequest,
   HouseView,
+  InfluenceView,
   JoinRequest,
   MarketView,
   MeView,
@@ -16,6 +17,8 @@ import type {
   RegionView,
   RetinueRequest,
   SeasonView,
+  ShareOfferRequest,
+  ShareTradeRequest,
   SiegeView,
   TreasuryView,
   WarView,
@@ -74,6 +77,15 @@ export const api = {
   propose: (action: ProposalAction) => request<{ id: string }>("/api/council/proposals", send("POST", action)),
   vote: (proposalId: string, choice: VoteChoice) =>
     request<{ resolved: boolean }>(`/api/council/proposals/${proposalId}/vote`, send("POST", { choice })),
+
+  influence: () => request<InfluenceView>("/api/influence"),
+  buyShares: (body: ShareTradeRequest) => request<{ takenOver: boolean }>("/api/shares/buy", send("POST", body)),
+  sellShares: (body: ShareTradeRequest) => request<{ silver: number }>("/api/shares/sell", send("POST", body)),
+  offerShares: (body: ShareOfferRequest) => request<{ id: string }>("/api/shares/offers", send("POST", body)),
+  acceptOffer: (offerId: string, count: number) =>
+    request<{ takenOver: boolean }>(`/api/shares/offers/${offerId}/accept`, send("POST", { count })),
+  withdrawOffer: (offerId: string) => request<{ ok: true }>(`/api/shares/offers/${offerId}`, send("DELETE")),
+  declareLord: () => request<{ ok: true }>("/api/lord", send("POST")),
 
   war: () => request<WarView>("/api/war"),
   siege: (campaignId: string) => request<SiegeView>(`/api/war/sieges/${campaignId}`),

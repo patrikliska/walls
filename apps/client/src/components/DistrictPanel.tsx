@@ -215,7 +215,9 @@ export function DistrictPanel({ house }: { house: HouseView }) {
   const now = useServerNow();
 
   const selected = selectedId === null ? undefined : city?.plots.find((p) => p.id === selectedId);
-  const selectedForeign = selected && selected.ownerHouseId !== null && selected.ownerHouseId !== house.id;
+  // A plot of another house, or of an NPC house (whose estate can only be won by taking the house over).
+  const selectedForeign =
+    selected && ((selected.ownerHouseId !== null && selected.ownerHouseId !== house.id) || !!selected.npcHouseId);
   const selectedBuilding = selected && city?.buildings.find((b) => b.plotId === selected.id);
 
   return (
@@ -228,7 +230,7 @@ export function DistrictPanel({ house }: { house: HouseView }) {
         </p>
       </header>
       {selectedForeign && <p className="text-sm text-text-muted">{t("plot.notOwned")}</p>}
-      {selected && selected.ownerHouseId === null && (
+      {selected && selected.ownerHouseId === null && !selected.npcHouseId && (
         <CityPlot plotId={selected.id} kind={selected.kind} building={selectedBuilding ?? null} house={house} />
       )}
       <h3 className="text-sm font-semibold">{t("panel.plots")}</h3>

@@ -9,7 +9,7 @@ import {
 import type { CityView, HouseView, ProposalView } from "@hradby/shared";
 import { useAtomValue } from "jotai";
 import { useState } from "react";
-import { formatDuration } from "../format.ts";
+import { formatAmount, formatDuration } from "../format.ts";
 import { t } from "../i18n/index.ts";
 import { describeProposal, formatResources } from "../proposals.ts";
 import { cityAtom, councilAtom, warAtom } from "../state.ts";
@@ -32,7 +32,9 @@ function OpenProposal({ proposal, city, now }: { proposal: ProposalView; city: C
       {proposal.cost && formatResources(proposal.cost) && (
         <p className="text-sm text-text-muted">{t("council.cost", { cost: formatResources(proposal.cost) })}</p>
       )}
-      <p className="text-sm tabular-nums">{t("council.votes", { yes: proposal.yes, no: proposal.no })}</p>
+      <p className="text-sm tabular-nums">
+        {t("council.votes", { yes: formatAmount(proposal.yes), no: formatAmount(proposal.no) })}
+      </p>
       <div className="grid grid-cols-2 gap-2">
         {(["yes", "no"] as const).map((choice) => (
           <Button
@@ -58,7 +60,7 @@ function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseVie
   const [type, setType] = useState<FormType>("set_tax");
   const [percent, setPercent] = useState(String(Math.round(house.taxRate * 100)));
   const [target, setTarget] = useState<FortificationTarget>("walls");
-  const sharedBuildings = city.buildings.filter((b) => b.ownerHouseId === null && b.status === "active");
+  const sharedBuildings = city.buildings.filter((b) => b.ownerHouseId === null && !b.npcHouseId && b.status === "active");
   const [buildingId, setBuildingId] = useState(sharedBuildings[0]?.id ?? "");
   const [houseId, setHouseId] = useState(house.id);
   const [resource, setResource] = useState<ResourceId>("grain");
@@ -209,7 +211,11 @@ export function CouncilCard({ house }: { house: HouseView }) {
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-shared">{t("council.title")}</h2>
       </div>
-      <p className="text-xs text-text-muted">{t("council.quorum", { quorum: council.quorum, houses: council.houseCount })}</p>
+      <p className="text-xs text-text-muted">
+        {council.lord
+          ? t("council.lordRules", { house: council.lord.name })
+          : t("council.quorum", { quorum: formatAmount(council.quorum), voting: formatAmount(council.voting) })}
+      </p>
       {council.open.length > 0 ? (
         <ul className="flex flex-col gap-2">
           {council.open.map((p) => (

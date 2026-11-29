@@ -7,6 +7,7 @@ import { EventScheduler } from "./events/queue.ts";
 import { CouncilService, councilEventHandlers } from "./game/council.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
+import { InfluenceService } from "./game/influence.ts";
 import { upkeepEventHandlers } from "./game/upkeep.ts";
 import { WarService, warEventHandlers } from "./game/war.ts";
 import { WorldService, seasonEventHandlers } from "./game/world.ts";
@@ -41,6 +42,7 @@ const service = new GameService(
 const council = new CouncilService(db, clock, (change) => hub.publish(change), notifyScheduler);
 const war = new WarService(db, clock, service, (change) => hub.publish(change));
 const world = new WorldService(db, clock);
+const influence = new InfluenceService(db, clock, (change) => hub.publish(change));
 const accounts = new Accounts(db);
 
 const app = await buildApp({
@@ -51,6 +53,7 @@ const app = await buildApp({
     council,
     war,
     world,
+    influence,
     accounts,
     hub,
     catchUp: () => scheduler.run(),

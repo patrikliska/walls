@@ -302,6 +302,7 @@ export const proposalActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("accept_peace"), campaignId: uuid }),
   z.object({ type: z.literal("alliance"), cityId: uuid }),
   z.object({ type: z.literal("end_alliance"), cityId: uuid }),
+  z.object({ type: z.literal("depose_lord") }),
 ]) satisfies z.ZodType<ProposalAction>;
 
 export const voteRequestSchema = z.object({ choice: z.enum(["yes", "no"]) });
@@ -314,6 +315,7 @@ export interface ProposalView {
   createdAt: Millis;
   closesAt: Millis;
   resolvedAt: Millis | null;
+  /** Influence for and against (M7: votes weigh by influence), in whole points. */
   yes: number;
   no: number;
   myVote: VoteChoice | null;
@@ -326,7 +328,13 @@ export interface ProposalView {
 export interface CouncilView {
   cityId: string;
   houseCount: number;
+  /** Influence that must vote for a result to count, in whole points. */
   quorum: number;
+  /** Influence of all the houses that vote, and of the house asking. */
+  voting: number;
+  myInfluence: number;
+  /** The lord ruling the city: while there is one, only its vote counts (except on deposing it). */
+  lord: { id: string; name: string; since: Millis } | null;
   open: ProposalView[];
   /** Recently closed proposals, newest first. */
   recent: ProposalView[];
@@ -419,9 +427,82 @@ export interface SiegeView {
   winner: SiegeWinner;
 }
 
+// ---- Influence (M7)
+
+export const shareTradeSchema = z.object({
+  npcHouseId: uuid,
+  count: z.number().int().min(1).max(BALANCE.shares.perHouse),
+});
+export type ShareTradeRequest = z.infer<typeof shareTradeSchema>;
+
+export const shareOfferSchema = shareTradeSchema.extend({
+  /** Silver per share. */
+  price: z.number().int().min(1).max(BALANCE.market.maxPrice * 10),
+});
+export type ShareOfferRequest = z.infer<typeof shareOfferSchema>;
+
+export const acceptOfferSchema = z.object({ count: z.number().int().min(1).max(BALANCE.shares.perHouse) });
+
+export type InfluenceError =
+  | "no_market"
+  | "not_enough_shares"
+  | "shares_sold_out"
+  | "daily_share_limit"
+  | "own_offer"
+  | "no_town_hall"
+  | "not_enough_influence"
+  | "lord_cooldown"
+  | "already_lord";
+
+export interface NpcView {
+  id: string;
+  name: string;
+  district: DistrictIndex;
+  /** Its estate's value now, in influence points. */
+  value: number;
+  /** Shares held by players (offers included), and by the house asking. */
+  held: number;
+  mine: number;
+  /** Silver for the next share bought from it, and got for one sold back, fees included. */
+  buyPrice: number;
+  sellPrice: number;
+  /** Silver per game hour one share pays. */
+  dividendPerShare: number;
+  /** Shares of it the house asking may still buy this game day. */
+  canBuyToday: number;
+}
+
+export interface ShareOfferView {
+  id: string;
+  npcHouseId: string;
+  seller: { id: string; name: string };
+  count: number;
+  price: number;
+}
+
+export interface InfluenceView {
+  cityId: string;
+  /** Influence of the whole city (NPC houses included) and of the houses that vote, in points. */
+  total: number;
+  voting: number;
+  houses: { id: string; name: string; influence: number; share: number }[];
+  npcs: NpcView[];
+  offers: ShareOfferView[];
+  /** Fee on share trades; null without a market. */
+  fee: number | null;
+  lord: { id: string; name: string; since: Millis; conspiracyBar: number } | null;
+  me: {
+    influence: number;
+    share: number;
+    /** Why the house cannot declare itself lord now, or null if it can. */
+    declare: InfluenceError | null;
+    cooldownUntil: Millis | null;
+  };
+}
+
 // ---- Live updates
 
-export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war" | "region" | "season";
+export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war" | "region" | "season" | "influence";
 
 export interface LiveMessage {
   type: "changed";
@@ -443,7 +524,8 @@ export type ApiErrorCode =
   | "city_name_taken"
   | "world_full"
   | FoundingError
-  | CouncilError;
+  | CouncilError
+  | InfluenceError;
 
 export interface ApiError {
   error: ApiErrorCode;

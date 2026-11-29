@@ -30,6 +30,7 @@ import {
 import type {
   CityView,
   HouseView,
+  InfluenceError,
   MarketView,
   OrderPlacedView,
   OrderRequest,
@@ -138,7 +139,7 @@ function toMarketOrder(row: OrderRow): MarketOrder {
   return { ...toOrderView(row) };
 }
 
-export type ServiceError = RuleError | CouncilError | "not_found";
+export type ServiceError = RuleError | CouncilError | InfluenceError | "not_found";
 export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
 export class GameService {
