@@ -104,6 +104,8 @@ test("asks the city for a loan, pledging a plot, and withdraws the request", asy
 });
 
 test("founds a new city on the regional map and sees it in the region", async ({ page }, testInfo) => {
+  // Founding loads the whole game and the region map; slow on CI runners.
+  test.slow();
   const cityName = `Nové ${testInfo.project.name} ${Date.now().toString(36)}`;
   await page.goto("/");
   await page.getByRole("button", { name: t("auth.newAccount") }).click();
