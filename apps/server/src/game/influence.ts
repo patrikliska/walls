@@ -130,6 +130,38 @@ async function takeOver(
   await tx.update(npcHouses).set({ takenByHouseId: taker, takenAt: new Date(now) }).where(eq(npcHouses.id, npc.row.id));
 }
 
+/**
+ * An exiled house (M8) gives up every share it holds or offers in its city's NPC houses: each is sold back to its
+ * NPC house at the current price (fee by the market, none without one). Returns the house settled and paid. The
+ * city lock and the house's lock are held.
+ */
+export async function sellAllShares(tx: Tx, city: CityRow, houseId: string, state: HouseState, now: number): Promise<HouseState> {
+  const fee = marketFee(await sharedLevels(tx, city.id, "market")) ?? 0;
+  const { npcs } = await loadInfluence(tx, city.id, now);
+  let paid = settle(state, now);
+  for (const npc of npcs) {
+    const out = await sharesOut(tx, npc.row.id);
+    const mine = out.get(houseId) ?? 0;
+    if (mine <= 0) continue;
+    const trade = sellShares(npc.value, total(out), mine, fee);
+    paid = credit(paid, { silver: trade.silver });
+    await addToTreasury(tx, city.id, trade.fee);
+    await tx.insert(shareTrades).values({
+      worldId: city.worldId,
+      cityId: city.id,
+      npcHouseId: npc.row.id,
+      sellerHouseId: houseId,
+      count: mine,
+      silver: trade.silver,
+      fee: trade.fee,
+      at: new Date(now),
+    });
+    await tx.delete(shareOffers).where(and(eq(shareOffers.npcHouseId, npc.row.id), eq(shareOffers.sellerHouseId, houseId)));
+    await setHolding(tx, city.worldId, npc.row.id, houseId, 0);
+  }
+  return paid;
+}
+
 export class InfluenceService {
   constructor(
     private readonly db: Db,

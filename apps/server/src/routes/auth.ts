@@ -1,4 +1,4 @@
-import { BALANCE } from "@hradby/rules";
+import { BALANCE, isCamp } from "@hradby/rules";
 import { credentialsSchema, foundRequestSchema, joinRequestSchema, type MeView, type WorldCityView } from "@hradby/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { SESSION_COOKIE, SESSION_TTL_MS } from "../auth/accounts.ts";
@@ -74,7 +74,11 @@ export async function authRoutes(app: FastifyInstance, ctx: GameContext) {
     if (!found) return reply;
     const rows = await listCities(ctx.db, found.worldId);
     return reply.send(
-      rows.map(({ site: _site, ...c }) => ({ ...c, maxHouses: BALANCE.city.maxHouses })) satisfies WorldCityView[],
+      rows.map(({ site: _site, wallsLevel, ...c }) => ({
+        ...c,
+        maxHouses: BALANCE.city.maxHouses,
+        camp: isCamp(wallsLevel),
+      })) satisfies WorldCityView[],
     );
   });
 

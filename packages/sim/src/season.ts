@@ -11,6 +11,18 @@ import {
   RESOURCE_IDS,
   afterUpkeep,
   availableWorkers,
+  exileTally,
+  grudgeMorale,
+  canGrow,
+  exileStores,
+  isCamp,
+  loanDueAt,
+  nearestFreeSite,
+  paySilver,
+  sellShares,
+  settleLoanDue,
+  transferBuildings,
+  validateLoanRequest,
   buyOut,
   buyShares,
   canDeclareLord,
@@ -35,6 +47,7 @@ import {
   mapDistance,
   marchDuration,
   rankCities,
+  rankHouses,
   recruit,
   recruitCost,
   seededRandom,
@@ -100,6 +113,19 @@ const PLOT_GRANT_DAYS = 7;
 const SHARE_RESERVE = 300;
 /** On the exchange, the leading holder of an NPC house offers others this many times the current price. */
 const BUYOUT_MARKUP = 1.2;
+/** Ambitious houses short of silver borrow this much at a time to buy shares, paying back this much more. */
+const LOAN_SUM = 1500;
+const LOAN_INTEREST = 0.15;
+const LOAN_TERM_DAYS = 3;
+/** Lenders want pledged property worth this many times the sum (valued in silver like shares are). */
+const LOAN_COVER = 1.5;
+/**
+ * Once a week the other houses consider exiling the strongest house of their city when it holds more than this
+ * share of the city's influence without ruling it (ostracism: the worst case for a successful player). Each of
+ * them votes for it unless it is ambitious itself (then it hopes to side with the strong).
+ */
+const EXILE_FEAR = 0.35;
+const EXILE_AMBITION = 0.7;
 
 // ---- State
 
@@ -128,6 +154,18 @@ interface SimHouse {
   cappedHours: number;
   /** Share of its spare silver the house puts into NPC shares each day, 0..1: bots differ in ambition. */
   ambition: number;
+  /** Cities that drove the house out, which it bears a grudge against (M8). */
+  grudges: Set<string>;
+}
+
+interface SimLoan {
+  cityId: string;
+  borrower: string;
+  lender: string;
+  amount: number;
+  repay: number;
+  dueAt: number;
+  plots: string[];
 }
 
 interface SimNpc {
@@ -178,6 +216,9 @@ interface SimCity {
   lordSince: number;
   /** Houses deposed as lord, until when they cannot declare themselves again. */
   lordCooldown: Map<string, number>;
+  /** A camp of exiles (M8): the city they were driven from, and when they set it up (it is protected a while). */
+  campOf: string | null;
+  foundedAt: number | null;
 }
 
 export interface SeasonOptions {
@@ -188,6 +229,11 @@ export interface SeasonOptions {
   housesPerCity?: number;
   /** Defaults to the season length from the balance. */
   durationMs?: number;
+  /** M8 rules the bots use; both on by default, off to compare with a season without them. */
+  loans?: boolean;
+  exile?: boolean;
+  /** Share of its city's influence above which the bots exile the strongest house (default EXILE_FEAR). */
+  exileFear?: number;
 }
 
 export interface Snapshot {
@@ -248,6 +294,32 @@ export interface SeasonResult {
     /** The largest share of its city's influence any house held at the end. */
     topShare: number;
   };
+  debts: {
+    loans: number;
+    /** Silver lent, all loans summed. */
+    lent: number;
+    repaid: number;
+    defaulted: number;
+    /** Plots that passed to lenders. */
+    forfeitedPlots: number;
+    /** Loans made void because their lender was exiled. */
+    voided: number;
+  };
+  exile: {
+    exiles: number;
+    /** Exile votes held and how many failed. */
+    votes: number;
+    camps: number;
+    /** Camps that raised their walls, and the days after their founding they took. */
+    grown: number;
+    medianGrowDays: number | null;
+    /** Sieges where some men bore a grudge, and how many of those the grudge side won. */
+    grudgeSieges: number;
+    grudgeWins: number;
+    avenged: number;
+    /** Average rank of exiled houses among all houses of the world at the end, 0 best .. 1 worst. */
+    exileRank: number | null;
+  };
 }
 
 const SNAPSHOT_DAYS = [1, 7, 14, 28, 42, 56];
@@ -272,20 +344,23 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
 
   // ---- Setup: cities on the first sites, houses spread over the districts like the server does.
   const cities: SimCity[] = [];
-  for (let c = 0; c < cityCount; c++) {
-    const cityId = `c${c}`;
+
+  /** A city with every plot of the layout; a camp (M8) has no walls, no gates and no NPC houses. */
+  function createCity(site: number, name: string, campOf: string | null, t: number): SimCity {
+    const cityId = `c${site}`;
     const plots = new Map<string, SimPlot>(
       layout.plots.map((p) => [`${cityId}:${p.x},${p.y}`, { id: `${cityId}:${p.x},${p.y}`, ...p, owner: null, shared: false }]),
     );
+    const level = campOf ? BALANCE.camp.wallsLevel : BALANCE.fortifications.startLevel;
     const city: SimCity = {
       id: cityId,
-      name: `Město ${c + 1}`,
-      site: c,
+      name,
+      site,
       houses: [],
       plots,
       treasury: withResources({}),
-      walls: BALANCE.fortifications.startLevel,
-      gates: Object.fromEntries(GATE_SIDES.map((g) => [g, BALANCE.fortifications.startLevel])) as Record<GateSide, number>,
+      walls: level,
+      gates: Object.fromEntries(GATE_SIDES.map((g) => [g, level])) as Record<GateSide, number>,
       shared: [],
       fortWork: null,
       overlord: null,
@@ -295,7 +370,10 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       lord: null,
       lordSince: 0,
       lordCooldown: new Map(),
+      campOf,
+      foundedAt: campOf ? t : null,
     };
+    if (campOf) return city;
     // The NPC houses own the plots nearest the square before any player arrives.
     for (const [i, estate] of npcEstates(layout).entries()) {
       const npcId = `${cityId}:npc${i}`;
@@ -307,23 +385,37 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       });
       city.npcs.push({ id: npcId, name: estate.name, buildings, holders: new Map(), takenBy: null });
     }
+    return city;
+  }
+
+  /** Gives a house of `city` its starting plots in the district with the fewest houses, and a fresh state. */
+  function settleHouse(city: SimCity, houseId: string, t: number): { district: DistrictIndex; state: HouseState } {
+    const district = ([0, 1, 2, 3] as const).reduce<DistrictIndex>(
+      (best, d) => (city.houses.filter((h) => h.district === d).length < city.houses.filter((h) => h.district === best).length ? d : best),
+      0,
+    );
+    const cityPlots = freePlots(city, district, "city", layout).slice(0, BALANCE.house.startingCityPlots);
+    const ruralPlots = freePlots(city, district, "rural", layout).slice(0, BALANCE.house.startingRuralPlots);
+    for (const p of [...cityPlots, ...ruralPlots]) p.owner = houseId;
+    const state = startingHouseState(
+      t,
+      cityPlots.map((p) => p.id),
+      BALANCE.house.startingBuildings.map(() => id("b")),
+      BALANCE.treasury.defaultTaxRate,
+    );
+    return { district, state };
+  }
+
+  for (let c = 0; c < cityCount; c++) {
+    const city = createCity(c, `Město ${c + 1}`, null, startAt);
     const housesHere = options.housesPerCity ?? 4 + Math.floor(random() * 9);
     for (let h = 0; h < housesHere; h++) {
-      const district = (h % 4) as DistrictIndex;
       const houseId = id("h");
-      const cityPlots = freePlots(city, district, "city", layout).slice(0, BALANCE.house.startingCityPlots);
-      const ruralPlots = freePlots(city, district, "rural", layout).slice(0, BALANCE.house.startingRuralPlots);
-      for (const p of [...cityPlots, ...ruralPlots]) p.owner = houseId;
-      const state = startingHouseState(
-        startAt,
-        cityPlots.map((p) => p.id),
-        BALANCE.house.startingBuildings.map(() => id("b")),
-        BALANCE.treasury.defaultTaxRate,
-      );
+      const { district, state } = settleHouse(city, houseId, startAt);
       city.houses.push({
         id: houseId,
         name: `Rod ${houseId}`,
-        cityId,
+        cityId: city.id,
         role: ROLES[h % ROLES.length] ?? "farmer",
         district,
         post: (["wall", "wall", "gate", "fire"] as const)[h % 4] ?? DEFENSE_POSTS[0],
@@ -332,6 +424,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
         hungryHours: 0,
         cappedHours: 0,
         ambition: random(),
+        grudges: new Set(),
       });
     }
     cities.push(city);
@@ -360,7 +453,22 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     lordDays: 0,
     takeoverDays: [] as number[],
     sharesTraded: 0,
+    loans: 0,
+    lent: 0,
+    repaid: 0,
+    defaulted: 0,
+    forfeitedPlots: 0,
+    voided: 0,
+    exiles: 0,
+    exileVotes: 0,
+    camps: 0,
+    growDays: [] as number[],
+    grudgeSieges: 0,
+    grudgeWins: 0,
+    avenged: 0,
   };
+  const exiled = new Set<string>();
+  const loans: SimLoan[] = [];
   const snapshots: Snapshot[] = [];
   const campaigns: Campaign[] = [];
   const dayOf = (t: number) => Math.floor((t - startAt) / DAY);
@@ -501,8 +609,14 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     }
     if (city.fortWork && city.fortWork.completesAt <= t) {
       const target = city.fortWork.target;
-      if (target === "walls") city.walls += 1;
-      else city.gates[target] += 1;
+      if (target === "walls") {
+        // A camp that raises its walls becomes a city, and its gates are built with them (M8).
+        if (isCamp(city.walls)) {
+          for (const g of GATE_SIDES) city.gates[g] = Math.max(city.gates[g], BALANCE.fortifications.startLevel);
+          metrics.growDays.push((t - (city.foundedAt ?? t)) / DAY);
+        }
+        city.walls += 1;
+      } else city.gates[target] += 1;
       city.fortWork = null;
     }
     const busy = city.fortWork !== null || city.shared.some((s) => s.completesAt !== null);
@@ -513,6 +627,13 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       for (const r of RESOURCE_IDS) city.treasury[r] -= cost[r];
       return true;
     };
+    // A camp puts up its walls before anything else, once enough houses have joined it.
+    if (isCamp(city.walls)) {
+      if (canGrow(city.houses.length) && pay(fortificationCost("walls", city.walls + 1))) {
+        city.fortWork = { target: "walls", completesAt: t + fortificationTime("walls", city.walls + 1) };
+      }
+      return;
+    }
     // Barracks, then a granary, then the walls and the weakest gate in turn; upgrades of shared buildings last.
     for (const type of ["barracks", "granary", "market", "town_hall"] as const) {
       if (city.shared.some((s) => s.type === type)) continue;
@@ -624,6 +745,8 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       }
     }
 
+    if (options.loans !== false) lend(city, t);
+
     // Ambitious houses put spare silver into the NPC house they hold most of (aiming at a takeover).
     const fee = marketFee(levels(city, "market"));
     if (fee !== null) {
@@ -716,6 +839,156 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     }
   }
 
+  // ---- Debts (M8): ambitious houses short of silver borrow from cautious rich ones, pledging plots
+
+  const houseIn = (city: SimCity, houseId: string) => city.houses.find((h) => h.id === houseId);
+  /** What a plot and its building are worth in silver, valued like shares are. */
+  const plotSilver = (plot: SimPlot, owner: SimHouse) =>
+    propertyValue({
+      plots: [plot.kind],
+      buildings: owner.state.buildings.filter((b) => b.plotId === plot.id && b.level > 0),
+    }) * BALANCE.shares.silverPerPoint;
+
+  function lend(city: SimCity, t: number) {
+    if (city.npcs.every((n) => n.takenBy) || marketFee(levels(city, "market")) === null) return;
+    for (const borrower of city.houses) {
+      if (borrower.ambition < 0.6 || borrower.state.resources.silver >= SHARE_RESERVE + LOAN_SUM) continue;
+      const pledged = new Set(loans.flatMap((l) => l.plots));
+      const candidates = [...city.plots.values()]
+        .filter((p) => p.owner === borrower.id && !pledged.has(p.id))
+        .map((p) => ({ p, value: plotSilver(p, borrower) }))
+        .toSorted((a, b) => a.value - b.value || a.p.id.localeCompare(b.p.id));
+      const collateral: SimPlot[] = [];
+      let cover = 0;
+      for (const c of candidates) {
+        if (cover >= LOAN_SUM * LOAN_COVER) break;
+        collateral.push(c.p);
+        cover += c.value;
+      }
+      if (cover < LOAN_SUM * LOAN_COVER) continue;
+      const terms = { amount: LOAN_SUM, repay: Math.ceil(LOAN_SUM * (1 + LOAN_INTEREST)), termDays: LOAN_TERM_DAYS };
+      const asBorrower = loans.filter((l) => l.borrower === borrower.id).length;
+      if (validateLoanRequest(terms, collateral.map(() => ({ ownedByHouse: true, pledged: false })), asBorrower) !== null) continue;
+      const lender = city.houses
+        .filter((h) => h.id !== borrower.id && h.ambition < 0.5 && h.state.resources.silver >= SHARE_RESERVE + LOAN_SUM)
+        .toSorted((a, b) => b.state.resources.silver - a.state.resources.silver)[0];
+      if (!lender) continue;
+      const paid = paySilver(lender.state, borrower.state, terms.amount, t);
+      if (!paid.ok) continue;
+      lender.state = paid.payer;
+      borrower.state = paid.payee;
+      loans.push({
+        cityId: city.id,
+        borrower: borrower.id,
+        lender: lender.id,
+        amount: terms.amount,
+        repay: terms.repay,
+        dueAt: loanDueAt(t, terms.termDays),
+        plots: collateral.map((p) => p.id),
+      });
+      metrics.loans += 1;
+      metrics.lent += terms.amount;
+    }
+  }
+
+  /** The lender takes the pledged plots with what stands on them. */
+  function forfeit(city: SimCity, loan: SimLoan, t: number) {
+    const borrower = houseIn(city, loan.borrower);
+    const lender = houseIn(city, loan.lender);
+    if (!borrower || !lender) return;
+    const plots = new Set(loan.plots.filter((id) => city.plots.get(id)?.owner === borrower.id));
+    const moved = transferBuildings(borrower.state, lender.state, plots, t);
+    borrower.state = moved.from;
+    lender.state = moved.to;
+    for (const id of plots) {
+      const plot = city.plots.get(id);
+      if (plot) plot.owner = lender.id;
+    }
+    metrics.forfeitedPlots += plots.size;
+    metrics.defaulted += 1;
+  }
+
+  function loansDue(t: number) {
+    for (const loan of loans.filter((l) => l.dueAt <= t)) {
+      loans.splice(loans.indexOf(loan), 1);
+      const city = cityById.get(loan.cityId);
+      const borrower = city && houseIn(city, loan.borrower);
+      const lender = city && houseIn(city, loan.lender);
+      if (!city || !borrower || !lender) continue;
+      const due = settleLoanDue(borrower.state, lender.state, loan.repay, t);
+      if (due.outcome === "repaid") {
+        borrower.state = due.borrower;
+        lender.state = due.lender;
+        metrics.repaid += 1;
+      } else forfeit(city, loan, t);
+    }
+  }
+
+  // ---- Exile (M8): the city drives a house out; it sets up a camp and bears a grudge
+
+  function considerExile(city: SimCity, t: number) {
+    if (city.houses.length < 4) return;
+    const influence = influenceOf(city);
+    const target = city.houses
+      .filter((h) => h.id !== city.lord)
+      .toSorted((a, b) => influenceShare(influence, b.id) - influenceShare(influence, a.id) || a.id.localeCompare(b.id))[0];
+    if (!target || influenceShare(influence, target.id) <= (options.exileFear ?? EXILE_FEAR) || target.state.away > 0) return;
+    const votes = city.houses.map((h) => ({
+      houseId: h.id,
+      choice: h.id !== target.id && h.ambition < EXILE_AMBITION ? ("yes" as const) : ("no" as const),
+    }));
+    metrics.exileVotes += 1;
+    if (exileTally(votes, influence).passed) exile(city, target, t);
+  }
+
+  function exile(city: SimCity, house: SimHouse, t: number) {
+    let camp = cities.find((c) => c.campOf === city.id && isCamp(c.walls) && c.houses.length < BALANCE.city.maxHouses);
+    if (!camp) {
+      const site = nearestFreeSite(city.site, new Set(cities.map((c) => c.site)));
+      if (site === null) return;
+      camp = createCity(site, `Tábor ${house.name}`, city.id, t);
+      cities.push(camp);
+      cityById.set(camp.id, camp);
+      markets.set(camp.id, withResources({}));
+      metrics.camps += 1;
+    }
+    // Its NPC shares are sold back at the current price.
+    const fee = marketFee(levels(city, "market")) ?? 0;
+    for (const npc of city.npcs.filter((n) => !n.takenBy)) {
+      const count = npc.holders.get(house.id) ?? 0;
+      if (count <= 0) continue;
+      const held = [...npc.holders.values()].reduce((a, b) => a + b, 0);
+      const trade = sellShares(npcValue(npc, city), held, count, fee);
+      house.state = credit(house.state, { silver: trade.silver });
+      city.treasury.silver += trade.fee;
+      npc.holders.delete(house.id);
+    }
+    // Loans it owes are forfeited, loans it lent are void.
+    for (const loan of loans.filter((l) => l.cityId === city.id && (l.borrower === house.id || l.lender === house.id))) {
+      loans.splice(loans.indexOf(loan), 1);
+      if (loan.borrower === house.id) forfeit(city, loan, t);
+      else metrics.voided += 1;
+    }
+    for (const p of city.plots.values()) if (p.owner === house.id) p.owner = null;
+    city.houses.splice(city.houses.indexOf(house), 1);
+    refreshIncome(city);
+    // It starts over in the camp with its stores, its men and its record.
+    const before = settle(house.state, t);
+    const { district, state } = settleHouse(camp, house.id, t);
+    house.state = { ...state, resources: exileStores(before.resources), retinue: before.retinue, produced: before.produced };
+    house.cityId = camp.id;
+    house.district = district;
+    house.grudges.add(city.id);
+    // A camp needs stone and wood for its walls: its first exile turns to the sawmill and the quarry, and with
+    // too few homes for its men it sends some of them back to work.
+    if (camp.houses.length === 0) house.role = "lumber";
+    const spare = house.state.retinue - Math.floor(totalResidents(house.state) * RETINUE_SHARE);
+    if (spare > 0) house.state = { ...house.state, retinue: house.state.retinue - spare };
+    camp.houses.push(house);
+    exiled.add(house.id);
+    metrics.exiles += 1;
+  }
+
   // ---- War
 
   const strengthOf = (city: SimCity, men: number) => men * (1 + BALANCE.war.barracksBonusPerLevel * levels(city, "barracks"));
@@ -729,18 +1002,32 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     // Like a newly founded city, every city is protected for the first days of the season.
     if (t - startAt < BALANCE.world.foundingProtectionMs) return;
     if (campaigns.some((c) => c.attacker === city.id)) return;
+    // A camp neither leads campaigns nor can be attacked until it grows into a city (M8).
+    if (isCamp(city.walls)) return;
     const army = city.houses.reduce((total, h) => total + Math.floor(h.state.retinue * PLEDGE_SHARE), 0);
     if (army < MIN_ARMY) return;
     const targets = cities
       .filter(
         (c) =>
           c.id !== city.id &&
+          !isCamp(c.walls) &&
           c.overlord !== city.id &&
-          !isProtected(null, t, c.lastSiegeAt) &&
+          !isProtected(c.foundedAt, t, c.lastSiegeAt) &&
           !campaigns.some((x) => x.target === c.id),
       )
-      .map((c) => ({ c, ratio: strengthOf(city, army) / Math.max(1, defenseOf(c)) }))
-      .toSorted((a, b) => b.ratio - a.ratio || a.c.site - b.c.site);
+      .map((c) => {
+        const morale = grudgeMorale(
+          city.houses.map((h) => ({ men: Math.floor(h.state.retinue * PLEDGE_SHARE), grudge: h.grudges.has(c.id) })),
+        );
+        return { c, grudge: morale > 0, ratio: (strengthOf(city, army) * (1 + morale)) / Math.max(1, defenseOf(c)) };
+      })
+      // A city with exiles of the target among its houses goes for revenge first.
+      .toSorted(
+        (a, b) =>
+          Number(b.grudge && b.ratio >= ATTACK_RATIO) - Number(a.grudge && a.ratio >= ATTACK_RATIO) ||
+          b.ratio - a.ratio ||
+          a.c.site - b.c.site,
+      );
     const best = targets[0];
     if (!best || best.ratio < ATTACK_RATIO) return;
     const gate = GATE_SIDES.toSorted((a, b) => best.c.gates[a] - best.c.gates[b])[0] ?? "north";
@@ -803,6 +1090,12 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     const attackers = [...campaign.men].map(([houseId, men]) => ({ houseId, men }));
     const totalAttackers = attackers.reduce((a, b) => a + b.men, 0);
     const totalDefenders = defenders.reduce((a, b) => a + b.men, 0);
+    const attackerMorale = grudgeMorale(
+      attackers.map((a) => ({ men: a.men, grudge: houseIn(attacker, a.houseId)?.grudges.has(target.id) ?? false })),
+    );
+    const defenderMorale = grudgeMorale(
+      defenders.map((d) => ({ men: d.men, grudge: houseIn(target, d.houseId)?.grudges.has(attacker.id) ?? false })),
+    );
     // Defenders sally out when they clearly outnumber the besiegers.
     for (const d of defenders) d.sortie = totalDefenders > totalAttackers * 1.2;
     const reached = siegeTargets(
@@ -829,6 +1122,8 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       defenders,
       attackerBarracks: levels(attacker, "barracks"),
       defenderBarracks: levels(target, "barracks"),
+      attackerMorale,
+      defenderMorale,
       wallsLevel: target.walls,
       gateLevel: target.gates[campaign.gate],
       rural: reached.rural,
@@ -854,8 +1149,16 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       const house = attacker.houses.find((h) => h.id === houseId);
       if (house) house.battle += men;
     }
+    if (attackerMorale > 0 || defenderMorale > 0) {
+      metrics.grudgeSieges += 1;
+      if ((result.winner === "attackers" ? attackerMorale : defenderMorale) > 0) metrics.grudgeWins += 1;
+    }
     if (result.winner === "attackers") {
       metrics.attackerWins += 1;
+      // The exiles who marched against the city that drove them out are avenged.
+      for (const houseId of campaign.men.keys()) {
+        if (houseIn(attacker, houseId)?.grudges.delete(target.id)) metrics.avenged += 1;
+      }
       const seized = seize(target.treasury, BALANCE.war.lootShare, levels(target, "granary"));
       campaign.loot = seized.taken;
       target.treasury = seized.left;
@@ -906,6 +1209,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       trade(city, needs, t);
     }
 
+    loansDue(t);
     for (const campaign of [...campaigns]) advanceCampaign(campaign, t);
 
     if (newDay) {
@@ -913,6 +1217,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       for (const city of cities) {
         council(city, t);
         politics(city, t);
+        if (options.exile !== false && day % 7 === 3) considerExile(city, t);
         // A lord's city pays the upkeep of keeping order several times over.
         const upkeeps = city.lord ? BALANCE.lord.upkeepFactor : 1;
         for (let k = 0; k < upkeeps; k++) city.treasury = afterUpkeep(city.treasury, levels(city, "granary"));
@@ -986,11 +1291,41 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       lordDays: metrics.lordDays,
       topShare: Math.max(
         0,
-        ...cities.map((c) => {
+        // Cities of a few houses (camps) say nothing about concentration.
+        ...cities.filter((c) => c.houses.length >= 3).map((c) => {
           const influence = influenceOf(c);
           return Math.max(0, ...c.houses.map((h) => influenceShare(influence, h.id)));
         }),
       ),
+    },
+    debts: {
+      loans: metrics.loans,
+      lent: metrics.lent,
+      repaid: metrics.repaid,
+      defaulted: metrics.defaulted,
+      forfeitedPlots: metrics.forfeitedPlots,
+      voided: metrics.voided,
+    },
+    exile: {
+      exiles: metrics.exiles,
+      votes: metrics.exileVotes,
+      camps: metrics.camps,
+      grown: metrics.growDays.length,
+      medianGrowDays: metrics.growDays.toSorted((x, y) => x - y)[Math.floor(metrics.growDays.length / 2)] ?? null,
+      grudgeSieges: metrics.grudgeSieges,
+      grudgeWins: metrics.grudgeWins,
+      avenged: metrics.avenged,
+      exileRank: exiled.size
+        ? mean(
+            [...exiled].map((houseId) => {
+              const ranked = rankHouses(
+                allHouses().map((h) => ({ id: h.id, name: h.name, produced: h.state.produced, battle: h.battle })),
+              );
+              const rank = ranked.find((h) => h.id === houseId)?.rank ?? 1;
+              return ranked.length > 1 ? (rank - 1) / (ranked.length - 1) : 0;
+            }),
+          )
+        : null,
     },
   };
 }

@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
+  BALANCE,
   RESOURCE_IDS,
   cancelOrder,
+  isCamp,
   completeConstruction,
   computeFlows,
   emptyResources,
@@ -21,6 +23,8 @@ import {
   type BuildingType,
   type CouncilError,
   type DistrictIndex,
+  type ExileError,
+  type LoanError,
   type HouseState,
   type MarketOrder,
   type ResourceId,
@@ -74,7 +78,12 @@ export async function lockHouse(tx: Tx, houseId: string): Promise<LoadedHouse | 
 
 export const gameEventHandlers: EventHandlers = {
   [CONSTRUCTION_COMPLETE]: async (tx, event) => {
-    const { houseId, buildingId } = event.payload as unknown as ConstructionPayload;
+    const { buildingId } = event.payload as unknown as ConstructionPayload;
+    // The building's owner now: a forfeited pledge (M8) may have passed it to another house since it was started.
+    const [building] = await tx.select({ houseId: buildings.houseId }).from(buildings).where(eq(buildings.id, buildingId));
+    // A siege may have razed the building meanwhile, or its house was exiled and it was torn down.
+    if (!building?.houseId) return;
+    const houseId = building.houseId;
     const loaded = await lockHouse(tx, houseId);
     if (!loaded) throw new Error(`House ${houseId} not found`);
     const result = completeConstruction(loaded.state, buildingId, event.dueAt.getTime());
@@ -139,7 +148,7 @@ function toMarketOrder(row: OrderRow): MarketOrder {
   return { ...toOrderView(row) };
 }
 
-export type ServiceError = RuleError | CouncilError | InfluenceError | "not_found";
+export type ServiceError = RuleError | CouncilError | InfluenceError | LoanError | ExileError | "not_found";
 export type ServiceResult<T> = { ok: true; value: T } | { ok: false; error: ServiceError };
 
 export class GameService {
@@ -204,7 +213,16 @@ export class GameService {
       npcs: npcRows.map((n) => ({ id: n.id, name: n.name, district: n.district as DistrictIndex })),
       fortifications: { walls: city.wallsLevel, gates: city.gateLevels, work: city.fortificationWork ?? null },
       overlord: overlordRows[0] ?? null,
+      camp: isCamp(city.wallsLevel)
+        ? { from: await this.cityName(city.campOfCityId), housesToGrow: BALANCE.camp.housesToGrow }
+        : null,
     };
+  }
+
+  private async cityName(cityId: string | null): Promise<{ id: string; name: string } | null> {
+    if (!cityId) return null;
+    const [row] = await this.db.select({ id: cities.id, name: cities.name }).from(cities).where(eq(cities.id, cityId));
+    return row ?? null;
   }
 
   /** The treasury as stored plus the tax every house owes up to now (computed lazily). */

@@ -1,4 +1,5 @@
 import {
+  isCamp,
   protectedUntil,
   rankCities,
   rankHouses,
@@ -204,6 +205,7 @@ export class WorldService {
         houseCount: houseCounts.find((h) => h.cityId === c.id)?.n ?? 0,
         overlordCityId: c.overlordCityId,
         protectedUntil: protectedUntil(c.foundedAt?.getTime() ?? null, lastSiege(c.id)),
+        camp: isCamp(c.wallsLevel),
       })),
       armies: moving.map((c) => ({
         campaignId: c.id,

@@ -5,6 +5,8 @@ import { loadConfig } from "./config.ts";
 import { createDb } from "./db/client.ts";
 import { EventScheduler } from "./events/queue.ts";
 import { CouncilService, councilEventHandlers } from "./game/council.ts";
+import { DebtService, debtEventHandlers } from "./game/debts.ts";
+import { exileEventHandlers } from "./game/exile.ts";
 import { gameEventHandlers, GameService } from "./game/service.ts";
 import { ensureCurrentWorld } from "./game/setup.ts";
 import { InfluenceService } from "./game/influence.ts";
@@ -29,6 +31,8 @@ const scheduler: EventScheduler = new EventScheduler(
     ...warEventHandlers(notifyScheduler),
     ...seasonEventHandlers(notifyScheduler),
     ...upkeepEventHandlers(notifyScheduler),
+    ...debtEventHandlers(),
+    ...exileEventHandlers(notifyScheduler),
   },
   (error) => console.error(error),
   (change) => hub.publish(change),
@@ -43,6 +47,7 @@ const council = new CouncilService(db, clock, (change) => hub.publish(change), n
 const war = new WarService(db, clock, service, (change) => hub.publish(change));
 const world = new WorldService(db, clock);
 const influence = new InfluenceService(db, clock, (change) => hub.publish(change));
+const debts = new DebtService(db, clock, (change) => hub.publish(change), notifyScheduler);
 const accounts = new Accounts(db);
 
 const app = await buildApp({
@@ -54,6 +59,7 @@ const app = await buildApp({
     war,
     world,
     influence,
+    debts,
     accounts,
     hub,
     catchUp: () => scheduler.run(),

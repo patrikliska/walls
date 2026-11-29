@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   BALANCE,
+  GATE_SIDES,
   firstFreeSite,
+  isCamp,
   generateCityLayout,
   pickStartingPlots,
   startingHouseState,
@@ -9,6 +11,8 @@ import {
   validateSite,
   type DistrictIndex,
   type FoundingError,
+  type GateSide,
+  type ResourceId,
 } from "@hradby/rules";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Db, DbOrTx, Tx } from "../db/client.ts";
@@ -80,13 +84,21 @@ export async function createCity(
   db: DbOrTx,
   worldId: string,
   name: string,
-  options: { site?: number; foundedAt?: number } = {},
+  options: { site?: number; foundedAt?: number; campOf?: string } = {},
 ): Promise<string> {
   const site = options.site ?? firstFreeSite(await takenSites(db, worldId));
   if (site === null) throw new Error(`World ${worldId} has no free site`);
+  // A camp of exiles (M8) has no walls and no gates yet.
+  const camp = options.campOf
+    ? {
+        campOfCityId: options.campOf,
+        wallsLevel: BALANCE.camp.wallsLevel,
+        gateLevels: Object.fromEntries(GATE_SIDES.map((g) => [g, BALANCE.camp.wallsLevel])) as Record<GateSide, number>,
+      }
+    : {};
   const [city] = await db
     .insert(cities)
-    .values({ worldId, name, site, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt) })
+    .values({ worldId, name, site, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt), ...camp })
     .returning({ id: cities.id });
   if (!city) throw new Error("City insert returned nothing");
   const layout = generateCityLayout();
@@ -107,20 +119,8 @@ export async function createSeasonWorld(db: DbOrTx, name: string, now: number): 
   return { worldId, endsAt: await startSeason(db, worldId, now) };
 }
 
-/**
- * Adds a house to the district with the fewest houses and gives it its starting plots and buildings.
- * The caller must hold the city lock.
- */
-export async function createHouse(
-  db: DbOrTx,
-  cityId: string,
-  name: string,
-  now: number,
-  userId: string | null = null,
-): Promise<string> {
-  const [city] = await db.select().from(cities).where(eq(cities.id, cityId));
-  if (!city) throw new Error(`City ${cityId} not found`);
-
+/** The district with the fewest houses and the free plots a house arriving there starts with. */
+async function startingPlace(db: DbOrTx, cityId: string): Promise<{ district: DistrictIndex; plots: (typeof plots.$inferSelect)[] }> {
   const counts = await db
     .select({ district: houses.district, count: sql<number>`count(*)::int` })
     .from(houses)
@@ -141,6 +141,23 @@ export async function createHouse(
     if (!row) throw new Error(`Plot ${spec.x},${spec.y} missing in city ${cityId}`);
     return row;
   });
+  return { district, plots: pickedRows };
+}
+
+/**
+ * Adds a house to the district with the fewest houses and gives it its starting plots and buildings.
+ * The caller must hold the city lock.
+ */
+export async function createHouse(
+  db: DbOrTx,
+  cityId: string,
+  name: string,
+  now: number,
+  userId: string | null = null,
+): Promise<string> {
+  const [city] = await db.select().from(cities).where(eq(cities.id, cityId));
+  if (!city) throw new Error(`City ${cityId} not found`);
+  const { district, plots: pickedRows } = await startingPlace(db, cityId);
 
   const state = startingHouseState(
     now,
@@ -169,6 +186,50 @@ export async function createHouse(
   }
   await saveHouse(db, row, state);
   return row.id;
+}
+
+/**
+ * Moves an existing house into another city, where it starts over like a new house (an exile, M8): starting
+ * plots and buildings, the given stores, its men at home. Whatever it owned where it was must be gone already.
+ * The caller holds the locks of both cities.
+ */
+export async function moveHouse(
+  db: DbOrTx,
+  houseId: string,
+  cityId: string,
+  now: number,
+  carried: { resources: Record<ResourceId, number>; retinue: number; produced: number },
+): Promise<void> {
+  const [city] = await db.select().from(cities).where(eq(cities.id, cityId));
+  if (!city) throw new Error(`City ${cityId} not found`);
+  const { district, plots: pickedRows } = await startingPlace(db, cityId);
+  const fresh = startingHouseState(
+    now,
+    pickedRows.filter((p) => p.kind === "city").map((p) => p.id),
+    BALANCE.house.startingBuildings.map(() => randomUUID()),
+    city.taxRate,
+  );
+  const state = { ...fresh, ...carried };
+  const [row] = await db
+    .update(houses)
+    .set({
+      cityId,
+      district,
+      retinue: state.retinue,
+      retinueAway: 0,
+      defensePost: "wall",
+      sortie: false,
+      resources: state.resources,
+      settledAt: new Date(now),
+      lordCooldownUntil: null,
+    })
+    .where(eq(houses.id, houseId))
+    .returning();
+  if (!row) throw new Error(`House ${houseId} missing`);
+  for (const plot of pickedRows) {
+    await db.update(plots).set({ ownerHouseId: row.id }).where(eq(plots.id, plot.id));
+  }
+  await saveHouse(db, row, state);
 }
 
 /**
@@ -202,6 +263,7 @@ export async function listCities(db: DbOrTx, worldId: string) {
       site: cities.site,
       // Spelled out: inside a subquery drizzle leaves column names unqualified, which would compare houses.id.
       houseCount: sql<number>`(select count(*)::int from "houses" where "houses"."city_id" = "cities"."id")`,
+      wallsLevel: cities.wallsLevel,
     })
     .from(cities)
     .where(eq(cities.worldId, worldId))
@@ -213,7 +275,7 @@ export async function listCities(db: DbOrTx, worldId: string) {
  * NO KEY UPDATE, not UPDATE: inserting any row that references the world takes KEY SHARE on it, which
  * FOR UPDATE would block for the whole world.
  */
-async function lockWorld(tx: Tx, worldId: string): Promise<void> {
+export async function lockWorld(tx: Tx, worldId: string): Promise<void> {
   await tx.select({ id: worlds.id }).from(worlds).where(eq(worlds.id, worldId)).for("no key update");
 }
 
@@ -251,7 +313,8 @@ export async function joinWorld(
       if (!chosen) return { ok: false as const, error: "not_found" as const };
       if (chosen.houseCount >= BALANCE.city.maxHouses) return { ok: false as const, error: "city_full" as const };
     }
-    let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses)?.id;
+    // Nobody lands in a camp of exiles (M8) without choosing it.
+    let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses && !isCamp(c.wallsLevel))?.id;
     if (!cityId) {
       if (firstFreeSite(new Set(cityRows.map((c) => c.site))) === null) return { ok: false as const, error: "world_full" as const };
       const name = CITY_NAMES[cityRows.length % CITY_NAMES.length] ?? "Město";

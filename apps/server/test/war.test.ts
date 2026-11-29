@@ -2,7 +2,7 @@ import { BALANCE, withResources, type GateSide } from "@hradby/rules";
 import type { CityView, CouncilView, HouseView, RegionView, SiegeView, TreasuryView, WarView } from "@hradby/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cities, houses, plots } from "../src/db/schema.ts";
+import { cities, grudges, houses, plots } from "../src/db/schema.ts";
 import { createCity } from "../src/game/setup.ts";
 import { createTestGame, type TestGame, type TestPlayer } from "./fixtures.ts";
 
@@ -261,6 +261,21 @@ describe("sieges", () => {
     expect((await d.request("POST", "/api/council/proposals", { type: "accept_peace", campaignId })).json()).toEqual({
       error: "no_siege",
     });
+  });
+
+  it("an exile who marches against the city that drove it out is avenged when it gives in", async () => {
+    await game.db
+      .insert(grudges)
+      .values({ worldId: game.worldId, houseId: a.house.id, cityId: targetCityId, since: new Date(game.clock.now()) });
+    expect((await warOf(a)).grudges).toEqual([{ city: { id: targetCityId, name: "Lipník" }, since: game.clock.now() }]);
+    expect((await warOf(a)).grudgeBonus).toBe(BALANCE.exile.grudgeBonus);
+    const campaignId = await launch();
+    await pledge(a, campaignId, 2);
+    await advance(W.musterDurationMs + MARCH);
+    const peace = await propose(d, { type: "accept_peace", campaignId });
+    await vote(d, peace);
+    await game.catchUp();
+    expect((await warOf(a)).grudges).toEqual([]);
   });
 
   it("a vassal that defeats its overlord is free again", async () => {

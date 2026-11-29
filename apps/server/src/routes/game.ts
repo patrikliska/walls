@@ -5,6 +5,7 @@ import {
   shareTradeSchema,
   contributionRequestSchema,
   defenseRequestSchema,
+  loanRequestSchema,
   orderRequestSchema,
   proposalActionSchema,
   retinueRequestSchema,
@@ -20,6 +21,7 @@ const orderParams = z.object({ orderId: z.uuid() });
 const proposalParams = z.object({ proposalId: z.uuid() });
 const campaignParams = z.object({ campaignId: z.uuid() });
 const offerParams = z.object({ offerId: z.uuid() });
+const loanParams = z.object({ loanId: z.uuid() });
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -33,7 +35,7 @@ function send<T>(reply: FastifyReply, result: ServiceResult<T>) {
 
 /** Routes that act for the signed-in player's house in the current world. */
 export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
-  const { service, council, war, influence } = ctx;
+  const { service, council, war, influence, debts } = ctx;
   app.decorateRequest("house", null as unknown as PlayerHouse);
 
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -175,6 +177,36 @@ export async function gameRoutes(app: FastifyInstance, ctx: GameContext) {
   });
 
   app.post("/api/lord", async (request, reply) => send(reply, await influence.declareLord(request.house.id)));
+
+  // ---- Debts (M8)
+
+  app.get("/api/loans", async (request, reply) => {
+    return reply.send(await debts.getLoans(request.house.cityId, request.house.id));
+  });
+
+  app.post("/api/loans", async (request, reply) => {
+    const body = loanRequestSchema.safeParse(request.body);
+    if (!body.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await debts.request(request.house.id, body.data));
+  });
+
+  app.post("/api/loans/:loanId/fund", async (request, reply) => {
+    const params = loanParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await debts.fund(request.house.id, params.data.loanId));
+  });
+
+  app.post("/api/loans/:loanId/repay", async (request, reply) => {
+    const params = loanParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await debts.repay(request.house.id, params.data.loanId));
+  });
+
+  app.post("/api/loans/:loanId/withdraw", async (request, reply) => {
+    const params = loanParams.safeParse(request.params);
+    if (!params.success) return sendError(reply, 400, "invalid_request");
+    return send(reply, await debts.withdraw(request.house.id, params.data.loanId));
+  });
 
   app.get("/ws", { websocket: true }, (socket, request) => {
     const leave = ctx.hub.add(socket, request.house.cityId, request.house.id);

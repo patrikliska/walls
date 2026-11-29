@@ -6,6 +6,7 @@ import type { Clock } from "../clock.ts";
 import type { Db } from "../db/client.ts";
 import { houses } from "../db/schema.ts";
 import type { CouncilService } from "../game/council.ts";
+import type { DebtService } from "../game/debts.ts";
 import type { InfluenceService } from "../game/influence.ts";
 import type { GameService } from "../game/service.ts";
 import { currentWorldId } from "../game/setup.ts";
@@ -21,6 +22,7 @@ export interface GameContext {
   war: WarService;
   world: WorldService;
   influence: InfluenceService;
+  debts: DebtService;
   accounts: Accounts;
   hub: LiveHub;
   /** Runs due events before a request, so reads never see a finished event as pending. */

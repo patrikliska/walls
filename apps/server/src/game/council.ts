@@ -1,8 +1,11 @@
 import {
   BALANCE,
+  canGrow,
   conspiracyPasses,
   credit,
   everyoneVoted,
+  exileTally,
+  isCamp,
   fortificationCost,
   fortificationTime,
   payFromTreasury,
@@ -33,6 +36,7 @@ import { flushTreasury, loadHouse, lockCity, saveHouse, type CityRow } from "./r
 import type { ServiceResult } from "./service.ts";
 import { activeLord, deposeLord, settleLord } from "./lord.ts";
 import { loadInfluence } from "./npc.ts";
+import { scheduleExile, validateExileProposal } from "./exile.ts";
 import { acceptPeace, isUnderSiege, sharedLevels, startCampaign, validateCampaign, validatePeace } from "./war.ts";
 import { executeAlliance, validateAlliance } from "./world.ts";
 
@@ -107,8 +111,15 @@ async function validateProposal(
       if (!b || b.houseId !== null || b.npcHouseId !== null) return "not_found";
       return b.level >= BALANCE.levels.max ? "max_level" : null;
     }
-    case "upgrade_fortification":
+    case "upgrade_fortification": {
+      // A camp (M8) raises its walls first, once enough houses have joined it; the gates come with them.
+      if (isCamp(city.wallsLevel)) {
+        if (action.target !== "walls") return "camp_without_walls";
+        const [n] = await tx.select({ n: count() }).from(houses).where(eq(houses.cityId, city.id));
+        return canGrow(n?.n ?? 0) ? null : "camp_too_small";
+      }
       return fortificationLevel(city, action.target) >= BALANCE.fortifications.maxLevel ? "max_level" : null;
+    }
     case "set_tax":
       return validateTaxRate(action.rate);
     case "grant_plot":
@@ -128,6 +139,8 @@ async function validateProposal(
       const { influence } = await loadInfluence(tx, city.id, now);
       return activeLord(city, influence) ? null : "no_lord";
     }
+    case "exile":
+      return validateExileProposal(tx, city, action, now, null);
   }
 }
 
@@ -239,6 +252,11 @@ async function execute(tx: Tx, proposal: ProposalRow, city: CityRow, now: number
       await deposeLord(tx, city, now);
       return { ok: true, houses: deposed ? [deposed] : [] };
     }
+
+    case "exile": {
+      const scheduled = await scheduleExile(tx, city, action, proposal.id, now);
+      return typeof scheduled === "number" ? { ok: true, scheduled } : { ok: false, error: scheduled };
+    }
   }
 }
 
@@ -256,6 +274,8 @@ function countVotes(
   lordSince: number,
   now: number,
 ): { yes: number; no: number; passed: boolean } {
+  // Exile counts by influence and by head, also under a lord (M8).
+  if (proposal.type === "exile") return exileTally(cast, influence);
   if (proposal.type === "depose_lord") {
     const tally = weightedTally(
       cast.filter((v) => v.houseId !== lord),
@@ -354,12 +374,23 @@ export function councilEventHandlers(onScheduled: (dueAt: number) => void = () =
       const { cityId, target } = event.payload as { cityId: string; target: FortificationTarget };
       const city = await lockCity(tx, cityId);
       if (!city) throw new Error(`City ${cityId} missing`);
+      // A camp that raises its walls grows into a city, and its four gates are built with them (M8).
+      const grows = target === "walls" && isCamp(city.wallsLevel);
       const update =
         target === "walls"
-          ? { wallsLevel: city.wallsLevel + 1 }
+          ? {
+              wallsLevel: city.wallsLevel + 1,
+              ...(grows
+                ? {
+                    gateLevels: Object.fromEntries(
+                      Object.entries(city.gateLevels).map(([g, l]) => [g, Math.max(l, BALANCE.fortifications.startLevel)]),
+                    ) as Record<GateSide, number>,
+                  }
+                : {}),
+            }
           : { gateLevels: { ...city.gateLevels, [target]: city.gateLevels[target as GateSide] + 1 } };
       await tx.update(cities).set({ ...update, fortificationWork: null }).where(eq(cities.id, cityId));
-      return { cityId, city: ["city", "council"] };
+      return { cityId, city: grows ? ["city", "council", "region", "war"] : ["city", "council"] };
     },
   };
 }
@@ -451,6 +482,9 @@ export class CouncilService {
       if (action.type === "depose_lord" && city.lordHouseId === houseId) {
         return { ok: false as const, error: "lord_cannot_depose" as const };
       }
+      if (action.type === "exile" && action.houseId === houseId) {
+        return { ok: false as const, error: "cannot_exile_self" as const };
+      }
 
       const closesAt =
         now + voteDurationAt(await isUnderSiege(tx, city.id), await sharedLevels(tx, city.id, "town_hall"));
@@ -504,9 +538,10 @@ export class CouncilService {
       const [houseCount] = await tx.select({ n: count() }).from(houses).where(eq(houses.cityId, house.cityId));
       // A vote ends early once everyone who counts has voted: everybody, the lord alone, or (deposing the lord)
       // everybody but the lord.
+      // An exile is never decided by the lord alone (M8).
       const done = deposing
         ? everyoneVoted(cast?.n ?? 0, (houseCount?.n ?? 0) - (lord ? 1 : 0))
-        : (lord !== null && houseId === lord) || everyoneVoted(cast?.n ?? 0, houseCount?.n ?? 0);
+        : (lord !== null && houseId === lord && proposal.type !== "exile") || everyoneVoted(cast?.n ?? 0, houseCount?.n ?? 0);
       const change = done ? await resolve(tx, proposalId, now, this.onScheduled) : null;
       return { ok: true as const, value: { cityId: house.cityId, change } };
     });

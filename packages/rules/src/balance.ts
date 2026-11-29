@@ -335,6 +335,30 @@ export const BALANCE = {
     voteSpeedupPerLevel: 0.1,
     minVoteShare: 0.5,
   },
+  loans: {
+    /** Terms a borrower can ask for, in whole game days. */
+    minTermDays: 1,
+    maxTermDays: 14,
+    /** Largest sum of one loan, in silver. */
+    maxAmount: 100_000,
+    /** A borrower promises to pay back at least the sum and at most this many times it. */
+    maxRepayFactor: 10,
+    /** Loans a house can have as a borrower, asked for or running. */
+    maxPerHouse: 5,
+  },
+  exile: {
+    /** An exiled house's men fight this much stronger in battles against the city that drove it out. */
+    grudgeBonus: 0.25,
+  },
+  camp: {
+    /** A camp's walls and gates stand at this level; raising the walls to the next one makes it a city. */
+    wallsLevel: 0,
+    /**
+     * Houses a camp needs before it can raise its walls. A lone exile who walled in at once was a free vassal
+     * for every city around: the simulations had it conquered every three days.
+     */
+    housesToGrow: 3,
+  },
   season: {
     durationMs: 8 * 7 * DAY_MS,
     /** A house's score counts one man sent into battle as this many units of production. */

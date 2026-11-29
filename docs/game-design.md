@@ -41,9 +41,37 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - Shares can only be traded once the city has a market. Every trade pays a fee to the treasury: 10% at market level 1, 2% at level 5.
 - A house that holds 51 shares takes the NPC house over: it buys the other holders out at the base price and the NPC house's plots and buildings become its own.
 
+## Debts (M8)
+
+- A house can ask the other houses of its city for a loan in silver. It names the sum, what it will pay back, the term (1 to 14 game days) and the plots it pledges as collateral, with whatever stands on them. A plot can be pledged to one loan at a time.
+- Another house of the city lends by paying out the sum; the term runs from then. The borrower can pay back early at any time, and can withdraw a request nobody has taken up.
+- When the term ends, the repayment is taken from the borrower's silver if it has enough. If not, the borrower defaults: the pledged plots pass to the lender with their buildings, and the debt is cleared.
+- A house can have at most 5 loans as a borrower, asked for or running.
+
+## Estates (M8)
+
+- Everything a house owns in the city is its domain; the city map can be coloured by domains. Neighbouring plots of one house are one estate: one yard, a fence around it and paths between its buildings.
+
+## Exile (M8)
+
+- The council can vote to exile a house of its city. Exile needs a majority of the influence cast and also a majority of the houses that voted, so no single house can drive the others out; that holds under a lord too, who does not decide exile alone. A house cannot exile itself, a ruling lord cannot be exiled, and an exile waits while the house's men are away on a campaign (it fails if they are not home when the vote closes).
+- The exiled house loses what it owned in the city: its plots return to the city, which can grant them again, and its buildings are torn down. Its NPC shares are sold back at the current price, its market orders and share offers are withdrawn and its pledges to a mustering campaign cancelled. Loans it lent are void: the debtors keep the silver and their plots. Loans it owes are forfeited: the lenders take the pledged plots.
+- It takes its stores and its men and sets up a camp: in the camp of earlier exiles from the same city while that is still a camp with room, otherwise on the free site of the regional map nearest the city. There it starts over like a new house (city plots, rural plots and a home), with its stores but never less than a new house starts with. With no camp to join and no free site, the exile fails.
+
+## Camps (M8)
+
+- A camp is a city without walls and gates (both at level 0). Its council, treasury and tax work as in a city, and new players can choose to join it, but nobody is placed there without choosing it. Camps have no NPC houses.
+- A camp is outside the war: it can neither be attacked nor lead a campaign.
+- Once it has 3 houses, a camp can grow into a city: its council raises the walls to level 1, which builds the four gates at level 1 too. Before that it cannot raise a gate.
+
+## Grudge (M8)
+
+- An exiled house bears a grudge against the city that drove it out: its men fight 25 % stronger in every battle against that city, attacking or defending.
+- The grudge is avenged, and ends, when that city falls to a campaign the house sent men on, or accepts peace from it.
+
 ## Council
 
-- Each house votes with the weight of its influence. The council votes on: spending from the treasury, the tax rate, granting plots, alliances, campaigns, accepting peace.
+- Each house votes with the weight of its influence. The council votes on: spending from the treasury, the tax rate, granting plots, alliances, campaigns, accepting peace, deposing the lord and exiling a house.
 - The influence cast decides by majority; a vote lasts 4 hours (1 hour during a siege) and needs a quorum of 20% of the voting houses' influence. Each level of the town hall makes votes 10% shorter, to half at most.
 - A vote ends early once every house has voted. A house can change its vote until the end.
 - A passed proposal that cannot be carried out (for example the treasury is short) fails and spends nothing.

@@ -21,6 +21,25 @@ describe("simulateSeason", () => {
     expect(r.ranking).toHaveLength(2);
   });
 
+  it("lets bots borrow, default, exile and gather in camps that grow (M8)", () => {
+    const r = simulateSeason({ seed: 1, startAt: 0, durationMs: 4 * WEEK, cities: 2, housesPerCity: 8, exileFear: 0.15 });
+    expect(r.debts.loans).toBeGreaterThan(0);
+    expect(r.debts.repaid + r.debts.defaulted).toBeGreaterThan(0);
+    expect(r.debts.forfeitedPlots).toBeGreaterThan(0);
+    expect(r.exile.exiles).toBeGreaterThan(0);
+    expect(r.exile.camps).toBeGreaterThan(0);
+    expect(r.exile.camps).toBeLessThanOrEqual(r.exile.exiles);
+    expect(r.exile.grown).toBeGreaterThan(0);
+    // Exiles in camps are outside the war, so the ranking lists the camps as cities too.
+    expect(r.ranking.length).toBe(2 + r.exile.camps);
+  }, 60_000);
+
+  it("leaves loans and exile out when switched off", () => {
+    const r = simulateSeason({ seed: 1, startAt: 0, durationMs: 2 * WEEK, cities: 2, housesPerCity: 6, loans: false, exile: false });
+    expect(r.debts.loans).toBe(0);
+    expect(r.exile.exiles).toBe(0);
+  });
+
   it("defaults to a full season", () => {
     expect(simulateSeason({ seed: 1, startAt: 0, durationMs: BALANCE.time.DAY_MS }).endAt).toBe(BALANCE.time.DAY_MS);
   });

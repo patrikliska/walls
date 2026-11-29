@@ -12,6 +12,8 @@ import {
   type VoteChoice,
   type CouncilError,
   type DefensePost,
+  type ExileError,
+  type LoanError,
   type SiegeLog,
   type SiegeWinner,
   type BuildingStatus,
@@ -69,6 +71,8 @@ export interface WorldCityView {
   name: string;
   houseCount: number;
   maxHouses: number;
+  /** A camp of exiles (M8): new players join it only by choosing it. */
+  camp: boolean;
 }
 
 /** Founding a new city: the founder's house is its first. */
@@ -92,6 +96,8 @@ export interface RegionCityView {
   overlordCityId: string | null;
   /** Until when a newly founded city cannot be attacked. */
   protectedUntil: Millis | null;
+  /** A camp of exiles (M8), outside the war until it grows into a city. */
+  camp: boolean;
 }
 
 /** An army on the move or before a city, for the regional map. */
@@ -175,6 +181,11 @@ export interface CityView {
   fortifications: FortificationsView;
   /** The city this one is a vassal of. */
   overlord: { id: string; name: string } | null;
+  /**
+   * Set while the city is a camp of exiles (M8): the city they were driven from, and how many houses it needs
+   * before it can raise its walls.
+   */
+  camp: { from: { id: string; name: string } | null; housesToGrow: number } | null;
 }
 
 export interface FortificationsView {
@@ -217,6 +228,11 @@ export interface HouseView {
   tax: Record<ResourceId, number>;
   buildings: HouseBuildingView[];
   flows: BuildingFlowView[];
+}
+
+export interface GrudgeView {
+  city: { id: string; name: string };
+  since: Millis;
 }
 
 export interface TreasuryView {
@@ -303,6 +319,7 @@ export const proposalActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("alliance"), cityId: uuid }),
   z.object({ type: z.literal("end_alliance"), cityId: uuid }),
   z.object({ type: z.literal("depose_lord") }),
+  z.object({ type: z.literal("exile"), houseId: uuid }),
 ]) satisfies z.ZodType<ProposalAction>;
 
 export const voteRequestSchema = z.object({ choice: z.enum(["yes", "no"]) });
@@ -416,6 +433,10 @@ export interface WarView {
   incoming: (CampaignView & { defense: DefenseTotals })[];
   /** Finished campaigns and sieges the city took part in, newest first. */
   history: CampaignView[];
+  /** Cities that drove the viewer's house out and that it bears a grudge against (M8). */
+  grudges: GrudgeView[];
+  /** Strength the grudge adds to the house's men in battles against those cities, 0..1. */
+  grudgeBonus: number;
 }
 
 /** One siege for the replay. */
@@ -500,9 +521,62 @@ export interface InfluenceView {
   };
 }
 
+// ---- Debts (M8)
+
+export const loanRequestSchema = z.object({
+  amount: z.number().int().min(1).max(BALANCE.loans.maxAmount),
+  repay: z.number().int().min(1).max(BALANCE.loans.maxAmount * BALANCE.loans.maxRepayFactor),
+  termDays: z.number().int().min(BALANCE.loans.minTermDays).max(BALANCE.loans.maxTermDays),
+  plotIds: z.array(uuid).min(1).max(50),
+});
+export type LoanRequest = z.infer<typeof loanRequestSchema>;
+
+export type LoanStatus = "open" | "active" | "repaid" | "defaulted" | "void" | "withdrawn";
+
+export interface LoanView {
+  id: string;
+  borrower: { id: string; name: string };
+  /** Null until another house takes the request up. */
+  lender: { id: string; name: string } | null;
+  amount: number;
+  repay: number;
+  termDays: number;
+  status: LoanStatus;
+  createdAt: Millis;
+  fundedAt: Millis | null;
+  dueAt: Millis | null;
+  closedAt: Millis | null;
+  /** The pledged plots, with what stands on them. */
+  collateral: { plotId: string; x: number; y: number; kind: PlotKind; building: { type: BuildingType; level: number } | null }[];
+  /** What the pledge is worth, in influence points (what its plots and buildings cost). */
+  value: number;
+}
+
+export interface LoansView {
+  cityId: string;
+  /** Requests nobody has taken up yet, the viewer's own included. */
+  requests: LoanView[];
+  /** Running loans the viewer lent or owes. */
+  mine: LoanView[];
+  /** The viewer's loans that ended lately, newest first. */
+  recent: LoanView[];
+  /** Plots of the viewer already pledged. */
+  pledgedPlotIds: string[];
+}
+
 // ---- Live updates
 
-export type LiveTopic = "city" | "house" | "market" | "treasury" | "council" | "war" | "region" | "season" | "influence";
+export type LiveTopic =
+  | "city"
+  | "house"
+  | "market"
+  | "treasury"
+  | "council"
+  | "war"
+  | "region"
+  | "season"
+  | "influence"
+  | "loans";
 
 export interface LiveMessage {
   type: "changed";
@@ -525,7 +599,9 @@ export type ApiErrorCode =
   | "world_full"
   | FoundingError
   | CouncilError
-  | InfluenceError;
+  | InfluenceError
+  | LoanError
+  | ExileError;
 
 export interface ApiError {
   error: ApiErrorCode;

@@ -26,7 +26,9 @@ export type ProposalAction =
   | { type: "alliance"; cityId: string }
   | { type: "end_alliance"; cityId: string }
   /** The opposition's vote to depose the lord of the city (M7); only houses other than the lord vote. */
-  | { type: "depose_lord" };
+  | { type: "depose_lord" }
+  /** Drive a house out of the city (M8); it needs a majority by influence and by houses (see exileTally). */
+  | { type: "exile"; houseId: string };
 
 export type ProposalType = ProposalAction["type"];
 export type VoteChoice = "yes" | "no";
@@ -53,7 +55,16 @@ export type CouncilError =
   | "alliance_offered"
   | "not_allied"
   | "no_lord"
-  | "lord_cannot_depose";
+  | "lord_cannot_depose"
+  // M8: exile and camps
+  | "cannot_exile_self"
+  | "target_is_lord"
+  | "house_away"
+  | "no_free_site"
+  | "target_is_camp"
+  | "camp_cannot_campaign"
+  | "camp_too_small"
+  | "camp_without_walls";
 
 export interface Tally {
   yes: number;

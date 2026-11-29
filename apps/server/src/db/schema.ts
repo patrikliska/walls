@@ -105,6 +105,11 @@ export const cities = pgTable(
   /** The city this one is a vassal of. */
   overlordCityId: uuid("overlord_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   vassalSince: timestamp("vassal_since", { withTimezone: true }),
+  /**
+   * Set for a city set up as a camp by exiles (M8): the city they were driven from. It is a camp while its walls
+   * are at the camp level (see isCamp); grown, it stays without NPC houses.
+   */
+  campOfCityId: uuid("camp_of_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   ...timestamps,
   },
   (t) => [unique("cities_world_site_unique").on(t.worldId, t.site)],
@@ -449,4 +454,55 @@ export const shareTrades = pgTable(
     at: timestamp("at", { withTimezone: true }).notNull(),
   },
   (t) => [index("share_trades_buyer_idx").on(t.buyerHouseId, t.npcHouseId, t.at)],
+);
+
+/**
+ * Loans between the houses of a city (M8): a request until another house lends, then running until it is repaid
+ * or the borrower defaults and the lender takes the pledged plots.
+ */
+export const loans = pgTable(
+  "loans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    worldId: worldId(),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    borrowerHouseId: uuid("borrower_house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    lenderHouseId: uuid("lender_house_id").references(() => houses.id, { onDelete: "cascade" }),
+    amount: integer("amount").notNull(),
+    repay: integer("repay").notNull(),
+    termDays: integer("term_days").notNull(),
+    /** The pledged plots. */
+    plotIds: jsonb("plot_ids").$type<string[]>().notNull(),
+    status: text("status", { enum: ["open", "active", "repaid", "defaulted", "void", "withdrawn"] }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    fundedAt: timestamp("funded_at", { withTimezone: true }),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("loans_city_status_idx").on(t.cityId, t.status),
+    index("loans_borrower_idx").on(t.borrowerHouseId, t.status),
+    index("loans_lender_idx").on(t.lenderHouseId, t.status),
+  ],
+);
+
+/** A house's grudge against the city that drove it out (M8); avenged once that city falls to the house's army. */
+export const grudges = pgTable(
+  "grudges",
+  {
+    worldId: worldId(),
+    houseId: uuid("house_id")
+      .notNull()
+      .references(() => houses.id, { onDelete: "cascade" }),
+    cityId: uuid("city_id")
+      .notNull()
+      .references(() => cities.id, { onDelete: "cascade" }),
+    since: timestamp("since", { withTimezone: true }).notNull(),
+    avengedAt: timestamp("avenged_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.houseId, t.cityId] }), index("grudges_city_idx").on(t.cityId)],
 );

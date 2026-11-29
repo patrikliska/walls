@@ -165,6 +165,19 @@ One sentence per decision not covered by CLAUDE.md.
 
 - Building sprites grow with their level (`buildingWidth` in the client's `map/style.ts`): a cottage half a cell wide at level 1, standing in the middle of its plot with a yard of trodden earth around it and a bush or flowers in the yard's side corners up to level 3, growing evenly to 0.88 of a cell at the top level, the size every building had before; the higher-level images are bigger buildings already, so the plot fills up only as a house invests. A building site is as big as a level-2 building. `preview.html?scene=levels` shows the same corner of the town and the plots before the west gate with every building at level 1 to 5, with plots and footprints outlined.
 
+- The owner approved the growing buildings on 2026-11-29 ("líbí se, pokračuj").
+- Loans are between houses of one city only, in silver only, with plots (and whatever stands on them) as the only collateral; the treasury does not lend. The borrower sets every term; the lender only takes it up or not.
+- A loan's repayment is taken automatically at the end of its term when the borrower has the silver, so nobody loses an estate by forgetting a deadline; otherwise the pledge passes whole (no partial payment).
+- A forfeited building keeps its level and any construction running on it, which finishes for its new owner; construction events look the building's owner up instead of trusting the house in their payload.
+- Exile is a council proposal (`exile`) counted by influence and by head (see `exileTally`); even a ruling lord needs both, because the simulations' lords were otherwise free to drive out every rival.
+- An exiled house keeps its row (name, season score) and moves to its camp; its buildings are torn down rather than left standing without an owner, since an ownerless building is how the data model marks a shared one.
+- Loans lent by an exile are void and loans it owes are forfeited, so an exile never leaves a claim behind in a city it no longer belongs to.
+- A camp is an ordinary city row with its walls at level 0 (`isCamp`), plus the city its exiles came from (`camp_of_city_id`), so councils, tax, the market and the season ranking need no special case; new players never land in a camp without choosing it.
+- Simulated with bots (8 seasons, `pnpm sim`; switches `--no-loans`, `--no-exile`, `--exile-fear`): ambitious bots borrowing from cautious ones made 28 loans a season, a third defaulted and some 25 plots changed hands; takeovers, lords and the top share stayed where they were without loans.
+- Simulated exile (the bots ostracise any house above 35 % of its city's influence): 1.3 exiles a season. The first rules let a lone exile wall in its camp within 3 days, after which it was conquered every three days by its neighbours (sieges per season 2.3 → 11.5, a free vassal for everyone); camps are therefore outside the war and need 3 houses to grow (sieges 3.8, the rest because a city that drives out its strongest house loses its men).
+- An exile arrives with at least a new house's starting stores: in the simulations the exiles had spent everything and, with only a home in the camp, could never build again.
+- The grudge (+25 %) decided no simulated siege, even at +50 %: grown camps stayed far weaker than the cities that drove them out, and their sieges were the old city attacking them. It stays a first guess for players, who can ally and grow their camps in ways the bots do not.
+
 ## Process
 
 - Context is handed over between sessions with a short note the owner pastes after `/clear`; the full state lives in CLAUDE.md (milestones), `docs/game-design.md` (rules), this file (reasoning) and the assistant's memory.
