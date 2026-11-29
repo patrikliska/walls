@@ -7,9 +7,9 @@ import { useServerNow } from "../useNow.ts";
 
 function Chip({ label, value, danger = false }: { label: string; value: string | number; danger?: boolean }) {
   return (
-    <div className={`flex min-h-control flex-col justify-center rounded-md border bg-card px-3 py-1 ${danger ? "border-danger/60" : "border-border"}`}>
-      <span className="text-xs text-text-muted">{label}</span>
-      <span className={`font-medium tabular-nums ${danger ? "text-danger" : ""}`}>{value}</span>
+    <div className={`flex min-h-control flex-col justify-center rounded-lg px-3 py-1 ${danger ? "bg-danger" : "bg-black/30"}`}>
+      <span className="text-xs text-on-wood-muted">{label}</span>
+      <span className="font-semibold text-[#fff6e0] tabular-nums">{value}</span>
     </div>
   );
 }
@@ -22,10 +22,10 @@ export function DefenseStrip({ city }: { city: CityView }) {
   if (!siege) return null;
   const { defense } = siege;
   return (
-    <footer className="flex flex-col gap-2 border-t border-danger/40 bg-bg px-4 py-3">
+    <footer className="wood flex flex-col gap-2 rounded-[14px] px-3 py-2 ring-2 ring-danger">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-danger">{t("strip.defense")}</h2>
-        <span className="text-sm font-medium text-danger">
+        <h2 className="font-display text-[15px] font-extrabold text-gold-light">{t("strip.defense")}</h2>
+        <span className="rounded-full bg-danger px-3 py-0.5 text-sm font-semibold text-white">
           {t("strip.assault", { time: formatDuration((siege.assaultAt ?? now) - now) })}
         </span>
       </div>

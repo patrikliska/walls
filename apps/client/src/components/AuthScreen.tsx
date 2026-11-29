@@ -134,7 +134,7 @@ export function JoinScreen({ session }: { session: Session }) {
             <label className="flex flex-col gap-1">
               <span className="text-sm font-medium">{t("join.city")}</span>
               <select
-                className="min-h-control rounded-md border border-border bg-card px-3"
+                className="min-h-control rounded-md border-[1.5px] border-border bg-paper px-3"
                 value={cityId}
                 onChange={(e) => setCityId(e.target.value)}
               >

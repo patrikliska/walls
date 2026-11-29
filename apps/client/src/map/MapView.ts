@@ -4,7 +4,8 @@ import { NO_ART, loadMapArt, type MapArt } from "./art.ts";
 import { drawScenery, type Scenery } from "./drawScenery.ts";
 import { drawCity, type DrawOptions } from "./drawCity.ts";
 import { METRICS, fit, mapBounds, toScreen, zoomAt } from "./iso.ts";
-import { MAX_HEIGHT } from "./style.ts";
+import { frameLookup, framed, type Frame } from "./blocks.ts";
+import { LANE, MAX_HEIGHT } from "./style.ts";
 
 interface Camera {
   scale: number;
@@ -59,6 +60,49 @@ export class MapView {
   private scenery: Scenery | null = null;
   private vignette: Sprite | null = null;
   private redrawQueued = false;
+  private frameOf: ((x: number, y: number) => Frame) | null = null;
+  private viewListeners = new Set<() => void>();
+  /** Pixels at the bottom of the map hidden under a panel (a phone's sheet, M10); views centre above them. */
+  private insetBottom = 0;
+  /** Whether the player has moved the view since the first one. */
+  private moved = false;
+
+  /**
+   * Tells the map how much of its bottom a panel covers. Until the player moves the map, the first view is
+   * centred again in what stays visible.
+   */
+  setInset(bottom: number): void {
+    if (bottom === this.insetBottom) return;
+    this.insetBottom = bottom;
+    if (this.ready && this.pending && !this.moved && this.camera) {
+      this.camera = this.focused(this.pending);
+      this.apply();
+    }
+  }
+
+  /** Calls `listener` whenever the camera moves or the scene is redrawn; returns how to stop. */
+  onViewChange(listener: () => void): () => void {
+    this.viewListeners.add(listener);
+    return () => this.viewListeners.delete(listener);
+  }
+
+  /**
+   * Where the middle of plot (x, y), lifted by `height` map units, is on the screen, in CSS pixels from the map's
+   * top left corner; null until the map is drawn. Follows the plot's block frame (M9).
+   */
+  plotPoint(x: number, y: number, height = 0): { x: number; y: number } | null {
+    if (!this.camera || !this.frameOf) return null;
+    const p = framed(this.frameOf(x, y), x + 0.5, y + 0.5);
+    const s = toScreen(p.x, p.y, METRICS, height);
+    return { x: this.camera.x + s.x * this.camera.scale, y: this.camera.y + s.y * this.camera.scale };
+  }
+
+  /** Back to the first view: the house's own plots, zoomed in. */
+  home(): void {
+    if (!this.ready || !this.pending) return;
+    this.camera = this.focused(this.pending);
+    this.apply();
+  }
 
   /** One redraw for however many sprites finish loading in the same frame. */
   private redrawSoon(): void {
@@ -101,6 +145,7 @@ export class MapView {
     this.pending = options;
     if (!this.ready || this.destroyed) return;
     this.mapSize = options.city.layout.size;
+    this.frameOf = frameLookup(options.city.layout, LANE.width);
     if (this.world) {
       this.app.stage.removeChild(this.world);
       // The scenery outlives the redraw: take it out before the rest goes.
@@ -119,12 +164,16 @@ export class MapView {
   resize(): void {
     if (!this.ready) return;
     this.app.resize();
+    // The map's size settles after the first view (the page lays out, a phone's sheet rises): until the player
+    // moves the map, keep the house in the middle of what shows.
+    if (!this.moved && this.camera && this.pending) this.camera = this.focused(this.pending);
 
     this.apply();
   }
 
-  zoom(factor: number, px = this.app.screen.width / 2, py = this.app.screen.height / 2): void {
+  zoom(factor: number, px = this.app.screen.width / 2, py = this.visibleHeight() / 2): void {
     if (!this.camera) return;
+    this.moved = true;
     const fitted = this.fitted();
     this.camera = zoomAt(this.camera, factor, px, py, { min: fitted.scale * 0.8, max: Math.max(2, fitted.scale * 6) });
     this.apply();
@@ -142,7 +191,8 @@ export class MapView {
     const fitted = this.fitted();
     const scale = fitted.scale * GATE_ZOOM;
     const point = toScreen(gx, gy, METRICS, 0.5);
-    const { width, height } = this.app.screen;
+    const { width } = this.app.screen;
+    const height = this.visibleHeight();
     // A little right of and below the middle, so the replay panel in the top left corner does not hide it.
     this.camera = { scale, x: width * 0.6 - point.x * scale, y: height * 0.6 - point.y * scale };
     this.apply();
@@ -158,8 +208,14 @@ export class MapView {
     const cx = points.reduce((sum, p) => sum + p.x, 0) / points.length;
     const cy = points.reduce((sum, p) => sum + p.y, 0) / points.length;
     const scale = fitted.scale * FOCUS_ZOOM;
-    const { width, height } = this.app.screen;
-    return { scale, x: width / 2 - cx * scale, y: height / 2 - cy * scale };
+    const { width } = this.app.screen;
+    return { scale, x: width / 2 - cx * scale, y: this.visibleHeight() / 2 - cy * scale };
+  }
+
+  /** The height of the map that no panel covers. */
+  private visibleHeight(): number {
+    const { height } = this.app.screen;
+    return Math.max(height * 0.3, height - this.insetBottom);
   }
 
   private fitted(): Camera {
@@ -175,6 +231,7 @@ export class MapView {
     this.vignette.width = this.app.screen.width;
     this.vignette.height = this.app.screen.height;
     this.app.stage.addChild(this.vignette);
+    for (const listener of this.viewListeners) listener();
   }
 
   private listen(): void {
@@ -194,6 +251,7 @@ export class MapView {
       const dy = e.global.y - start.y;
       if (!this.dragging && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       this.dragging = true;
+      this.moved = true;
       this.camera = { ...start.camera, x: start.camera.x + dx, y: start.camera.y + dy };
       this.apply();
     });

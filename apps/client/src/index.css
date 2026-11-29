@@ -1,21 +1,76 @@
 @import "tailwindcss";
 
-/* Design tokens (Tailwind v4 keeps its config in CSS). */
+/*
+ * Design tokens (Tailwind v4 keeps its config in CSS). M10: the interface is made of the map's own materials,
+ * dark wood for bars and rails, parchment for panels, the houses' red and the city's blue with gold.
+ */
 @theme {
   --font-sans: "Rubik Variable", system-ui, sans-serif;
+  --font-display: "Alegreya Variable", Georgia, "Times New Roman", serif;
 
-  --color-bg: #edefea;
-  --color-card: #f8f9f5;
-  --color-text: #18221d;
-  --color-text-muted: #55615a;
-  --color-border: #cfd3ca;
+  /* Parchment: the page under the panels, the panels themselves and their edges. */
+  --color-bg: #e9d9b5;
+  --color-card: #f5ecd6;
+  --color-paper: #fffaf0;
+  --color-border: #c9b088;
+  /* Ink on parchment. */
+  --color-text: #2a1e14;
+  --color-text-muted: #6e5b45;
+  /* Wood: bars, the tab rail, map controls. */
+  --color-wood-dark: #3a2919;
+  --color-wood: #6b4a2e;
+  --color-wood-light: #9a7046;
+  --color-on-wood: #f5ecd6;
+  --color-on-wood-muted: #d9c6a3;
+  /* Own house and its actions, the city and council, danger. */
   --color-own: #c23b22;
+  --color-own-dark: #8a2615;
   --color-shared: #2f4a6b;
+  --color-shared-dark: #1d3148;
+  --color-gold: #d9a82e;
+  --color-gold-light: #f3d48a;
   --color-danger: #8c1d18;
+  --color-peace: #5d7f3a;
+  --color-forest: #3f6b2c;
 
   --spacing-control: 44px;
 }
 
 body {
-  @apply bg-bg text-text font-sans;
+  @apply bg-forest text-text font-sans;
+}
+
+@layer components {
+  /* A bar or rail of dark wood. */
+  .wood {
+    background: linear-gradient(180deg, #4a3421 0%, var(--color-wood-dark) 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 -2px 0 rgb(0 0 0 / 0.25),
+      0 3px 10px rgb(0 0 0 / 0.35);
+    color: var(--color-on-wood);
+  }
+  /* A sheet of parchment framed in wood, floating over the map. */
+  .parchment {
+    background: radial-gradient(120% 90% at 30% 0%, #fbf4e2 0%, var(--color-card) 55%, var(--color-bg) 100%);
+    border: 2px solid var(--color-border);
+    box-shadow:
+      0 0 0 3px var(--color-wood-dark),
+      0 8px 22px rgb(0 0 0 / 0.35);
+  }
+  /* A round wooden button on the map. */
+  .wood-button {
+    background: linear-gradient(180deg, #7a5534, var(--color-wood));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.15),
+      0 2px 0 #241910,
+      0 3px 6px rgb(0 0 0 / 0.3);
+    color: var(--color-on-wood);
+  }
+}
+
+/* Headings on parchment are set in the display face, like the panels' titles. */
+.parchment :is(h2, h3) {
+  font-family: var(--font-display);
+  font-weight: 800;
 }

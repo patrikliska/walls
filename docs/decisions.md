@@ -195,6 +195,16 @@ One sentence per decision not covered by CLAUDE.md.
 - `pnpm sim` runs the blocks layout now; 8 seasons gave the same results as with the classic one (the bots' cities have 4 to 12 houses near the square either way).
 - `preview.html?scene=town` settles a city by the real rules (NPC houses, then houses one by one, shared buildings by the square) in either layout, with `?houses`, `?layout`, `?lane`, `?whole`.
 
+## M10
+
+- The owner approved the new interface from a mockup artifact on 2026-11-29 (direction, the panel over the map with an icon rail and the building's card on the map, the phone's bottom bar and sheet). The brief's Look section now describes it.
+- The colour tokens keep their names (`bg`, `card`, `text`, `border`, ...) with parchment and ink values, so every panel took the new look without being rewritten; wood, gold and the darker red and blue are new tokens. Titles use Alegreya (`@fontsource-variable/alegreya`, a new dependency), the interface stays in Rubik.
+- Resource and interface icons are drawn in code (`components/icons.tsx`) in the map's cartoon style, not generated, so they need no asset run and stay sharp at any size; the district's tiles and the plot's card show the buildings' own sprites from the map.
+- The council has its own tab instead of a card under every panel; the top bar's seal opens it and both show how many open votes the house has not voted in.
+- The card of the selected plot hangs over the map at the plot (the map reports where through `plotAnchorAtom`, following the block frames of M9); where the map cannot say (tests, the first frame) it docks in the map's corner. On a phone it takes the sheet instead.
+- On a phone the panel is a sheet over the map at most 60 % of its height; the map centres the house in what the sheet leaves visible and keeps doing so as sizes settle, until the player moves it.
+- One layout is rendered at a time, chosen by a media query in code (`useWide`, 1024 px), not two hidden by CSS, so each control exists once on the page; where the browser cannot tell (tests) the wide layout is used.
+
 ## Process
 
 - Context is handed over between sessions with a short note the owner pastes after `/clear`; the full state lives in CLAUDE.md (milestones), `docs/game-design.md` (rules), this file (reasoning) and the assistant's memory.
