@@ -339,7 +339,7 @@ export function warEventHandlers(onScheduled: (dueAt: number) => void = () => {}
         .where(eq(buildings.cityId, target.id));
       const gate = campaign.gate;
       const reached = siegeTargets(
-        generateCityLayout(),
+        generateCityLayout(target.layout),
         gate,
         buildingRows.map(({ building, plot }) => ({
           buildingId: building.id,

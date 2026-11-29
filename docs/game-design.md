@@ -8,6 +8,8 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 - Every city starts with nothing round it (M8): no walls, no gates. Its council raises them level by level: first a wooden palisade with four wooden gates, then stone walls and gates, each level stronger and dearer, so a city visibly grows from an open settlement into a fortress.
 - A city holds up to 50 houses. Each house starts with 3 plots in one district, 2 rural plots outside the walls of the same quarter, one home and a small retinue.
 - Space inside the walls is limited. Further plots are granted by the council or bought from other houses.
+- City blocks (M9, worlds started from M9 on): the walled area is 20 × 20 plots. Two cross streets run from the gates to the square in the middle, and each of the four quarters between them is cut into 3 × 3 blocks of 3 × 3 plots, separated by narrow paved lanes with lanterns and small trees. The lanes take no plots. That makes 36 blocks and 320 city plots (the square takes one corner of each of the four inner blocks). A new house starts in one row of a block: the block nearest the square with three free plots in its district, so a block holds three houses. Each NPC house stands in the inner block of its district, by the square.
+- Worlds started before M9 keep their old plan: 16 × 16 plots in one grid between the streets (192 city plots). A world's cities all share its plan, also those founded later.
 - Outside the walls are rural plots for raw resources. During a siege they have no protection.
 
 ## House buildings

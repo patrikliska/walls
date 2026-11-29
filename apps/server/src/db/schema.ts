@@ -1,5 +1,6 @@
 import {
   BALANCE,
+  CITY_LAYOUT_KINDS,
   DEFENSE_POSTS,
   GATE_SIDES,
   type FortificationTarget,
@@ -62,6 +63,8 @@ export const worlds = pgTable("worlds", {
   startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
   status: text("status", { enum: ["running", "ended"] }).notNull().default("running"),
+  /** How the world's cities are laid out (M9): worlds before M9 keep "classic", new worlds get blocks. */
+  layout: text("layout", { enum: CITY_LAYOUT_KINDS }).notNull().default("blocks"),
   /** The final ranking, written when the season ends. */
   results: jsonb("results").$type<WorldResults>(),
   ...timestamps,
@@ -107,6 +110,8 @@ export const cities = pgTable(
   vassalSince: timestamp("vassal_since", { withTimezone: true }),
   /** Set for a camp set up by exiles (M8): the city they were driven from. Camps have no NPC houses. */
   campOfCityId: uuid("camp_of_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
+  /** The city's plan (M9), its world's layout when it was founded; its plots were made from it. */
+  layout: text("layout", { enum: CITY_LAYOUT_KINDS }).notNull().default("blocks"),
   ...timestamps,
   },
   (t) => [unique("cities_world_site_unique").on(t.worldId, t.site)],

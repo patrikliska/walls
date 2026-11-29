@@ -176,3 +176,24 @@ describe("season", () => {
     expect(joined.json().house).not.toBeNull();
   });
 });
+
+describe("city layouts (M9)", () => {
+  it("lays the cities of a new world out in blocks, with room for 50 houses", async () => {
+    const view = await get<CityView>(a, "/api/city");
+    expect(view.layout.kind).toBe("blocks");
+    expect(view.layout.blocks).toHaveLength(36);
+    expect(view.plots.filter((p) => p.kind === "city")).toHaveLength(320);
+  });
+
+  it("keeps the classic grid in a world from before M9, also for cities founded in it later", async () => {
+    await game.db.update(worlds).set({ layout: "classic" }).where(eq(worlds.id, game.worldId));
+    const cityId = await createCity(game.db, game.worldId, "Starý Brod");
+    const [row] = await game.db.select({ layout: cities.layout }).from(cities).where(eq(cities.id, cityId));
+    expect(row?.layout).toBe("classic");
+    const c = await game.player("Rod Starousedlíků", cityId);
+    const view = await get<CityView>(c, "/api/city");
+    expect(view.layout.kind).toBe("classic");
+    expect(view.layout.blocks).toEqual([]);
+    expect(view.plots.filter((p) => p.kind === "city")).toHaveLength(192);
+  });
+});

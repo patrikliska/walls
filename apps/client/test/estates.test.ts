@@ -20,6 +20,15 @@ describe("estates", () => {
     expect(found[0]?.cells.map((c) => c.plotId)).toEqual(["0,0", "1,0"]);
   });
 
+  it("never joins plots across a lane: plots in different blocks make separate estates (M9)", () => {
+    const inBlock = (x: number, y: number, block: number): EstatePlot => ({ ...plot(x, y), block });
+    const found = estates([inBlock(0, 0, 0), inBlock(1, 0, 0), inBlock(2, 0, 1), inBlock(3, 0, 1)], m);
+    expect(found.map((e) => e.cells.map((c) => c.plotId))).toEqual([
+      ["0,0", "1,0"],
+      ["2,0", "3,0"],
+    ]);
+  });
+
   it("outlines one yard round the estate, inset at the outer corners", () => {
     const [estate] = estates([plot(0, 0), plot(1, 0)], m);
     if (!estate) throw new Error("no estate");

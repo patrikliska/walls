@@ -3,12 +3,14 @@
  * `heraldry.ts`. An estate shows as one yard under all its plots and one banner with its owner's arms; no fences,
  * so the town stays calm. The map of domains tints every plot in its owner's colours.
  */
+import { blockOf } from "@hradby/rules";
 import type { CityView } from "@hradby/shared";
 import { Container, Graphics, Text } from "pixi.js";
 import { TINCTURES, armsOf, ordinaryShapes, type Arms } from "../heraldry.ts";
 import { colors } from "../theme.ts";
+import { IDENTITY, framed, framedDiamond, type Frame } from "./blocks.ts";
 import { estates, signedArea, type Estate } from "./estates.ts";
-import { depth, diamond, toScreen, type Point } from "./iso.ts";
+import { depth, toScreen, type Point } from "./iso.ts";
 import { ESTATE_LOOK, shade } from "./style.ts";
 
 /** Who owns a plot, as estates.ts takes it: a house's or an NPC house's id with a prefix. */
@@ -26,24 +28,33 @@ export function ownerArms(owner: string, houseId: string): Arms {
 
 /** The city's estates: neighbouring plots of one owner. */
 export function cityEstates(city: CityView): Estate[] {
-  return estates(city.plots.map((p) => ({ id: p.id, x: p.x, y: p.y, kind: p.kind, owner: plotOwner(p) })));
+  return estates(
+    city.plots.map((p) => ({ id: p.id, x: p.x, y: p.y, kind: p.kind, owner: plotOwner(p), block: blockOf(city.layout, p.x, p.y) })),
+  );
 }
 
-const flat = (points: readonly Point[]) =>
+/** Where cells are drawn: in their block's frame (M9). */
+type FrameOf = (x: number, y: number) => Frame;
+
+const flat = (points: readonly Point[], frame: Frame = IDENTITY) =>
   points.flatMap((p) => {
-    const s = toScreen(p.x, p.y);
+    const f = framed(frame, p.x, p.y);
+    const s = toScreen(f.x, f.y);
     return [s.x, s.y];
   });
 
 /** One yard of trodden earth under each estate in the town, on the ground under everything that stands. */
-export function drawEstateGround(g: Graphics, list: readonly Estate[]) {
+export function drawEstateGround(g: Graphics, list: readonly Estate[], frameOf: FrameOf = () => IDENTITY) {
   const { yard, yardAlpha } = ESTATE_LOOK;
   for (const estate of list) {
     if (estate.kind !== "city") continue;
+    // All of an estate lies in one block, so in one frame.
+    const first = estate.cells[0];
+    const frame = first ? frameOf(first.x, first.y) : IDENTITY;
     const outer = estate.outlines.filter((l) => signedArea(l) < 0);
     const holes = estate.outlines.filter((l) => signedArea(l) >= 0);
-    for (const loop of outer) g.poly(flat(loop)).fill({ color: yard, alpha: yardAlpha });
-    for (const loop of holes) g.poly(flat(loop)).cut();
+    for (const loop of outer) g.poly(flat(loop, frame)).fill({ color: yard, alpha: yardAlpha });
+    for (const loop of holes) g.poly(flat(loop, frame)).cut();
   }
 }
 
@@ -75,7 +86,12 @@ export function drawBanner(g: Graphics, gx: number, gy: number, arms: Arms) {
  * One banner for every estate, at the front corner of its front-most plot (the one nearest the viewer), where the
  * yard leaves room and the buildings behind do not hide it.
  */
-export function drawEstateBanners(objects: Container, list: readonly Estate[], houseId: string) {
+export function drawEstateBanners(
+  objects: Container,
+  list: readonly Estate[],
+  houseId: string,
+  frameOf: FrameOf = () => IDENTITY,
+) {
   const { inset } = ESTATE_LOOK.banner;
   for (const estate of list) {
     const front = estate.cells.toSorted((a, b) => b.x + b.y - (a.x + a.y) || b.x - a.x)[0];
@@ -83,7 +99,8 @@ export function drawEstateBanners(objects: Container, list: readonly Estate[], h
     const g = new Graphics();
     g.eventMode = "none";
     g.zIndex = depth(front.x, front.y) + 0.9;
-    drawBanner(g, front.x + 1 - inset, front.y + 1 - inset, ownerArms(estate.owner, houseId));
+    const at = framed(frameOf(front.x, front.y), front.x + 1 - inset, front.y + 1 - inset);
+    drawBanner(g, at.x, at.y, ownerArms(estate.owner, houseId));
     objects.addChild(g);
   }
 }
@@ -98,7 +115,13 @@ function domainColor(owner: string, houseId: string): number {
  * where the domain ends, plots with shared buildings in the city's blue, and each house's name over its largest
  * estate.
  */
-export function drawDomains(layer: Graphics, labels: Container, city: CityView, houseId: string) {
+export function drawDomains(
+  layer: Graphics,
+  labels: Container,
+  city: CityView,
+  houseId: string,
+  frameOf: FrameOf = () => IDENTITY,
+) {
   const shared = new Set(city.buildings.filter((b) => b.ownerHouseId === null && !b.npcHouseId).map((b) => b.plotId));
   const ownerAt = new Map<string, string>();
   for (const p of city.plots) {
@@ -109,7 +132,8 @@ export function drawDomains(layer: Graphics, labels: Container, city: CityView, 
     const owner = ownerAt.get(`${p.x},${p.y}`);
     if (!owner) continue;
     const color = domainColor(owner, houseId);
-    layer.poly(diamond(p.x, p.y)).fill({ color, alpha: 0.42 });
+    const frame = frameOf(p.x, p.y);
+    layer.poly(framedDiamond(frame, p.x, p.y)).fill({ color, alpha: 0.42 });
     // The domain's border: every side towards another owner or nobody.
     for (const [dx, dy, ax, ay, bx, by] of [
       [0, -1, 0, 0, 1, 0],
@@ -117,9 +141,14 @@ export function drawDomains(layer: Graphics, labels: Container, city: CityView, 
       [0, 1, 0, 1, 1, 1],
       [-1, 0, 0, 0, 0, 1],
     ] as const) {
-      if (ownerAt.get(`${p.x + dx},${p.y + dy}`) === owner) continue;
-      const a = toScreen(p.x + ax, p.y + ay);
-      const b = toScreen(p.x + bx, p.y + by);
+      // A border also where a lane parts the domain: the neighbour stands in another frame.
+      const nx = p.x + dx;
+      const ny = p.y + dy;
+      if (ownerAt.get(`${nx},${ny}`) === owner && frameOf(nx, ny) === frame) continue;
+      const fa = framed(frame, p.x + ax, p.y + ay);
+      const fb = framed(frame, p.x + bx, p.y + by);
+      const a = toScreen(fa.x, fa.y);
+      const b = toScreen(fb.x, fb.y);
       layer.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 3.5, color: shade(color, 0.7), alpha: 1 });
     }
   }
@@ -142,7 +171,9 @@ export function drawDomains(layer: Graphics, labels: Container, city: CityView, 
     if (!name) continue;
     const cx = cells.reduce((s, c) => s + c.x + 0.5, 0) / cells.length;
     const cy = cells.reduce((s, c) => s + c.y + 0.5, 0) / cells.length;
-    const at = toScreen(cx, cy, undefined, 0.9);
+    const first = cells[0];
+    const c = framed(first ? frameOf(first.x, first.y) : IDENTITY, cx, cy);
+    const at = toScreen(c.x, c.y, undefined, 0.9);
     const text = new Text({
       text: name,
       style: { fontFamily: "Rubik Variable, Rubik, sans-serif", fontSize: 13, fontWeight: "600", fill: colors.card, stroke: { color: colors.text, width: 3 } },

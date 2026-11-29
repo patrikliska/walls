@@ -87,15 +87,17 @@ export async function createCity(
   if (site === null) throw new Error(`World ${worldId} has no free site`);
   // A camp of exiles (M8) starts like any city, without walls or gates; it only remembers where they came from.
   const camp = options.campOf ? { campOfCityId: options.campOf } : {};
+  // Every city of a world has the world's plan (M9: blocks in new worlds, the classic grid in older ones).
+  const [world] = await db.select({ startsAt: worlds.startsAt, layout: worlds.layout }).from(worlds).where(eq(worlds.id, worldId));
+  const kind = world?.layout ?? "classic";
   const [city] = await db
     .insert(cities)
-    .values({ worldId, name, site, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt), ...camp })
+    .values({ worldId, name, site, layout: kind, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt), ...camp })
     .returning({ id: cities.id });
   if (!city) throw new Error("City insert returned nothing");
-  const layout = generateCityLayout();
+  const layout = generateCityLayout(kind);
   await db.insert(plots).values(layout.plots.map((p) => ({ worldId, cityId: city.id, ...p })));
   // Its NPC houses grow from its founding, or from the start of the season for the cities a world begins with.
-  const [world] = await db.select({ startsAt: worlds.startsAt }).from(worlds).where(eq(worlds.id, worldId));
   await ensureNpcHouses(db, worldId, city.id, options.foundedAt ?? world?.startsAt.getTime() ?? 0);
   return city.id;
 }
@@ -126,7 +128,9 @@ async function startingPlace(db: DbOrTx, cityId: string): Promise<{ district: Di
     (await db.select({ plotId: buildings.plotId }).from(buildings).where(eq(buildings.cityId, cityId))).map((b) => b.plotId),
   );
   const taken = cityPlots.filter((p) => p.ownerHouseId !== null || p.npcHouseId !== null || built.has(p.id));
-  const picked = pickStartingPlots(generateCityLayout(), district, new Set(taken.map((p) => `${p.x},${p.y}`)));
+  const [city] = await db.select({ layout: cities.layout }).from(cities).where(eq(cities.id, cityId));
+  const layout = generateCityLayout(city?.layout ?? "classic");
+  const picked = pickStartingPlots(layout, district, new Set(taken.map((p) => `${p.x},${p.y}`)));
   const pickedRows = picked.map((spec) => {
     const row = cityPlots.find((p) => p.x === spec.x && p.y === spec.y);
     if (!row) throw new Error(`Plot ${spec.x},${spec.y} missing in city ${cityId}`);

@@ -1,4 +1,4 @@
-import { BALANCE, emptyResources, generateCityLayout, pickStartingPlots, withResources } from "@hradby/rules";
+import { BALANCE, emptyResources, pickStartingPlots, withResources } from "@hradby/rules";
 import type { CityView, CouncilView, HouseView, TreasuryView } from "@hradby/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -195,7 +195,7 @@ describe("carrying out", () => {
     const taken = new Set(
       view.plots.filter((p) => p.ownerHouseId !== null || p.npcHouseId).map((p) => `${p.x},${p.y}`),
     );
-    const [first] = pickStartingPlots(generateCityLayout(), 3, taken);
+    const [first] = pickStartingPlots(view.layout, 3, taken);
     const plot = view.plots.find((p) => p.x === first?.x && p.y === first?.y);
     if (!plot) throw new Error("No starting plot");
     await game.db.insert(buildings).values({

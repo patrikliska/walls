@@ -176,3 +176,9 @@ export function shade(color: number, factor: number): number {
   const channel = (shift: number) => Math.min(255, Math.max(0, Math.round(((color >> shift) & 0xff) * factor)));
   return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
+
+/**
+ * City blocks (M9): the lanes between blocks are paved strips `width` cells wide, `tint` multiplying the street
+ * texture so they read lighter and quieter than the streets.
+ */
+export const LANE = { width: 0.5, tint: 0xf2eedf };
