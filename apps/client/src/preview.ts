@@ -8,8 +8,9 @@
  *   ?scene=gates    every gatehouse where it meets the wall, all levels side by side (see gateScene)
  *   ?scene=levels   the same corner of the city with every building at level 1 to 5 (see levelScene)
  *   ?scene=estates  estates of every shape, coloured by domains, and a camp without walls (see estateScene)
+ *   ?scene=town     a city settled by the real rules, house by house, in either layout (see townScene)
  */
-import { generateCityLayout } from "@hradby/rules";
+import { generateCityLayout, npcEstates, pickStartingPlots, type CityLayoutKind } from "@hradby/rules";
 import type { BuildingView, CityView, PlotView } from "@hradby/shared";
 import { Application, Graphics, Text } from "pixi.js";
 import { loadMapArt } from "./map/art.ts";
@@ -315,8 +316,88 @@ async function estateScene(host: HTMLElement) {
   Object.assign(window, { style, redraw: draw });
 }
 
+/**
+ * ?scene=town: a city as players would settle it (M9 preview). Its NPC houses first, then `houses` houses one by
+ * one into the district with the fewest, each on the starting plots the rules give it (in the blocks layout one
+ * row of a block), with a home and two workshops in town and two rural buildings, at levels from a hash; the four
+ * shared buildings on the free plots nearest the square.
+ *   ?layout=blocks|classic  ?houses=30  ?walls=2  ?whole=1 (the whole city)  ?at=x,y (grid point to centre)
+ *   ?lane=0.34 (lane width in cells)  ?own=3 (which house is the viewer's)  ?domains=1
+ */
+async function townScene(host: HTMLElement) {
+  const kind = (params.get("layout") ?? "blocks") as CityLayoutKind;
+  const count = Number(params.get("houses") ?? 30);
+  const lane = params.get("lane");
+  if (lane) style.LANE.width = Number(lane);
+  const town = generateCityLayout(kind);
+  const townPlots: PlotView[] = town.plots.map((p, i) => ({ id: `t-${i}`, x: p.x, y: p.y, kind: p.kind, district: p.district, ownerHouseId: null }));
+  const at = new Map(townPlots.map((p) => [`${p.x},${p.y}`, p]));
+  const taken = new Set<string>();
+  const built: BuildingView[] = [];
+  const build = (plot: PlotView, type: BuildingView["type"], level: number, owner: string | null, npc?: string) =>
+    built.push({ id: `b-${plot.id}`, plotId: plot.id, ownerHouseId: owner, npcHouseId: npc ?? null, type, level, status: "active", completesAt: null } as BuildingView);
+  const npcs = npcEstates(town).map((estate, i) => {
+    const id = `npc-${i}`;
+    for (const { plot: spec, type, level } of estate.plots) {
+      const plot = at.get(`${spec.x},${spec.y}`);
+      if (!plot) continue;
+      plot.npcHouseId = id;
+      taken.add(`${spec.x},${spec.y}`);
+      build(plot, type, level + 1, null, id);
+    }
+    return { id, name: estate.name, district: estate.district };
+  });
+  const names = ["Vydrů", "Sousedů", "Kupců", "Sládků", "Mlynářů", "Kovářů", "Tesařů", "Rybářů", "Zvonařů", "Tkalců"];
+  const townHouses = Array.from({ length: count }, (_, i) => ({ id: `house-${i}`, name: `Rod ${names[i % names.length]}${i >= names.length ? ` ${Math.floor(i / names.length) + 1}` : ""}`, district: (i % 4) as 0 | 1 | 2 | 3 }));
+  for (const house of townHouses) {
+    const picked = pickStartingPlots(town, house.district, taken);
+    let city = 0;
+    let rural = 0;
+    for (const spec of picked) {
+      taken.add(`${spec.x},${spec.y}`);
+      const plot = at.get(`${spec.x},${spec.y}`);
+      if (!plot) continue;
+      plot.ownerHouseId = house.id;
+      const level = 1 + Math.floor(hash(plot.x, plot.y, 3) * 5);
+      if (spec.kind === "city") build(plot, city++ === 0 ? "home" : (CITY[Math.floor(hash(plot.x, plot.y, 2) * CITY.length)] ?? "home"), level, house.id);
+      else build(plot, RURAL[(rural++ + Math.floor(hash(plot.x, plot.y, 5) * 3)) % RURAL.length] ?? "field", level, house.id);
+    }
+  }
+  const c = town.size / 2;
+  const nearest = townPlots
+    .filter((p) => p.kind === "city" && !taken.has(`${p.x},${p.y}`))
+    .toSorted((a, b) => Math.max(Math.abs(a.x + 0.5 - c), Math.abs(a.y + 0.5 - c)) - Math.max(Math.abs(b.x + 0.5 - c), Math.abs(b.y + 0.5 - c)) || a.y - b.y || a.x - b.x);
+  SHARED.forEach((type, i) => {
+    const plot = nearest[i];
+    if (plot) build(plot, type, 2, null);
+  });
+  const level = walls;
+  const view: CityView = {
+    ...city,
+    layout: town,
+    plots: townPlots,
+    buildings: built,
+    houses: townHouses,
+    npcs,
+    fortifications: { walls: level, gates: { north: level, east: level, south: level, west: level }, work: null },
+  };
+  const own = `house-${params.get("own") ?? "0"}`;
+  const map = new MapView(host);
+  map.setScene({ city: view, houseId: own, selectedPlotId: null, onSelectPlot: () => {}, domains: params.get("domains") === "1" });
+  // The map opens on the viewer's own district, as in the game; ?whole=1 shows the whole city, ?at=x,y centres a
+  // grid point. Set once the map is ready.
+  const focus = params.get("at")?.split(",").map(Number);
+  setTimeout(() => {
+    if (params.get("whole") === "1") map.reset();
+    else if (focus) map.focusOn(focus[0] ?? c, focus[1] ?? c);
+  }, 2500);
+  window.addEventListener("resize", () => map.resize());
+  Object.assign(window, { map, style, view, plotsInTown: town.plots.filter((p) => p.kind === "city").length });
+}
+
 const host = document.getElementById("map");
-if (host && params.get("scene") === "estates") void estateScene(host);
+if (host && params.get("scene") === "town") void townScene(host);
+else if (host && params.get("scene") === "estates") void estateScene(host);
 else if (host && params.get("scene") === "gates") void gateScene(host);
 else if (host && params.get("scene") === "levels") void levelScene(host);
 else if (host) {

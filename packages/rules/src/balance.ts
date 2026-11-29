@@ -87,6 +87,14 @@ export const BALANCE = {
     squareSize: 4,
     /** Width of the rural band outside the walls in plots. */
     ruralBand: 3,
+    /**
+     * The layout of new worlds (M9): the walled area divided into blocks of plots separated by narrow lanes.
+     * (innerSize - streetWidth) / 2 must be a multiple of blockSize.
+     */
+    blocks: {
+      innerSize: 20,
+      blockSize: 3,
+    },
   },
   house: {
     startingCityPlots: 3,

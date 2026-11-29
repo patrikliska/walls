@@ -3,9 +3,10 @@ import type { BuildingView, CityView } from "@hradby/shared";
 import { Container, Graphics, Matrix, Polygon, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
 import { NO_ART, forLevel, type GroundKind, type MapArt, type RoofVariant } from "./art.ts";
+import { IDENTITY, blockLanes, frameLookup, framed, framedDiamond, laneDecor, laneStrip, type Frame } from "./blocks.ts";
 import { cityEstates, drawDomains, drawEstateBanners, drawEstateGround } from "./drawEstates.ts";
 import { contactShadow, decorSprite, softPatch, type Scenery } from "./drawScenery.ts";
-import { hash, moatClearance, plotDecor, squareDecor, yardDecor, type Clearance } from "./scenery.ts";
+import { hash, moatClearance, plotDecor, squareDecor, yardDecor, type Clearance, type Decor } from "./scenery.ts";
 import {
   METRICS,
   area,
@@ -37,6 +38,7 @@ import {
   GATE_HEIGHT,
   GATE_SPRITE,
   GROUND_TEXTURE_CELLS,
+  LANE,
   TOWER_GROWTH,
   TOWER_SPRITE,
   WALL_HEIGHT,
@@ -105,6 +107,19 @@ function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
   const inner = footprint(layout.inner);
   paint({ x0: 0, y0: 0, x1: layout.size, y1: layout.size }, "grass", colors.rural);
   paint(inner, "lawn", colors.city);
+  // The lanes between blocks (M9), paved with the street's cobbles, lighter.
+  const cobbles = art.ground.street;
+  for (const lane of blockLanes(layout.blocks)) {
+    const strip = area(laneStrip(lane, LANE.width));
+    if (!cobbles) g.poly(strip).fill(shade(colors.street, 1.04));
+    else
+      g.poly(strip).fill({
+        texture: cobbles,
+        matrix: matrix(groundTexture(cobbles.width, GROUND_TEXTURE_CELLS.street)),
+        textureSpace: "global",
+        color: LANE.tint,
+      });
+  }
   for (const street of layout.streets) {
     const f = footprint(street);
     paint(f, "road", colors.street);
@@ -114,9 +129,11 @@ function drawGroundArt(g: Graphics, layout: CityView["layout"], art: MapArt) {
   paint(footprint(layout.square), "square", colors.square);
 }
 
-/** The fountain, market stalls and lanterns on the square. */
+/** The fountain, market stalls and lanterns on the square, and the lanterns and trees along the lanes. */
 function drawSquare(objects: Container, shadows: Container, layout: CityView["layout"], art: MapArt) {
-  for (const decor of squareDecor(layout.square)) {
+  const onStreet = (x: number, y: number) => layout.streets.some((s) => inRect(x, y, s));
+  const lanes = laneDecor(blockLanes(layout.blocks), LANE.width, onStreet);
+  for (const decor of [...squareDecor(layout.square), ...lanes]) {
     const sprite = decorSprite(art, decor, shadows);
     if (sprite) objects.addChild(sprite);
   }
@@ -390,6 +407,7 @@ function buildingSprite(
   x: number,
   y: number,
   clear: Clearance,
+  frame: Frame = IDENTITY,
 ): Container | null {
   const constructing = building.status === "constructing";
   const site = art.decor.construction;
@@ -397,10 +415,11 @@ function buildingSprite(
   const flip = hash(x, y, 201) < 0.5 ? -1 : 1;
   const place = (texture: Texture, cells: number, gx: number, gy: number) => {
     const sprite = new Sprite(texture);
-    const scale = (cells * clear.scale * METRICS.tileW) / texture.width;
+    const scale = (cells * clear.scale * frame.s * METRICS.tileW) / texture.width;
     sprite.scale.set(scale * flip, scale);
     sprite.anchor.set(0.5, 1);
-    const at = toScreen(x + gx + clear.dx, y + gy + clear.dy);
+    const p = framed(frame, x + gx + clear.dx, y + gy + clear.dy);
+    const at = toScreen(p.x, p.y);
     sprite.position.set(at.x, at.y);
     return sprite;
   };
@@ -422,6 +441,12 @@ function buildingSprite(
     holder.addChild(place(site, BUILDING_SPRITE.site * 0.5, 0.95, 0.65));
   }
   return holder;
+}
+
+/** A decor on a plot moved off the moat (clear) and into its block's frame. */
+function moveDecor(decor: Decor, clear: Clearance, frame: Frame): Decor {
+  const p = framed(frame, decor.x + clear.dx, decor.y + clear.dy);
+  return { ...decor, x: p.x, y: p.y, scale: decor.scale * clear.scale * frame.s };
 }
 
 function inRect(x: number, y: number, r: { x: number; y: number; w: number; h: number }) {
@@ -548,7 +573,7 @@ function roadOutside(gate: CityView["layout"]["gates"][number], depthCells: numb
   return cells;
 }
 
-function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
+function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay, frameOf: (x: number, y: number) => Frame) {
   const gate = city.layout.gates.find((g) => g.side === siege.gate);
   if (!gate) return;
   const figures = Math.min(MAX_FIGURES, Math.ceil(siege.attackers / MEN_PER_FIGURE));
@@ -583,15 +608,17 @@ function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
     const g = new Graphics();
     g.eventMode = "none";
     g.zIndex = depth(plot.x, plot.y) + 0.8;
-    g.poly(diamond(plot.x, plot.y, 0.08)).fill({ color: 0xd9531e, alpha: 0.45 });
+    const frame = frameOf(plot.x, plot.y);
+    g.poly(framedDiamond(frame, plot.x, plot.y, 0.08)).fill({ color: 0xd9531e, alpha: 0.45 });
     // Three tongues of flame.
     for (const [dx, dy, height] of [
       [0.35, 0.45, 0.9],
       [0.6, 0.4, 1.2],
       [0.5, 0.7, 0.8],
     ] as const) {
-      const base = toScreen(plot.x + dx, plot.y + dy);
-      const tip = toScreen(plot.x + dx, plot.y + dy, undefined, height);
+      const p = framed(frame, plot.x + dx, plot.y + dy);
+      const base = toScreen(p.x, p.y);
+      const tip = toScreen(p.x, p.y, undefined, height);
       g.poly([base.x - 7, base.y, tip.x, tip.y, base.x + 7, base.y]).fill({ color: 0xf08a24, alpha: 0.85 });
       g.poly([base.x - 3, base.y, tip.x, tip.y + 10, base.x + 3, base.y]).fill({ color: 0xffd166, alpha: 0.9 });
     }
@@ -603,7 +630,7 @@ function drawSiege(objects: Container, city: CityView, siege: SiegeOverlay) {
     const g = new Graphics();
     g.eventMode = "none";
     g.zIndex = depth(plot.x, plot.y) + 0.8;
-    g.poly(diamond(plot.x, plot.y, 0.1)).stroke({ width: 3, color: colors.shared, alpha: 0.9 });
+    g.poly(framedDiamond(frameOf(plot.x, plot.y), plot.x, plot.y, 0.1)).stroke({ width: 3, color: colors.shared, alpha: 0.9 });
     objects.addChild(g);
   }
 }
@@ -621,6 +648,8 @@ export function drawCity({
   domains = false,
 }: DrawOptions): Container {
   const { layout } = city;
+  // Plots in blocks (M9) are drawn in their block's frame, leaving room for the lanes.
+  const frameOf = frameLookup(layout, LANE.width);
   const scene = new Container();
   const ground = new Graphics();
   // Soft shadows of everything standing on the map, on the ground under all of it.
@@ -671,7 +700,7 @@ export function drawCity({
   for (const plot of city.plots) {
     const mine = plot.ownerHouseId === houseId;
     if (textured && !mine) continue;
-    ground.poly(diamond(plot.x, plot.y, 0.04)).stroke({
+    ground.poly(framedDiamond(frameOf(plot.x, plot.y), plot.x, plot.y, 0.04)).stroke({
       width: mine ? 1.5 : 1,
       color: mine ? colors.own : colors.border,
       alpha: mine ? (textured ? 0.4 : 0.8) : 0.6,
@@ -679,8 +708,9 @@ export function drawCity({
   }
   const selected = city.plots.find((p) => p.id === selectedPlotId);
   if (selected) {
-    ground.poly(diamond(selected.x, selected.y, 0.04)).fill({ color: colors.text, alpha: 0.12 });
-    ground.poly(diamond(selected.x, selected.y, 0.04)).stroke({ width: 3, color: colors.text });
+    const outline = framedDiamond(frameOf(selected.x, selected.y), selected.x, selected.y, 0.04);
+    ground.poly(outline).fill({ color: colors.text, alpha: 0.12 });
+    ground.poly(outline).stroke({ width: 3, color: colors.text });
   }
 
   // Gates and corner towers as sprites, where the art exists.
@@ -751,10 +781,10 @@ export function drawCity({
   const estates = cityEstates(city);
   const inEstate = new Set(estates.flatMap((e) => e.cells.map((c) => c.plotId)));
   const estateGround = new Graphics();
-  drawEstateGround(estateGround, estates);
+  drawEstateGround(estateGround, estates, frameOf);
   yards.addChild(estateGround);
-  drawEstateBanners(objects, estates, houseId);
-  if (domains) drawDomains(domainLayer, labels, city, houseId);
+  drawEstateBanners(objects, estates, houseId, frameOf);
+  if (domains) drawDomains(domainLayer, labels, city, houseId, frameOf);
 
   // Plots with their buildings; each one is clickable over its whole silhouette.
   const houseIndex = new Map(city.houses.map((h, i) => [h.id, i]));
@@ -767,19 +797,21 @@ export function drawCity({
       textured && fort.walls >= MOAT_FROM
         ? moatClearance(plot.x, plot.y, layout.inner, MOAT_CLEARANCE.push, MOAT_CLEARANCE.scale)
         : { dx: 0, dy: 0, scale: 1 };
-    const middle = toScreen(plot.x + 0.5 + clear.dx, plot.y + 0.5 + clear.dy);
+    const frame = frameOf(plot.x, plot.y);
+    const mid = framed(frame, plot.x + 0.5 + clear.dx, plot.y + 0.5 + clear.dy);
+    const middle = toScreen(mid.x, mid.y);
     let height = 0;
     if (building) {
       const roof = roofVariant(building, houseId, houseIndex);
-      const sprite = buildingSprite(art, building, roof, plot.x, plot.y, clear);
+      const sprite = buildingSprite(art, building, roof, plot.x, plot.y, clear, frame);
       if (sprite && building.type !== "field") {
         // A yard of trodden earth, so the building stands on its own ground rather than on the meadow (an estate
         // has one yard for all its plots); a small building has a bush or flowers in its yard.
-        const w = BUILDING_YARD.size * METRICS.tileW * 1.25 * clear.scale;
+        const w = BUILDING_YARD.size * METRICS.tileW * 1.25 * clear.scale * frame.s;
         if (!inEstate.has(plot.id)) yards.addChild(softPatch(middle.x, middle.y, w, w / 2, BUILDING_YARD.color, BUILDING_YARD.alpha));
         if (building.level <= BUILDING_YARD.gardenUpTo) {
           for (const decor of yardDecor(plot.x, plot.y, buildingCells(building), BUILDING_SPRITE.back)) {
-            const moved = { ...decor, x: decor.x + clear.dx, y: decor.y + clear.dy, scale: decor.scale * clear.scale };
+            const moved = moveDecor(decor, clear, frame);
             const garden = decorSprite(art, moved, shadows);
             if (garden) objects.addChild(garden);
           }
@@ -798,7 +830,7 @@ export function drawCity({
       }
     } else if (textured) {
       for (const decor of plotDecor(plot.x, plot.y, plot.kind === "rural")) {
-        const moved = { ...decor, x: decor.x + clear.dx, y: decor.y + clear.dy, scale: decor.scale * clear.scale };
+        const moved = moveDecor(decor, clear, frame);
         const sprite = decorSprite(art, moved, shadows);
         if (sprite) objects.addChild(sprite);
       }
@@ -811,13 +843,14 @@ export function drawCity({
     });
     holder.on("pointerover", () => {
       hover.clear();
-      hover.poly(diamond(plot.x, plot.y, 0.04)).fill({ color: 0xffffff, alpha: 0.18 });
-      hover.poly(diamond(plot.x, plot.y, 0.04)).stroke({ width: 2, color: 0xffffff, alpha: 0.85 });
+      const outline = framedDiamond(frame, plot.x, plot.y, 0.04);
+      hover.poly(outline).fill({ color: 0xffffff, alpha: 0.18 });
+      hover.poly(outline).stroke({ width: 2, color: 0xffffff, alpha: 0.85 });
     });
     holder.on("pointerout", () => hover.clear());
     objects.addChild(holder);
   }
 
-  if (siege) drawSiege(objects, city, siege);
+  if (siege) drawSiege(objects, city, siege, frameOf);
   return scene;
 }

@@ -184,6 +184,17 @@ One sentence per decision not covered by CLAUDE.md.
 - With walls from level 0 the simulations changed little (sieges 2.3 → 2.6 a season without exile; every siege is won by the attackers, as before in most seasons).
 - The region map draws a city by its walls: houses in the open without walls, a wooden outline for a palisade, the stone square with towers from level 2.
 
+## M9
+
+- The owner approved the blocks layout from the preview on 2026-11-29 (`preview.html?scene=town`, published as an artifact with the old plan beside it): a walled area of 20 × 20, blocks of 3 × 3, lanes half a plot wide (the narrower lane of a third disappeared between built-up blocks).
+- The lanes run along the blocks' shared edges and take no plots: 20 = 2 (street) + 2 × 3 blocks of 3, so the plan keeps whole blocks only this way (lanes a cell wide would need 18 or 24). The client draws each block shrunk evenly towards its middle (`blocks.ts`, a frame per block, the same scale for every block) so the lanes have room; buildings in a block are about a sixth smaller than in the classic plan.
+- The rules know the blocks (`CityLayout.blocks`, `blockOf`), not the lanes; lanes, their lanterns and trees are display only and change nothing for the siege, which still measures distance in plots.
+- The square stays 4 × 4 and takes the inner corner of the four blocks round it, which keep 8 plots each; each NPC house (6 plots) stands in one of them.
+- A new house's starting city plots lie in one block (the nearest with three free plots), so a 3 × 3 block takes three houses in rows; estates (M8) never reach across a lane, so plots of one house in two blocks are two estates.
+- The plan is stored per world and per city (`worlds.layout`, `cities.layout`, migration 0009): rows that existed keep "classic" and new ones default to "blocks"; a city takes its world's plan when it is founded, so an old world never mixes plans. The layout itself is still generated from the balance, never stored.
+- `pnpm sim` runs the blocks layout now; 8 seasons gave the same results as with the classic one (the bots' cities have 4 to 12 houses near the square either way).
+- `preview.html?scene=town` settles a city by the real rules (NPC houses, then houses one by one, shared buildings by the square) in either layout, with `?houses`, `?layout`, `?lane`, `?whole`.
+
 ## Process
 
 - Context is handed over between sessions with a short note the owner pastes after `/clear`; the full state lives in CLAUDE.md (milestones), `docs/game-design.md` (rules), this file (reasoning) and the assistant's memory.

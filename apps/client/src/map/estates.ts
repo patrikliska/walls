@@ -12,6 +12,8 @@ export interface EstatePlot {
   kind: PlotKind;
   /** Who owns it: a house's or an NPC house's id with a prefix, null for nobody. */
   owner: string | null;
+  /** The block it stands in (M9); plots in different blocks never make one estate, a lane runs between them. */
+  block?: number;
 }
 
 export type Side = "north" | "east" | "south" | "west";
@@ -47,7 +49,10 @@ const SIDES: Record<Side, { out: [number, number]; along: [number, number] }> = 
   west: { out: [-1, 0], along: [0, 1] },
 };
 
-/** Plots of one owner and kind that touch along a side, grouped; only groups of two or more make an estate. */
+/**
+ * Plots of one owner and kind that touch along a side (in one block), grouped; only groups of two or more make an
+ * estate.
+ */
 function components(plots: readonly EstatePlot[]): EstatePlot[][] {
   const at = new Map(plots.filter((p) => p.owner !== null).map((p) => [key(p.x, p.y), p]));
   const seen = new Set<string>();
@@ -63,7 +68,7 @@ function components(plots: readonly EstatePlot[]): EstatePlot[][] {
       group.push(p);
       for (const { out } of Object.values(SIDES)) {
         const n = at.get(key(p.x + out[0], p.y + out[1]));
-        if (n && !seen.has(key(n.x, n.y)) && n.owner === p.owner && n.kind === p.kind) {
+        if (n && !seen.has(key(n.x, n.y)) && n.owner === p.owner && n.kind === p.kind && n.block === p.block) {
           seen.add(key(n.x, n.y));
           queue.push(n);
         }

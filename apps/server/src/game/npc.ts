@@ -29,7 +29,7 @@ export async function ensureNpcHouses(db: DbOrTx, worldId: string, cityId: strin
   const [existing] = await db.select({ id: npcHouses.id }).from(npcHouses).where(eq(npcHouses.cityId, cityId)).limit(1);
   if (existing) return;
   // Camps of exiles (M8) have none, also once they have grown into cities.
-  const [city] = await db.select({ campOf: cities.campOfCityId }).from(cities).where(eq(cities.id, cityId));
+  const [city] = await db.select({ campOf: cities.campOfCityId, layout: cities.layout }).from(cities).where(eq(cities.id, cityId));
   if (!city || city.campOf !== null) return;
   const cityPlots = await db.select().from(plots).where(eq(plots.cityId, cityId));
   const built = new Set(
@@ -39,7 +39,7 @@ export async function ensureNpcHouses(db: DbOrTx, worldId: string, cityId: strin
     cityPlots.filter((p) => p.ownerHouseId !== null || p.npcHouseId !== null || built.has(p.id)).map((p) => `${p.x},${p.y}`),
   );
   const plotAt = new Map(cityPlots.map((p) => [`${p.x},${p.y}`, p]));
-  for (const estate of npcEstates(generateCityLayout(), taken)) {
+  for (const estate of npcEstates(generateCityLayout(city.layout), taken)) {
     const [npc] = await db
       .insert(npcHouses)
       .values({ worldId, cityId, name: estate.name, district: estate.district, createdAt: new Date(now) })

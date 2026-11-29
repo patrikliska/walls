@@ -336,7 +336,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
   const random = seededRandom(options.seed);
   const startAt = options.startAt;
   const endAt = startAt + (options.durationMs ?? BALANCE.season.durationMs);
-  const layout = generateCityLayout();
+  const layout = generateCityLayout("blocks");
   const cityCount = options.cities ?? 4;
 
   let nextId = 0;

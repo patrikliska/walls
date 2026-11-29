@@ -191,7 +191,7 @@ export class GameService {
       id: city.id,
       name: city.name,
       state: underSiege ? "siege" : "peace",
-      layout: generateCityLayout(),
+      layout: generateCityLayout(city.layout),
       plots: plotRows.map((p) => ({
         id: p.id,
         x: p.x,
