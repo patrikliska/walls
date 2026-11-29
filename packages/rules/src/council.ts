@@ -61,10 +61,9 @@ export type CouncilError =
   | "target_is_lord"
   | "house_away"
   | "no_free_site"
-  | "target_is_camp"
-  | "camp_cannot_campaign"
-  | "camp_too_small"
-  | "camp_without_walls";
+  | "too_few_houses"
+  | "target_too_small"
+  | "no_walls";
 
 export interface Tally {
   yes: number;
@@ -124,18 +123,37 @@ export function sharedBuildingTime(type: SharedBuildingType, level: number): num
   return scaledTime(BALANCE.sharedBuildings[type].buildTimeMs, level);
 }
 
-function fortificationDefinition(target: FortificationTarget) {
-  return target === "walls" ? BALANCE.fortifications.walls : BALANCE.fortifications.gate;
+/** What raising walls or a gate to `level` is: the palisade with its gates at level 1, stone from level 2. */
+function fortificationDefinition(target: FortificationTarget, level: number) {
+  const F = BALANCE.fortifications;
+  if (level <= 1) return { definition: F.palisade, step: 1 };
+  return { definition: target === "walls" ? F.walls : F.gate, step: level - 1 };
 }
 
-/** Cost of raising walls or a gate to `level`. */
+/** Cost of raising walls or a gate to `level` (M8: level 1 is the wooden palisade, level 2 the first stone). */
 export function fortificationCost(target: FortificationTarget, level: number): Record<ResourceId, number> {
-  // Level 1 is where they start, so the first upgrade (to 2) costs the base price.
-  return scaled(fortificationDefinition(target).cost, level - BALANCE.fortifications.startLevel);
+  const { definition, step } = fortificationDefinition(target, level);
+  return scaled(definition.cost, step);
 }
 
 export function fortificationTime(target: FortificationTarget, level: number): number {
-  return scaledTime(fortificationDefinition(target).buildTimeMs, level - BALANCE.fortifications.startLevel);
+  const { definition, step } = fortificationDefinition(target, level);
+  return scaledTime(definition.buildTimeMs, step);
+}
+
+/**
+ * Whether the council may raise `target` to the next level: gates are built with the palisade and raised on their
+ * own only once there is one.
+ */
+export function validateFortification(target: FortificationTarget, walls: number, current: number): CouncilError | null {
+  if (current >= BALANCE.fortifications.maxLevel) return "max_level";
+  return target !== "walls" && walls < 1 ? "no_walls" : null;
+}
+
+/** The gates after the walls reach `walls`: a palisade brings its wooden gates. */
+export function gatesWithWalls<T extends Record<string, number>>(gates: T, walls: number): T {
+  if (walls < 1) return gates;
+  return Object.fromEntries(Object.entries(gates).map(([g, l]) => [g, Math.max(l, 1)])) as T;
 }
 
 /** Takes a cost out of the treasury, or says it is short. */

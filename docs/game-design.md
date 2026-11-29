@@ -4,7 +4,8 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## City
 
-- A city has walls with four gates, a central square and four districts. Inside the walls, plots sit on a grid.
+- A city has room for walls with four gates, a central square and four districts. Inside the walls, plots sit on a grid.
+- Every city starts with nothing round it (M8): no walls, no gates. Its council raises them level by level: first a wooden palisade with four wooden gates, then stone walls and gates, each level stronger and dearer, so a city visibly grows from an open settlement into a fortress.
 - A city holds up to 50 houses. Each house starts with 3 plots in one district, 2 rural plots outside the walls of the same quarter, one home and a small retinue.
 - Space inside the walls is limited. Further plots are granted by the council or bought from other houses.
 - Outside the walls are rural plots for raw resources. During a siege they have no protection.
@@ -50,7 +51,8 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## Estates (M8)
 
-- Everything a house owns in the city is its domain; the city map can be coloured by domains. Neighbouring plots of one house are one estate: one yard, a fence around it and paths between its buildings.
+- Everything a house owns in the city is its domain; the city map can be coloured by domains. Neighbouring plots of one house are one estate: one yard and one banner with the house's coat of arms.
+- Every house bears its own coat of arms, shown on its banners, beside its name and as its colour on the map of domains.
 
 ## Exile (M8)
 
@@ -60,9 +62,8 @@ All numbers are first guesses. Balancing happens in M6 with the simulator.
 
 ## Camps (M8)
 
-- A camp is a city without walls and gates (both at level 0). Its council, treasury and tax work as in a city, and new players can choose to join it, but nobody is placed there without choosing it. Camps have no NPC houses.
-- A camp is outside the war: it can neither be attacked nor lead a campaign.
-- Once it has 3 houses, a camp can grow into a city: its council raises the walls to level 1, which builds the four gates at level 1 too. Before that it cannot raise a gate.
+- A camp is a settlement like any other: it starts with nothing round it, like every city, and builds its palisade and walls the same way. Its council, treasury and tax work as in any city. New players can choose to join it, but nobody is placed there without choosing it. Camps have no NPC houses.
+- A settlement of fewer than 3 houses, a camp or a city, stays out of the war: it can neither be attacked nor lead a campaign.
 
 ## Grudge (M8)
 

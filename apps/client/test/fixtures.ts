@@ -6,6 +6,7 @@ import type {
   HouseBuildingView,
   HouseView,
   InfluenceView,
+  LoansView,
   MarketView,
   MeView,
   RegionView,
@@ -48,6 +49,7 @@ export function cityView(overrides: Partial<CityView> = {}): CityView {
     ],
     npcs: [],
     fortifications: { walls: 1, gates: { north: 1, east: 2, south: 1, west: 1 }, work: null },
+    camp: null,
     ...overrides,
   };
 }
@@ -185,14 +187,22 @@ export function campaignView(overrides: Partial<CampaignView> = {}): CampaignVie
 export function warView(overrides: Partial<WarView> = {}): WarView {
   return {
     cityId: "city",
-    cities: [{ id: TARGET_CITY, name: "Lipník", houseCount: 3, distance: 12, marchMs: 3 * 3_600_000, overlordCityId: null }],
+    outOfWar: false,
+    minHouses: 3,
+    cities: [{ id: TARGET_CITY, name: "Lipník", houseCount: 3, distance: 12, marchMs: 3 * 3_600_000, overlordCityId: null, outOfWar: false }],
     overlord: null,
     vassals: [],
     outgoing: [],
     incoming: [],
     history: [],
+    grudges: [],
+    grudgeBonus: 0.25,
     ...overrides,
   };
+}
+
+export function loansView(overrides: Partial<LoansView> = {}): LoansView {
+  return { cityId: "city", requests: [], mine: [], recent: [], pledgedPlotIds: [], ...overrides };
 }
 
 export function siegeView(): SiegeView {
@@ -238,8 +248,8 @@ export function regionView(overrides: Partial<RegionView> = {}): RegionView {
   return {
     sites,
     cities: [
-      { id: "city", name: "Vranov", site: 0, x: 0, y: 0, houseCount: 2, overlordCityId: null, protectedUntil: null },
-      { id: TARGET_CITY, name: "Lipník", site: 1, x: 12, y: 0, houseCount: 3, overlordCityId: null, protectedUntil: null },
+      { id: "city", name: "Vranov", site: 0, x: 0, y: 0, houseCount: 2, overlordCityId: null, protectedUntil: null, camp: false, walls: 2, outOfWar: false },
+      { id: TARGET_CITY, name: "Lipník", site: 1, x: 12, y: 0, houseCount: 3, overlordCityId: null, protectedUntil: null, camp: false, walls: 0, outOfWar: false },
     ],
     armies: [],
     myCityId: "city",

@@ -1,17 +1,17 @@
 import {
   BALANCE,
-  canGrow,
   conspiracyPasses,
   credit,
   everyoneVoted,
   exileTally,
-  isCamp,
+  gatesWithWalls,
   fortificationCost,
   fortificationTime,
   payFromTreasury,
   settle,
   sharedBuildingCost,
   sharedBuildingTime,
+  validateFortification,
   validateTaxRate,
   voteDurationAt,
   weightedTally,
@@ -111,15 +111,9 @@ async function validateProposal(
       if (!b || b.houseId !== null || b.npcHouseId !== null) return "not_found";
       return b.level >= BALANCE.levels.max ? "max_level" : null;
     }
-    case "upgrade_fortification": {
-      // A camp (M8) raises its walls first, once enough houses have joined it; the gates come with them.
-      if (isCamp(city.wallsLevel)) {
-        if (action.target !== "walls") return "camp_without_walls";
-        const [n] = await tx.select({ n: count() }).from(houses).where(eq(houses.cityId, city.id));
-        return canGrow(n?.n ?? 0) ? null : "camp_too_small";
-      }
-      return fortificationLevel(city, action.target) >= BALANCE.fortifications.maxLevel ? "max_level" : null;
-    }
+    case "upgrade_fortification":
+      // Gates come with the palisade (M8); on their own they are raised once there are walls.
+      return validateFortification(action.target, city.wallsLevel, fortificationLevel(city, action.target));
     case "set_tax":
       return validateTaxRate(action.rate);
     case "grant_plot":
@@ -374,23 +368,13 @@ export function councilEventHandlers(onScheduled: (dueAt: number) => void = () =
       const { cityId, target } = event.payload as { cityId: string; target: FortificationTarget };
       const city = await lockCity(tx, cityId);
       if (!city) throw new Error(`City ${cityId} missing`);
-      // A camp that raises its walls grows into a city, and its four gates are built with them (M8).
-      const grows = target === "walls" && isCamp(city.wallsLevel);
+      // The palisade brings its four wooden gates (M8).
       const update =
         target === "walls"
-          ? {
-              wallsLevel: city.wallsLevel + 1,
-              ...(grows
-                ? {
-                    gateLevels: Object.fromEntries(
-                      Object.entries(city.gateLevels).map(([g, l]) => [g, Math.max(l, BALANCE.fortifications.startLevel)]),
-                    ) as Record<GateSide, number>,
-                  }
-                : {}),
-            }
+          ? { wallsLevel: city.wallsLevel + 1, gateLevels: gatesWithWalls(city.gateLevels, city.wallsLevel + 1) }
           : { gateLevels: { ...city.gateLevels, [target]: city.gateLevels[target as GateSide] + 1 } };
       await tx.update(cities).set({ ...update, fortificationWork: null }).where(eq(cities.id, cityId));
-      return { cityId, city: grows ? ["city", "council", "region", "war"] : ["city", "council"] };
+      return { cityId, city: ["city", "council", "region"] };
     },
   };
 }

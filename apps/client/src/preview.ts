@@ -7,6 +7,7 @@
  *   ?zoom=2.5       start zoomed in on the north-west district instead of the whole city
  *   ?scene=gates    every gatehouse where it meets the wall, all levels side by side (see gateScene)
  *   ?scene=levels   the same corner of the city with every building at level 1 to 5 (see levelScene)
+ *   ?scene=estates  estates of every shape, coloured by domains, and a camp without walls (see estateScene)
  */
 import { generateCityLayout } from "@hradby/rules";
 import type { BuildingView, CityView, PlotView } from "@hradby/shared";
@@ -67,6 +68,7 @@ const city: CityView = {
   houses,
   npcs: [],
   fortifications: { walls, gates: { north: walls, east: walls, south: walls, west: walls }, work: null },
+  camp: null,
 };
 
 /**
@@ -207,8 +209,115 @@ async function levelScene(host: HTMLElement) {
   Object.assign(window, { style, redraw: draw });
 }
 
+/**
+ * ?scene=estates: how a city grows and how estates look (M8). The town and the land before the west gate split
+ * among eight houses in groups of plots of every shape (pairs, rows, L shapes, blocks, a ring round a foreign
+ * plot), with free plots between them. Top row: the west gate with no fortifications, a palisade, stone walls,
+ * walls with the moat; bottom row: estates in the town with their banners, and the town coloured by domains.
+ * ?own=house-3 picks the own house.
+ */
+async function estateScene(host: HTMLElement) {
+  const app = new Application();
+  await app.init({ resizeTo: host, background: 0x3f6b2c, antialias: true, resolution: devicePixelRatio, autoDensity: true });
+  host.appendChild(app.canvas);
+  // One redraw per frame however many sprites finish loading in it.
+  let queued = false;
+  const art = await loadMapArt(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      draw();
+    });
+  });
+  const zoom = Number(params.get("zoom") ?? 1.7);
+  const own = params.get("own") ?? "house-0";
+  const owners = Array.from({ length: 8 }, (_, i) => ({ id: `house-${i}`, name: `Rod ${["Vydrů", "Sousedů", "Kupců", "Sládků", "Mlynářů", "Kovářů", "Tesařů", "Rybářů"][i]}`, district: (i % 4) as 0 | 1 | 2 | 3 }));
+  // Blocks of 3 × 2 plots, each given to a house; some plots stay free, so the estates take many shapes.
+  const split: PlotView[] = plots.map((p) => {
+    const block = `${Math.floor(p.x / 3)},${Math.floor(p.y / 2)}`;
+    const [bx = 0, by = 0] = block.split(",").map(Number);
+    const free = hash(p.x, p.y, 17) < 0.2;
+    return { ...p, ownerHouseId: free ? null : `house-${Math.floor(hash(bx, by, 23) * owners.length)}` };
+  });
+  // A ring of eight plots round a foreign one, just north-west of the square.
+  const sq = layout.square;
+  for (const p of split) {
+    const dx = p.x - (sq.x - 4);
+    const dy = p.y - (sq.y - 3);
+    if (dx >= 0 && dx < 3 && dy >= 0 && dy < 3) p.ownerHouseId = dx === 1 && dy === 1 ? "house-5" : own;
+  }
+  const sharedLeft = [...SHARED];
+  const built = (level: number): BuildingView[] =>
+    split.flatMap((plot) => {
+      if (!plot.ownerHouseId && !(plot.kind === "city" && Math.abs(plot.x + 0.5 - center) < 3.2 && Math.abs(plot.y + 0.5 - center) < 3.2)) return [];
+      if (hash(plot.x, plot.y, 29) < 0.18) return [];
+      const shared = !plot.ownerHouseId ? sharedLeft[(plot.x + plot.y) % sharedLeft.length] : undefined;
+      const kinds = plot.kind === "rural" ? RURAL : CITY;
+      return [
+        {
+          id: `b-${plot.id}`,
+          plotId: plot.id,
+          ownerHouseId: plot.ownerHouseId,
+          type: shared ?? kinds[Math.floor(hash(plot.x, plot.y, 2) * kinds.length)] ?? "home",
+          level,
+          status: "active",
+          completesAt: null,
+        } as BuildingView,
+      ];
+    });
+  const west = layout.gates.find((g) => g.side === "west");
+  const town = { x: sq.x - 2.5, y: sq.y - 2.5 };
+  const gateView = { x: (west?.rect.x ?? 0) + 1.5, y: (west?.rect.y ?? 0) - 1.5 };
+  const panels = [
+    { label: "začátek: bez opevnění (0)", focus: gateView, level: 1, domains: false, walls: 0 },
+    { label: "palisáda (1)", focus: gateView, level: 2, domains: false, walls: 1 },
+    { label: "kamenné hradby (2)", focus: gateView, level: 3, domains: false, walls: 2 },
+    { label: "hradby a příkop (3)", focus: gateView, level: 4, domains: false, walls: 3 },
+    { label: "panství: společný dvůr a korouhev s erbem", focus: town, level: 2, domains: false, walls: 2 },
+    { label: "mapa podle rodů", focus: town, level: 2, domains: true, walls: 2 },
+  ];
+  function draw() {
+    for (const child of app.stage.removeChildren()) child.destroy({ children: true });
+    const cols = 3;
+    // Six panels: three across, two down.
+    const cw = app.screen.width / cols;
+    const ch = app.screen.height / Math.ceil(panels.length / cols);
+    panels.forEach((panel, i) => {
+      const scene = drawCity({
+        city: {
+          ...city,
+          houses: owners,
+          plots: split,
+          buildings: built(panel.level),
+          fortifications: { walls: panel.walls, gates: { north: panel.walls, east: panel.walls, south: panel.walls, west: panel.walls }, work: null },
+        },
+        houseId: own,
+        selectedPlotId: null,
+        onSelectPlot: () => {},
+        isDragging: () => false,
+        art,
+        domains: panel.domains,
+      });
+      const focus = toScreen(panel.focus.x, panel.focus.y);
+      const x0 = (i % cols) * cw;
+      const y0 = Math.floor(i / cols) * ch;
+      scene.scale.set(zoom);
+      scene.position.set(x0 + cw / 2 - focus.x * zoom, y0 + ch / 2 - focus.y * zoom);
+      const mask = new Graphics().rect(x0, y0, cw - 2, ch - 2).fill(0xffffff);
+      scene.mask = mask;
+      const label = new Text({ text: panel.label, style: { fill: 0xffffff, fontSize: 14, stroke: { color: 0x000000, width: 3 } } });
+      label.position.set(x0 + 6, y0 + 4);
+      app.stage.addChild(mask, scene, label);
+    });
+  }
+  draw();
+  Object.assign(window, { style, redraw: draw });
+}
+
 const host = document.getElementById("map");
-if (host && params.get("scene") === "gates") void gateScene(host);
+if (host && params.get("scene") === "estates") void estateScene(host);
+else if (host && params.get("scene") === "gates") void gateScene(host);
 else if (host && params.get("scene") === "levels") void levelScene(host);
 else if (host) {
   const map = new MapView(host);

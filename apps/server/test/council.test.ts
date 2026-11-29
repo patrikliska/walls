@@ -127,17 +127,38 @@ describe("carrying out", () => {
   });
 
   it("fails a passed proposal the treasury cannot pay and spends nothing", async () => {
-    await fillTreasury({ stone: 10 });
-    const id = await propose(a, { type: "upgrade_fortification", target: "north" });
+    await fillTreasury({ wood: 10 });
+    const id = await propose(a, { type: "upgrade_fortification", target: "walls" });
     for (const p of [a, b, c]) await vote(p, id, "yes");
 
     expect((await council(a)).recent[0]).toMatchObject({ status: "failed", failure: "treasury_short" });
-    expect((await treasury(a)).resources.stone).toBeCloseTo(10);
-    expect((await city(a)).fortifications.gates.north).toBe(BALANCE.fortifications.startLevel);
+    expect((await treasury(a)).resources.wood).toBeCloseTo(10);
+    expect((await city(a)).fortifications.walls).toBe(BALANCE.fortifications.startLevel);
+  });
+
+  it("starts without walls: a palisade brings its wooden gates, and gates rise on their own only after it", async () => {
+    const view = await city(a);
+    expect(view.fortifications.walls).toBe(0);
+    expect(Object.values(view.fortifications.gates)).toEqual([0, 0, 0, 0]);
+    const early = await a.request("POST", "/api/council/proposals", { type: "upgrade_fortification", target: "north" });
+    expect(early.json()).toEqual({ error: "no_walls" });
+
+    await fillTreasury({ wood: 5000 });
+    const id = await propose(a, { type: "upgrade_fortification", target: "walls" });
+    for (const p of [a, b, c]) await vote(p, id, "yes");
+    expect((await treasury(a)).resources.wood).toBeCloseTo(5000 - (BALANCE.fortifications.palisade.cost.wood ?? 0));
+    game.clock.advance(BALANCE.fortifications.palisade.buildTimeMs);
+    const after = await city(a);
+    expect(after.fortifications.walls).toBe(1);
+    expect(Object.values(after.fortifications.gates)).toEqual([1, 1, 1, 1]);
   });
 
   it("raises a gate after the work is done", async () => {
     await fillTreasury({ wood: 5000, stone: 5000, iron: 500 });
+    await game.db
+      .update(cities)
+      .set({ wallsLevel: 1, gateLevels: { north: 1, east: 1, south: 1, west: 1 } })
+      .where(eq(cities.id, game.cityId));
     const id = await propose(b, { type: "upgrade_fortification", target: "east" });
     for (const p of [a, b, c]) await vote(p, id, "yes");
     expect((await city(a)).fortifications.work).toMatchObject({ target: "east" });
@@ -149,7 +170,7 @@ describe("carrying out", () => {
 
     game.clock.advance(BALANCE.fortifications.gate.buildTimeMs);
     const after = await city(a);
-    expect(after.fortifications.gates.east).toBe(BALANCE.fortifications.startLevel + 1);
+    expect(after.fortifications.gates.east).toBe(2);
     expect(after.fortifications.work).toBeNull();
   });
 

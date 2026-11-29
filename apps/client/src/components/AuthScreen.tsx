@@ -89,7 +89,7 @@ export function JoinScreen({ session }: { session: Session }) {
     api.worldCities().then(
       (list) => {
         setCities(list);
-        setCityId((current) => current || (list.find((c) => c.houseCount < c.maxHouses)?.id ?? ""));
+        setCityId((current) => current || (list.find((c) => c.houseCount < c.maxHouses && !c.camp)?.id ?? ""));
       },
       () => setCities([]),
     );
@@ -140,7 +140,7 @@ export function JoinScreen({ session }: { session: Session }) {
               >
                 {cities.map((c) => (
                   <option key={c.id} value={c.id} disabled={c.houseCount >= c.maxHouses}>
-                    {t("join.cityOption", { city: c.name, count: c.houseCount, max: c.maxHouses })}
+                    {t(c.camp ? "join.campOption" : "join.cityOption", { city: c.name, count: c.houseCount, max: c.maxHouses })}
                   </option>
                 ))}
               </select>

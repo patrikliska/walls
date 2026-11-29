@@ -143,12 +143,15 @@ export function TargetCity({ target, war }: { target: WarCityView; war: WarView 
   const [sent, setSent] = useState(false);
   const isVassal = target.overlordCityId === war.cityId;
   const isOverlord = war.overlord?.id === target.id;
+  // Settlements of too few houses stay out of the war (M8): nobody attacks them and they lead no campaigns.
+  const canAttack = !isVassal && !target.outOfWar && !war.outOfWar;
   return (
     <li className="flex flex-col gap-2 rounded-md border border-border p-3">
       <p className="font-medium">
         {target.name}
         {isVassal && <span className="text-text-muted"> · {t("war.myVassal")}</span>}
         {isOverlord && <span className="text-danger"> · {t("war.myOverlord")}</span>}
+        {target.outOfWar && <span className="text-text-muted"> · {t("war.targetOutOfWar")}</span>}
       </p>
       <p className="text-sm text-text-muted">
         {t("war.distance", { distance: Math.round(target.distance), time: formatDuration(target.marchMs), count: target.houseCount })}
@@ -158,7 +161,7 @@ export function TargetCity({ target, war }: { target: WarCityView; war: WarView 
           {t("war.proposed")}
         </p>
       ) : (
-        !isVassal && (
+        canAttack && (
           <div className="grid grid-cols-2 gap-2">
             <label className="flex flex-col gap-1">
               <span className="sr-only">{t("war.gate")}</span>
@@ -218,6 +221,24 @@ export function WarPanel({ house }: { house: HouseView }) {
   return (
     <>
       <RetinueCard house={house} />
+      {war.grudges.length > 0 && (
+        <Card className="border-danger/40">
+          <h2 className="text-lg font-semibold text-danger">{t("war.grudge")}</h2>
+          <ul className="text-sm">
+            {war.grudges.map((g) => (
+              <li key={g.city.id} className="font-medium">
+                {t("war.grudgeLine", { city: g.city.name })}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-text-muted">{t("war.grudgeText", { percent: Math.round(war.grudgeBonus * 100) })}</p>
+        </Card>
+      )}
+      {war.outOfWar && (
+        <Card>
+          <p className="text-sm text-text-muted">{t("war.outOfWar", { count: war.minHouses })}</p>
+        </Card>
+      )}
       {(war.overlord || war.vassals.length > 0) && (
         <Card className="border-shared/40">
           {war.overlord && (

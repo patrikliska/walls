@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   BALANCE,
-  canGrow,
   canWage,
   cityInfluence,
   exileStores,
   exileTally,
   grudgeMorale,
-  isCamp,
   mapDistance,
   nearestFreeSite,
   simulateSiege,
@@ -77,16 +75,9 @@ describe("exileTally", () => {
 });
 
 describe("camps", () => {
-  it("are cities whose walls are still at the camp level", () => {
-    expect(isCamp(BALANCE.camp.wallsLevel)).toBe(true);
-    expect(isCamp(BALANCE.fortifications.startLevel)).toBe(false);
-    expect(canWage(BALANCE.camp.wallsLevel)).toBe(false);
-    expect(canWage(1)).toBe(true);
-  });
-
-  it("can grow once enough houses have joined", () => {
-    expect(canGrow(BALANCE.camp.housesToGrow - 1)).toBe(false);
-    expect(canGrow(BALANCE.camp.housesToGrow)).toBe(true);
+  it("stay out of the war, like any settlement, until enough houses live there", () => {
+    expect(canWage(BALANCE.war.minHouses - 1)).toBe(false);
+    expect(canWage(BALANCE.war.minHouses)).toBe(true);
   });
 
   it("stand on the free site nearest the city the exiles left", () => {

@@ -74,17 +74,33 @@ test("two houses trade on the market and the seller sees it live", async ({ brow
   await expect(seller.getByLabel("Rod Prodejců").getByText(/^160$/)).toBeVisible();
 });
 
-test("offers a campaign against the neighbouring city, which is protected in the first days", async ({ page }, testInfo) => {
+test("lists the neighbouring city, out of the war while too few houses live there", async ({ page }, testInfo) => {
   // The war tab loads the region and the neighbour's defense; slow on CI runners.
   test.slow();
   await signUp(page, testInfo.project.name, "Rod Válečníků");
   await page.getByRole("tab", { name: t("tab.war") }).click();
   await expect(page.getByText(t("war.retinue"), { exact: true })).toBeVisible();
-  // The world starts with two cities, so there is a neighbour to march on, but not yet.
-  const target = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: t("war.propose") }) }).first();
-  await target.getByLabel(t("war.gate")).selectOption("east");
-  await target.getByRole("button", { name: t("war.propose") }).click();
-  await expect(page.getByRole("alert")).toContainText(t("error.target_protected"));
+  // The world starts with two cities, so there is a neighbour, but nobody lives there yet (M8: settlements of too
+  // few houses stay out of the war).
+  await expect(page.getByText(t("war.cities"))).toBeVisible();
+  await expect(page.getByText(t("war.targetOutOfWar")).first()).toBeVisible();
+});
+
+test("asks the city for a loan, pledging a plot, and withdraws the request", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "one loan run is enough");
+  // The loans tab loads the house's plots and the city's requests; slow on CI runners.
+  test.slow();
+  await signUp(page, testInfo.project.name, "Rod Dlužníků");
+  await page.getByRole("tab", { name: t("tab.loans") }).click();
+  await page.getByLabel(t("loan.amount")).fill("50");
+  await page.getByLabel(t("loan.repay")).fill("60");
+  await page.getByLabel(t("loan.days")).fill("2");
+  await page.getByRole("checkbox").first().check();
+  await page.getByRole("button", { name: t("loan.ask") }).click();
+  await expect(page.getByText(t("loan.asked"))).toBeVisible();
+  await expect(page.getByText(t("loan.myRequest"))).toBeVisible();
+  await page.getByRole("button", { name: t("loan.withdraw") }).click();
+  await expect(page.getByText(t("loan.myRequest"))).toHaveCount(0);
 });
 
 test("founds a new city on the regional map and sees it in the region", async ({ page }, testInfo) => {

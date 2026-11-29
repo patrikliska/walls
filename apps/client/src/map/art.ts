@@ -9,8 +9,11 @@ import { DECOR_KINDS, type DecorKind } from "./scenery.ts";
 export const GROUND_KINDS = ["grass", "lawn", "street", "road", "square", "moat", "bridge"] as const;
 export type GroundKind = (typeof GROUND_KINDS)[number];
 
-/** Walls, gates and towers have this many levels. */
-const LEVELS = [1, 2, 3, 4, 5] as const;
+/**
+ * The art of each fortification level (M8): level 1 is the wooden palisade, levels 2 to 5 stone, drawn with the
+ * stone art of the same number (the plainest stone, art level 1, is no longer used).
+ */
+const LEVEL_ART = ["palisade", "2", "3", "4", "5"] as const;
 
 /** Roof colors of the building sprites: own red, other houses brown or grey, shared blue with a gold ridge. */
 export type RoofVariant = "own" | "brown" | "grey" | "shared";
@@ -101,9 +104,9 @@ async function load(name: string, repeat?: "mirror-repeat" | "repeat"): Promise<
 export async function loadMapArt(onBuildingLoad: () => void): Promise<MapArt> {
   const [ground, walls, gates, towers, decor] = await Promise.all([
     Promise.all(GROUND_KINDS.map(async (kind) => [kind, await load(`ground-${kind}`, "mirror-repeat")] as const)),
-    Promise.all(LEVELS.map((level) => load(`wall-${level}`, "repeat"))),
-    Promise.all(LEVELS.map(async (level) => withFeet(await load(`gate-${level}`)))),
-    Promise.all(LEVELS.map((level) => load(`tower-${level}`))),
+    Promise.all(LEVEL_ART.map((level) => load(`wall-${level}`, "repeat"))),
+    Promise.all(LEVEL_ART.map(async (level) => withFeet(await load(`gate-${level}`)))),
+    Promise.all(LEVEL_ART.map((level) => load(`tower-${level}`))),
     Promise.all(DECOR_KINDS.map(async (kind) => [kind, await load(`decor-${kind}`)] as const)),
   ]);
   return {

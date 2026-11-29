@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
-  BALANCE,
   RESOURCE_IDS,
   cancelOrder,
-  isCamp,
   completeConstruction,
   computeFlows,
   emptyResources,
@@ -213,9 +211,7 @@ export class GameService {
       npcs: npcRows.map((n) => ({ id: n.id, name: n.name, district: n.district as DistrictIndex })),
       fortifications: { walls: city.wallsLevel, gates: city.gateLevels, work: city.fortificationWork ?? null },
       overlord: overlordRows[0] ?? null,
-      camp: isCamp(city.wallsLevel)
-        ? { from: await this.cityName(city.campOfCityId), housesToGrow: BALANCE.camp.housesToGrow }
-        : null,
+      camp: city.campOfCityId ? { from: await this.cityName(city.campOfCityId) } : null,
     };
   }
 

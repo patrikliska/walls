@@ -8,7 +8,6 @@ import {
   cancelOrder,
   exileStores,
   grudgeMorale,
-  isCamp,
   nearestFreeSite,
   settle,
   validateExile,
@@ -99,13 +98,9 @@ async function campName(db: DbOrTx, worldId: string, houseName: string): Promise
   }
 }
 
-/** The camp of earlier exiles from `fromCityId` that is still a camp with room, if any. */
+/** The camp of earlier exiles from `fromCityId` that still has room, if any. */
 async function openCamp(db: DbOrTx, fromCityId: string): Promise<CityRow | null> {
-  const rows = await db
-    .select()
-    .from(cities)
-    .where(and(eq(cities.campOfCityId, fromCityId), eq(cities.wallsLevel, BALANCE.camp.wallsLevel)))
-    .orderBy(asc(cities.createdAt));
+  const rows = await db.select().from(cities).where(eq(cities.campOfCityId, fromCityId)).orderBy(asc(cities.createdAt));
   for (const row of rows) {
     const residents = await db.select({ id: houses.id }).from(houses).where(eq(houses.cityId, row.id));
     if (residents.length < BALANCE.city.maxHouses) return row;
@@ -295,9 +290,4 @@ export async function grudgesOf(db: DbOrTx, houseId: string): Promise<GrudgeView
     .where(and(eq(grudges.houseId, houseId), isNull(grudges.avengedAt)))
     .orderBy(asc(grudges.since));
   return rows.map((r) => ({ city: { id: r.cityId, name: r.name }, since: r.since.getTime() }));
-}
-
-/** Whether a city is a camp that cannot wage war. */
-export function campAtPeace(city: CityRow): boolean {
-  return isCamp(city.wallsLevel);
 }

@@ -4,6 +4,7 @@ import { AuthScreen, JoinScreen } from "./components/AuthScreen.tsx";
 import { CityMap } from "./components/CityMap.tsx";
 import { CityPanel } from "./components/CityPanel.tsx";
 import { CouncilCard } from "./components/CouncilCard.tsx";
+import { DebtsPanel } from "./components/DebtsPanel.tsx";
 import { DefenseStrip } from "./components/DefenseStrip.tsx";
 import { DistrictPanel } from "./components/DistrictPanel.tsx";
 import { InfluencePanel } from "./components/InfluencePanel.tsx";
@@ -52,10 +53,11 @@ export function App() {
   }
   if (me === null) return <AuthScreen session={session} />;
   if (me.house === null) return <JoinScreen session={session} />;
-  return <Game key={me.house.id} onLogout={() => void session.logout()} />;
+  // Keyed by the city too: an exiled house starts afresh in its camp.
+  return <Game key={`${me.house.id}:${me.house.cityId}`} onLogout={() => void session.logout()} />;
 }
 
-const TABS: PanelTab[] = ["district", "market", "influence", "city", "war"];
+const TABS: PanelTab[] = ["district", "market", "loans", "influence", "city", "war"];
 const VIEWS: MainView[] = ["city", "region"];
 
 function Game({ onLogout }: { onLogout: () => void }) {
@@ -151,14 +153,14 @@ function Game({ onLogout }: { onLogout: () => void }) {
         <aside className="flex w-full flex-col gap-4 lg:w-96 lg:overflow-y-auto">
           <SiegeCard house={house} />
           <ActionError />
-          <div role="tablist" className="grid grid-cols-5 gap-1 rounded-lg border border-border bg-card p-1">
+          <div role="tablist" className="grid grid-cols-6 gap-1 rounded-lg border border-border bg-card p-1">
             {TABS.map((id) => (
               <button
                 key={id}
                 type="button"
                 role="tab"
                 aria-selected={tab === id}
-                className={`min-h-control rounded-md font-medium ${tab === id ? "bg-text text-card" : "text-text-muted hover:text-text"}`}
+                className={`min-h-control rounded-md px-0.5 text-sm font-medium sm:text-base ${tab === id ? "bg-text text-card" : "text-text-muted hover:text-text"}`}
                 onClick={() => setTab(id)}
               >
                 {t(`tab.${id}`)}
@@ -167,6 +169,7 @@ function Game({ onLogout }: { onLogout: () => void }) {
           </div>
           {tab === "district" && <DistrictPanel house={house} />}
           {tab === "market" && <MarketPanel house={house} />}
+          {tab === "loans" && <DebtsPanel house={house} />}
           {tab === "influence" && <InfluencePanel />}
           {tab === "city" && <CityPanel city={city} house={house} />}
           {tab === "war" && <WarPanel house={house} />}

@@ -5,7 +5,7 @@ import {
   credit,
   dismiss,
   generateCityLayout,
-  isCamp,
+  canWage,
   isProtected,
   mapDistance,
   marchDuration,
@@ -123,6 +123,11 @@ export async function isUnderSiege(db: DbOrTx, cityId: string): Promise<boolean>
   return !!row;
 }
 
+async function houseCount(db: DbOrTx, cityId: string): Promise<number> {
+  const rows = await db.select({ id: houses.id }).from(houses).where(eq(houses.cityId, cityId));
+  return rows.length;
+}
+
 async function contributionsOf(db: DbOrTx, campaignId: string) {
   return db
     .select()
@@ -140,11 +145,11 @@ export async function validateCampaign(
   now: number,
 ): Promise<CouncilError | "not_found" | null> {
   if (action.targetCityId === city.id) return "same_city";
-  // Camps of exiles stay out of the war until they grow into cities (M8).
-  if (isCamp(city.wallsLevel)) return "camp_cannot_campaign";
+  // Settlements of too few houses stay out of the war (M8).
+  if (!canWage(await houseCount(tx, city.id))) return "too_few_houses";
   const [target] = await tx.select().from(cities).where(eq(cities.id, action.targetCityId));
   if (!target || target.worldId !== city.worldId) return "not_found";
-  if (isCamp(target.wallsLevel)) return "target_is_camp";
+  if (!canWage(await houseCount(tx, target.id))) return "target_too_small";
   if (target.overlordCityId === city.id) return "target_is_vassal";
   if (await areAllies(tx, city.id, target.id)) return "target_is_ally";
   if (isProtected(target.foundedAt?.getTime() ?? null, now, await lastSiegeAt(tx, target.id))) return "target_protected";
@@ -630,6 +635,8 @@ export class WarService {
 
     return {
       cityId,
+      outOfWar: !canWage(counts.filter((h) => h.cityId === cityId).length),
+      minHouses: BALANCE.war.minHouses,
       cities: worldCities
         .filter((c) => c.id !== cityId)
         .map((c) => {
@@ -641,6 +648,7 @@ export class WarService {
             distance,
             marchMs: marchDuration(distance),
             overlordCityId: c.overlordCityId,
+            outOfWar: !canWage(counts.filter((h) => h.cityId === c.id).length),
           };
         })
         .toSorted((a, b) => a.distance - b.distance || a.name.localeCompare(b.name)),

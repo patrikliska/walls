@@ -53,7 +53,8 @@ function OpenProposal({ proposal, city, now }: { proposal: ProposalView; city: C
   );
 }
 
-type FormType = "set_tax" | "upgrade_fortification" | "upgrade_shared" | "grant_resources";
+type FormType = "set_tax" | "upgrade_fortification" | "upgrade_shared" | "grant_resources" | "exile";
+const FORM_TYPES: readonly FormType[] = ["set_tax", "upgrade_fortification", "upgrade_shared", "grant_resources", "exile"];
 
 function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseView; onDone: () => void }) {
   const { propose, pending } = useActions();
@@ -63,6 +64,8 @@ function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseVie
   const sharedBuildings = city.buildings.filter((b) => b.ownerHouseId === null && !b.npcHouseId && b.status === "active");
   const [buildingId, setBuildingId] = useState(sharedBuildings[0]?.id ?? "");
   const [houseId, setHouseId] = useState(house.id);
+  const others = city.houses.filter((h) => h.id !== house.id);
+  const [exiledId, setExiledId] = useState(others[0]?.id ?? "");
   const [resource, setResource] = useState<ResourceId>("grain");
   const [amount, setAmount] = useState("10");
 
@@ -76,6 +79,8 @@ function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseVie
         return buildingId ? { type, buildingId } : null;
       case "grant_resources":
         return { type, houseId, resources: { [resource]: Number(amount) } };
+      case "exile":
+        return exiledId ? { type, houseId: exiledId } : null;
     }
   };
 
@@ -91,8 +96,12 @@ function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseVie
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">{t("council.type")}</span>
         <select className={select} value={type} onChange={(e) => setType(e.target.value as FormType)}>
-          {(["set_tax", "upgrade_fortification", "upgrade_shared", "grant_resources"] as const).map((x) => (
-            <option key={x} value={x} disabled={x === "upgrade_shared" && sharedBuildings.length === 0}>
+          {FORM_TYPES.map((x) => (
+            <option
+              key={x}
+              value={x}
+              disabled={(x === "upgrade_shared" && sharedBuildings.length === 0) || (x === "exile" && others.length === 0)}
+            >
               {t(`council.type.${x}`)}
             </option>
           ))}
@@ -168,6 +177,21 @@ function ProposalForm({ city, house, onDone }: { city: CityView; house: HouseVie
               onChange={(e) => setAmount(e.target.value)}
             />
           </div>
+        </>
+      )}
+      {type === "exile" && (
+        <>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">{t("council.house")}</span>
+            <select className={select} value={exiledId} onChange={(e) => setExiledId(e.target.value)}>
+              {others.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="text-xs text-text-muted">{t("council.exileHint")}</p>
         </>
       )}
       <p className="text-xs text-text-muted">{t("council.plotHint")}</p>

@@ -3,6 +3,7 @@ import type { BuildingView, CityView } from "@hradby/shared";
 import { Container, Graphics, Matrix, Polygon, Sprite, Texture } from "pixi.js";
 import { colors } from "../theme.ts";
 import { NO_ART, forLevel, type GroundKind, type MapArt, type RoofVariant } from "./art.ts";
+import { cityEstates, drawDomains, drawEstateBanners, drawEstateGround } from "./drawEstates.ts";
 import { contactShadow, decorSprite, softPatch, type Scenery } from "./drawScenery.ts";
 import { hash, moatClearance, plotDecor, squareDecor, yardDecor, type Clearance } from "./scenery.ts";
 import {
@@ -31,6 +32,8 @@ import {
   GROUND_TINT,
   MOAT,
   MOAT_CLEARANCE,
+  MOAT_FROM,
+  PALISADE_TILE,
   GATE_HEIGHT,
   GATE_SPRITE,
   GROUND_TEXTURE_CELLS,
@@ -67,6 +70,8 @@ export interface DrawOptions {
   art?: MapArt;
   /** The land around the city, drawn once by the map view and kept between redraws. */
   scenery?: Scenery | null;
+  /** Colour the map by domains: who owns which plot (M8). */
+  domains?: boolean;
 }
 
 function matrix(t: Affine): Matrix {
@@ -251,13 +256,15 @@ function drawWallRun(objects: Container, texture: Texture, run: WallRun, level: 
   const { height, growth, stretch, pad, front } = WALL_TILE;
   const at = (along: number) =>
     run.alongX ? toScreen(along, run.line + 0.5 + front) : toScreen(run.line + 0.5 + front, along);
+  // Level 1 is the palisade (M8), with its own, lower tile.
+  const palisade = level <= 1;
   const t = wallTexture(
     run.alongX,
     at(run.from),
     texture.height,
     texture.height - pad,
-    height * (1 + growth * (level - 1)),
-    stretch,
+    palisade ? PALISADE_TILE.height : height * (1 + growth * (level - 1)),
+    palisade ? PALISADE_TILE.stretch : stretch,
   );
   const fill = { texture, matrix: matrix(t), textureSpace: "global" as const };
   const perCell = wallTileCell(t);
@@ -611,6 +618,7 @@ export function drawCity({
   isDragging,
   art = NO_ART,
   scenery = null,
+  domains = false,
 }: DrawOptions): Container {
   const { layout } = city;
   const scene = new Container();
@@ -628,8 +636,15 @@ export function drawCity({
   if (scenery) scene.addChild(scenery.back);
   scene.addChild(objects);
   if (scenery) scene.addChild(scenery.front);
+  // Over everything, like a political map: the city coloured by domains, with the houses' names.
+  const domainLayer = new Graphics();
+  domainLayer.eventMode = "none";
+  const labels = new Container();
+  scene.addChild(domainLayer, labels);
 
   const fort = city.fortifications;
+  // A camp of exiles (M8) has no walls, gates or moat yet.
+  const walled = fort.walls >= 1;
   const wallHeight = WALL_HEIGHT * (1 + FORTIFICATION_GROWTH * (fort.walls - 1));
   const wallArt = forLevel(art.walls, fort.walls);
   const gateSideOf = new Map(
@@ -647,7 +662,7 @@ export function drawCity({
   const textured = Object.keys(art.ground).length > 0;
   if (textured) {
     drawGroundArt(ground, layout, art);
-    drawMoat(ground, layout, art);
+    if (fort.walls >= MOAT_FROM) drawMoat(ground, layout, art);
     drawSquare(objects, shadows, layout, art);
   } else drawGroundPlaceholder(ground, layout);
 
@@ -670,7 +685,7 @@ export function drawCity({
 
   // Gates and corner towers as sprites, where the art exists.
   const gateSprites = new Set<GateSide>();
-  for (const gate of layout.gates) {
+  for (const gate of walled ? layout.gates : []) {
     const gateArt = forLevel(art.gates, fort.gates[gate.side]);
     if (!gateArt) continue;
     // The image's measured tower feet go exactly on their grid points: size, position and the mirroring for
@@ -688,7 +703,7 @@ export function drawCity({
   }
   const tower = forLevel(art.towers, fort.walls);
   const corner = (x: number, y: number) => (x === wallNear || x === wallFar) && (y === wallNear || y === wallFar);
-  if (tower) {
+  if (tower && walled) {
     const width = TOWER_SPRITE.width * (1 + TOWER_GROWTH * (fort.walls - 1));
     for (const [x, y] of [
       [wallNear, wallNear],
@@ -704,10 +719,10 @@ export function drawCity({
     }
   }
 
-  if (wallArt) for (const run of wallRuns(layout, gateSprites.size > 0)) drawWallRun(objects, wallArt, run, fort.walls);
+  if (wallArt && walled) for (const run of wallRuns(layout, gateSprites.size > 0)) drawWallRun(objects, wallArt, run, fort.walls);
 
   // Placeholders for whatever has no art: a ring of stone blocks with gate blocks.
-  for (let y = wallNear; y <= wallFar; y++) {
+  for (let y = wallNear; y <= (walled ? wallFar : wallNear - 1); y++) {
     for (let x = wallNear; x <= wallFar; x++) {
       const onRing = x === wallNear || x === wallFar || y === wallNear || y === wallFar;
       if (!onRing) continue;
@@ -732,6 +747,15 @@ export function drawCity({
     }
   }
 
+  // Estates (M8): neighbouring plots of one owner share a yard and a banner with the owner's arms.
+  const estates = cityEstates(city);
+  const inEstate = new Set(estates.flatMap((e) => e.cells.map((c) => c.plotId)));
+  const estateGround = new Graphics();
+  drawEstateGround(estateGround, estates);
+  yards.addChild(estateGround);
+  drawEstateBanners(objects, estates, houseId);
+  if (domains) drawDomains(domainLayer, labels, city, houseId);
+
   // Plots with their buildings; each one is clickable over its whole silhouette.
   const houseIndex = new Map(city.houses.map((h, i) => [h.id, i]));
   const buildingOnPlot = new Map(city.buildings.map((b) => [b.plotId, b]));
@@ -739,19 +763,20 @@ export function drawCity({
     const holder = new Container();
     holder.zIndex = depth(plot.x, plot.y) + 0.5;
     const building = buildingOnPlot.get(plot.id);
-    const clear = textured
-      ? moatClearance(plot.x, plot.y, layout.inner, MOAT_CLEARANCE.push, MOAT_CLEARANCE.scale)
-      : { dx: 0, dy: 0, scale: 1 };
+    const clear =
+      textured && fort.walls >= MOAT_FROM
+        ? moatClearance(plot.x, plot.y, layout.inner, MOAT_CLEARANCE.push, MOAT_CLEARANCE.scale)
+        : { dx: 0, dy: 0, scale: 1 };
     const middle = toScreen(plot.x + 0.5 + clear.dx, plot.y + 0.5 + clear.dy);
     let height = 0;
     if (building) {
       const roof = roofVariant(building, houseId, houseIndex);
       const sprite = buildingSprite(art, building, roof, plot.x, plot.y, clear);
       if (sprite && building.type !== "field") {
-        // A yard of trodden earth, so the building stands on its own ground rather than on the meadow; a small
-        // building has a bush or flowers in its yard.
+        // A yard of trodden earth, so the building stands on its own ground rather than on the meadow (an estate
+        // has one yard for all its plots); a small building has a bush or flowers in its yard.
         const w = BUILDING_YARD.size * METRICS.tileW * 1.25 * clear.scale;
-        yards.addChild(softPatch(middle.x, middle.y, w, w / 2, BUILDING_YARD.color, BUILDING_YARD.alpha));
+        if (!inEstate.has(plot.id)) yards.addChild(softPatch(middle.x, middle.y, w, w / 2, BUILDING_YARD.color, BUILDING_YARD.alpha));
         if (building.level <= BUILDING_YARD.gardenUpTo) {
           for (const decor of yardDecor(plot.x, plot.y, buildingCells(building), BUILDING_SPRITE.back)) {
             const moved = { ...decor, x: decor.x + clear.dx, y: decor.y + clear.dy, scale: decor.scale * clear.scale };

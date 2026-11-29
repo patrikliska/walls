@@ -105,10 +105,7 @@ export const cities = pgTable(
   /** The city this one is a vassal of. */
   overlordCityId: uuid("overlord_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   vassalSince: timestamp("vassal_since", { withTimezone: true }),
-  /**
-   * Set for a city set up as a camp by exiles (M8): the city they were driven from. It is a camp while its walls
-   * are at the camp level (see isCamp); grown, it stays without NPC houses.
-   */
+  /** Set for a camp set up by exiles (M8): the city they were driven from. Camps have no NPC houses. */
   campOfCityId: uuid("camp_of_city_id").references((): AnyPgColumn => cities.id, { onDelete: "set null" }),
   ...timestamps,
   },

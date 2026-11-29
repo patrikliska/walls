@@ -1,9 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   BALANCE,
-  GATE_SIDES,
   firstFreeSite,
-  isCamp,
   generateCityLayout,
   pickStartingPlots,
   startingHouseState,
@@ -11,7 +9,6 @@ import {
   validateSite,
   type DistrictIndex,
   type FoundingError,
-  type GateSide,
   type ResourceId,
 } from "@hradby/rules";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
@@ -88,14 +85,8 @@ export async function createCity(
 ): Promise<string> {
   const site = options.site ?? firstFreeSite(await takenSites(db, worldId));
   if (site === null) throw new Error(`World ${worldId} has no free site`);
-  // A camp of exiles (M8) has no walls and no gates yet.
-  const camp = options.campOf
-    ? {
-        campOfCityId: options.campOf,
-        wallsLevel: BALANCE.camp.wallsLevel,
-        gateLevels: Object.fromEntries(GATE_SIDES.map((g) => [g, BALANCE.camp.wallsLevel])) as Record<GateSide, number>,
-      }
-    : {};
+  // A camp of exiles (M8) starts like any city, without walls or gates; it only remembers where they came from.
+  const camp = options.campOf ? { campOfCityId: options.campOf } : {};
   const [city] = await db
     .insert(cities)
     .values({ worldId, name, site, foundedAt: options.foundedAt === undefined ? null : new Date(options.foundedAt), ...camp })
@@ -263,7 +254,7 @@ export async function listCities(db: DbOrTx, worldId: string) {
       site: cities.site,
       // Spelled out: inside a subquery drizzle leaves column names unqualified, which would compare houses.id.
       houseCount: sql<number>`(select count(*)::int from "houses" where "houses"."city_id" = "cities"."id")`,
-      wallsLevel: cities.wallsLevel,
+      campOf: cities.campOfCityId,
     })
     .from(cities)
     .where(eq(cities.worldId, worldId))
@@ -314,7 +305,7 @@ export async function joinWorld(
       if (chosen.houseCount >= BALANCE.city.maxHouses) return { ok: false as const, error: "city_full" as const };
     }
     // Nobody lands in a camp of exiles (M8) without choosing it.
-    let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses && !isCamp(c.wallsLevel))?.id;
+    let cityId = chosenCityId ?? cityRows.find((c) => c.houseCount < BALANCE.city.maxHouses && c.campOf === null)?.id;
     if (!cityId) {
       if (firstFreeSite(new Set(cityRows.map((c) => c.site))) === null) return { ok: false as const, error: "world_full" as const };
       const name = CITY_NAMES[cityRows.length % CITY_NAMES.length] ?? "Město";

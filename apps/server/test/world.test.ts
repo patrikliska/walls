@@ -16,6 +16,9 @@ beforeEach(async () => {
   otherCityId = await createCity(game.db, game.worldId, "Lipník");
   a = await game.player("Rod Áčko");
   b = await game.player("Rod Béčko", otherCityId);
+  // Settlements of fewer houses stay out of the war (M8).
+  await game.fill(game.cityId, BALANCE.war.minHouses - 1);
+  await game.fill(otherCityId, BALANCE.war.minHouses - 1);
 });
 
 afterEach(async () => {
@@ -40,6 +43,7 @@ async function account(name: string) {
 async function pass(p: TestPlayer, action: Record<string, unknown>) {
   const response = await p.request("POST", "/api/council/proposals", action);
   expect(response.statusCode, response.body).toBe(200);
+  await game.fillersVote(p.house.cityId, response.json().id);
   const vote = await p.request("POST", `/api/council/proposals/${response.json().id}/vote`, { choice: "yes" });
   expect(vote.json()).toEqual({ resolved: true });
 }
@@ -50,8 +54,8 @@ describe("regional map", () => {
     expect(region.sites).toHaveLength(BALANCE.world.sites);
     expect(region.myCityId).toBe(game.cityId);
     expect(region.cities.map((c) => [c.name, c.site, c.houseCount])).toEqual([
-      ["Testov", 0, 1],
-      ["Lipník", 1, 1],
+      ["Testov", 0, BALANCE.war.minHouses],
+      ["Lipník", 1, BALANCE.war.minHouses],
     ]);
     expect(region.cities[1]).toMatchObject({ x: BALANCE.world.citySpacing, y: 0, protectedUntil: null });
 
@@ -87,6 +91,9 @@ describe("founding", () => {
     const listed = (await get<RegionView>(a, "/api/world/region")).cities.find((c) => c.name === "Kutná Hora");
     expect(listed).toMatchObject({ site: 5, protectedUntil: game.clock.now() + BALANCE.world.foundingProtectionMs });
     const attack = { type: "campaign", targetCityId: me.house?.cityId, gate: "west" };
+    // A lone founder stays out of the war (M8); with enough houses the founding protection still holds.
+    expect((await a.request("POST", "/api/council/proposals", attack)).json()).toEqual({ error: "target_too_small" });
+    await game.fill(me.house?.cityId ?? "", BALANCE.war.minHouses - 1);
     expect((await a.request("POST", "/api/council/proposals", attack)).json()).toEqual({ error: "target_protected" });
     game.clock.advance(BALANCE.world.foundingProtectionMs);
     expect((await a.request("POST", "/api/council/proposals", attack)).statusCode).toBe(200);
@@ -133,7 +140,9 @@ describe("season", () => {
       ["Testov", 1, 1],
       ["Lipník", 2, 0],
     ]);
-    expect(live.houses.map((h) => h.id)).toEqual([a.house.id]);
+    // A leads its city; the houses without players that fill it up produced nothing.
+    expect(live.houses[0]?.id).toBe(a.house.id);
+    expect(live.houses).toHaveLength(BALANCE.war.minHouses);
     expect(live.previous).toBeNull();
 
     // Let the season end in an hour.

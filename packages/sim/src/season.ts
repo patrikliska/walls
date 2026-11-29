@@ -13,9 +13,9 @@ import {
   availableWorkers,
   exileTally,
   grudgeMorale,
-  canGrow,
   exileStores,
-  isCamp,
+  canWage,
+  gatesWithWalls,
   loanDueAt,
   nearestFreeSite,
   paySilver,
@@ -310,7 +310,7 @@ export interface SeasonResult {
     /** Exile votes held and how many failed. */
     votes: number;
     camps: number;
-    /** Camps that raised their walls, and the days after their founding they took. */
+    /** Camps that gathered enough houses to take part in the war, and the days after their founding it took. */
     grown: number;
     medianGrowDays: number | null;
     /** Sieges where some men bore a grudge, and how many of those the grudge side won. */
@@ -345,13 +345,13 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
   // ---- Setup: cities on the first sites, houses spread over the districts like the server does.
   const cities: SimCity[] = [];
 
-  /** A city with every plot of the layout; a camp (M8) has no walls, no gates and no NPC houses. */
+  /** A city with every plot of the layout, without walls or gates; a camp of exiles (M8) has no NPC houses. */
   function createCity(site: number, name: string, campOf: string | null, t: number): SimCity {
     const cityId = `c${site}`;
     const plots = new Map<string, SimPlot>(
       layout.plots.map((p) => [`${cityId}:${p.x},${p.y}`, { id: `${cityId}:${p.x},${p.y}`, ...p, owner: null, shared: false }]),
     );
-    const level = campOf ? BALANCE.camp.wallsLevel : BALANCE.fortifications.startLevel;
+    const level = BALANCE.fortifications.startLevel;
     const city: SimCity = {
       id: cityId,
       name,
@@ -610,12 +610,9 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     if (city.fortWork && city.fortWork.completesAt <= t) {
       const target = city.fortWork.target;
       if (target === "walls") {
-        // A camp that raises its walls becomes a city, and its gates are built with them (M8).
-        if (isCamp(city.walls)) {
-          for (const g of GATE_SIDES) city.gates[g] = Math.max(city.gates[g], BALANCE.fortifications.startLevel);
-          metrics.growDays.push((t - (city.foundedAt ?? t)) / DAY);
-        }
         city.walls += 1;
+        // A palisade brings its wooden gates (M8).
+        city.gates = gatesWithWalls(city.gates, city.walls);
       } else city.gates[target] += 1;
       city.fortWork = null;
     }
@@ -627,13 +624,6 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
       for (const r of RESOURCE_IDS) city.treasury[r] -= cost[r];
       return true;
     };
-    // A camp puts up its walls before anything else, once enough houses have joined it.
-    if (isCamp(city.walls)) {
-      if (canGrow(city.houses.length) && pay(fortificationCost("walls", city.walls + 1))) {
-        city.fortWork = { target: "walls", completesAt: t + fortificationTime("walls", city.walls + 1) };
-      }
-      return;
-    }
     // Barracks, then a granary, then the walls and the weakest gate in turn; upgrades of shared buildings last.
     for (const type of ["barracks", "granary", "market", "town_hall"] as const) {
       if (city.shared.some((s) => s.type === type)) continue;
@@ -942,7 +932,7 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
   }
 
   function exile(city: SimCity, house: SimHouse, t: number) {
-    let camp = cities.find((c) => c.campOf === city.id && isCamp(c.walls) && c.houses.length < BALANCE.city.maxHouses);
+    let camp = cities.find((c) => c.campOf === city.id && c.houses.length < BALANCE.city.maxHouses);
     if (!camp) {
       const site = nearestFreeSite(city.site, new Set(cities.map((c) => c.site)));
       if (site === null) return;
@@ -985,6 +975,8 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     const spare = house.state.retinue - Math.floor(totalResidents(house.state) * RETINUE_SHARE);
     if (spare > 0) house.state = { ...house.state, retinue: house.state.retinue - spare };
     camp.houses.push(house);
+    // The day the camp has enough houses to take part in the war.
+    if (camp.houses.length === BALANCE.war.minHouses) metrics.growDays.push((t - (camp.foundedAt ?? t)) / DAY);
     exiled.add(house.id);
     metrics.exiles += 1;
   }
@@ -1002,15 +994,15 @@ export function simulateSeason(options: SeasonOptions): SeasonResult {
     // Like a newly founded city, every city is protected for the first days of the season.
     if (t - startAt < BALANCE.world.foundingProtectionMs) return;
     if (campaigns.some((c) => c.attacker === city.id)) return;
-    // A camp neither leads campaigns nor can be attacked until it grows into a city (M8).
-    if (isCamp(city.walls)) return;
+    // A settlement of too few houses neither leads campaigns nor can be attacked (M8).
+    if (!canWage(city.houses.length)) return;
     const army = city.houses.reduce((total, h) => total + Math.floor(h.state.retinue * PLEDGE_SHARE), 0);
     if (army < MIN_ARMY) return;
     const targets = cities
       .filter(
         (c) =>
           c.id !== city.id &&
-          !isCamp(c.walls) &&
+          canWage(c.houses.length) &&
           c.overlord !== city.id &&
           !isProtected(c.foundedAt, t, c.lastSiegeAt) &&
           !campaigns.some((x) => x.target === c.id),

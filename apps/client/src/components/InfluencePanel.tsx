@@ -7,6 +7,8 @@ import { t } from "../i18n/index.ts";
 import { houseAtom, influenceAtom } from "../state.ts";
 import { useActions } from "../useGame.ts";
 import { Button, Card, Field } from "./ui.tsx";
+import { armsOf } from "../heraldry.ts";
+import { ArmsShield } from "./Arms.tsx";
 
 const percent = (share: number) => `${(share * 100).toLocaleString("cs", { maximumFractionDigits: 1 })} %`;
 
@@ -32,7 +34,8 @@ function Standing({ view, houseId }: { view: InfluenceView; houseId: string }) {
         {view.houses.map((h) => (
           <li key={h.id} className="flex flex-col gap-1">
             <div className="flex justify-between gap-2 text-sm">
-              <span className={h.id === houseId ? "font-semibold text-own" : ""}>
+              <span className={`flex items-center gap-1.5 ${h.id === houseId ? "font-semibold text-own" : ""}`}>
+                <ArmsShield arms={armsOf(h.id, h.id === houseId ? "own" : "other")} />
                 {h.name}
                 {view.lord?.id === h.id && ` · ${t("influence.lordMark")}`}
               </span>

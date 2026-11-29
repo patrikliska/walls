@@ -2,7 +2,7 @@ import { BALANCE, withResources } from "@hradby/rules";
 import type { CityView, CouncilView, HouseView, LoansView, RegionView, WarView } from "@hradby/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cities, houses } from "../src/db/schema.ts";
+import { houses } from "../src/db/schema.ts";
 import { createCity } from "../src/game/setup.ts";
 import { createTestGame, type TestGame, type TestPlayer } from "./fixtures.ts";
 
@@ -73,8 +73,8 @@ describe("exile", () => {
     expect(after.buildings.map((x) => x.type)).toEqual(["home"]);
     const camp = await city(c);
     expect(camp.name).toBe("Tábor Vydrů");
-    expect(camp.camp).toEqual({ from: { id: game.cityId, name: "Testov" }, housesToGrow: BALANCE.camp.housesToGrow });
-    expect(camp.fortifications.walls).toBe(BALANCE.camp.wallsLevel);
+    expect(camp.camp).toEqual({ from: { id: game.cityId, name: "Testov" } });
+    expect(camp.fortifications.walls).toBe(BALANCE.fortifications.startLevel);
     expect(camp.npcs).toEqual([]);
     expect(camp.houses.map((h) => h.id)).toEqual([c.house.id]);
 
@@ -133,36 +133,18 @@ describe("exile", () => {
 });
 
 describe("camps", () => {
-  it("stay out of the war", async () => {
+  it("stay out of the war until enough houses live there, like any settlement", async () => {
+    await game.fill(game.cityId, 1);
     await exile(c);
     const campId = (await house(c)).cityId;
     const other = await createCity(game.db, game.worldId, "Jinov");
     const atCamp = await a.request("POST", "/api/council/proposals", { type: "campaign", targetCityId: campId, gate: "north" });
-    expect(atCamp.json()).toEqual({ error: "target_is_camp" });
+    expect(atCamp.json()).toEqual({ error: "target_too_small" });
     const fromCamp = await c.request("POST", "/api/council/proposals", { type: "campaign", targetCityId: other, gate: "north" });
-    expect(fromCamp.json()).toEqual({ error: "camp_cannot_campaign" });
-  });
-
-  it("raise walls only with enough houses, and grow into cities with gates", async () => {
-    await exile(c);
-    const campId = (await house(c)).cityId;
-    expect((await c.request("POST", "/api/council/proposals", { type: "upgrade_fortification", target: "north" })).json()).toEqual({
-      error: "camp_without_walls",
-    });
-    expect((await c.request("POST", "/api/council/proposals", { type: "upgrade_fortification", target: "walls" })).json()).toEqual({
-      error: "camp_too_small",
-    });
-    const joiners: TestPlayer[] = [];
-    for (let i = 0; i < BALANCE.camp.housesToGrow - 1; i++) joiners.push(await game.player(`Rod Příchozí ${i}`, campId));
-    await game.db.update(cities).set({ treasury: withResources({ wood: 5000, stone: 5000 }) }).where(eq(cities.id, campId));
-    const id = await propose(c, { type: "upgrade_fortification", target: "walls" });
-    for (const p of [c, ...joiners]) await vote(p, id, "yes");
-    game.clock.advance(BALANCE.fortifications.walls.buildTimeMs);
-    await game.catchUp();
-    const grown = await city(c);
-    expect(grown.camp).toBeNull();
-    expect(grown.fortifications.walls).toBe(1);
-    expect(Object.values(grown.fortifications.gates)).toEqual([1, 1, 1, 1]);
+    expect(fromCamp.json()).toEqual({ error: "too_few_houses" });
+    for (let i = 0; i < BALANCE.war.minHouses - 1; i++) await game.player(`Rod Příchozí ${i}`, campId);
+    const war = (await get<WarView>(a, "/api/war")).cities.find((x) => x.id === campId);
+    expect(war?.outOfWar).toBe(false);
   });
 
   it("take in new players only when they choose them", async () => {

@@ -46,6 +46,7 @@ export function RegionCityCard() {
           {t("region.close")}
         </Button>
       </div>
+      {city.camp && <p className="text-sm font-medium">{t("region.camp")}</p>}
       {overlord && <p className="text-sm text-danger">{t("region.vassalOf", { city: overlord.name })}</p>}
       {city.protectedUntil !== null && city.protectedUntil > now && (
         <p className="text-sm text-shared">{t("region.protected", { time: formatLongDuration(city.protectedUntil - now) })}</p>

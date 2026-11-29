@@ -96,8 +96,12 @@ export interface RegionCityView {
   overlordCityId: string | null;
   /** Until when a newly founded city cannot be attacked. */
   protectedUntil: Millis | null;
-  /** A camp of exiles (M8), outside the war until it grows into a city. */
+  /** A camp of exiles (M8). */
   camp: boolean;
+  /** Level of its walls: 0 none, 1 a palisade, 2 and up stone (M8). */
+  walls: number;
+  /** Too few houses to take part in the war (M8). */
+  outOfWar: boolean;
 }
 
 /** An army on the move or before a city, for the regional map. */
@@ -181,11 +185,8 @@ export interface CityView {
   fortifications: FortificationsView;
   /** The city this one is a vassal of. */
   overlord: { id: string; name: string } | null;
-  /**
-   * Set while the city is a camp of exiles (M8): the city they were driven from, and how many houses it needs
-   * before it can raise its walls.
-   */
-  camp: { from: { id: string; name: string } | null; housesToGrow: number } | null;
+  /** Set for a camp of exiles (M8): the city they were driven from. */
+  camp: { from: { id: string; name: string } | null } | null;
 }
 
 export interface FortificationsView {
@@ -412,6 +413,8 @@ export interface WarCityView {
   distance: number;
   marchMs: Millis;
   overlordCityId: string | null;
+  /** Too few houses to take part in the war (M8): it cannot be attacked. */
+  outOfWar: boolean;
 }
 
 export interface VassalView {
@@ -423,6 +426,9 @@ export interface VassalView {
 
 export interface WarView {
   cityId: string;
+  /** The viewer's city has too few houses to lead campaigns or be attacked (M8), and how many it needs. */
+  outOfWar: boolean;
+  minHouses: number;
   /** The other cities of the world. */
   cities: WarCityView[];
   overlord: VassalView | null;

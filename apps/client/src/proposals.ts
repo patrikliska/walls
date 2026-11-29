@@ -47,5 +47,7 @@ export function describeProposal(action: ProposalAction, city: CityView | null, 
     }
     case "depose_lord":
       return t("proposal.depose_lord");
+    case "exile":
+      return t("proposal.exile", { house: houseName(action.houseId) });
   }
 }

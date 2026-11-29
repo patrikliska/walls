@@ -252,9 +252,12 @@ export const BALANCE = {
     barracks: { cost: { wood: 250, stone: 200, iron: 30 }, buildTimeMs: 2 * HOUR_MS },
   } satisfies Record<SharedBuildingType, SharedBuildingDefinition>,
   fortifications: {
-    /** Walls and every gate start at this level. */
-    startLevel: 1,
+    /** Every city starts without walls or gates (M8): it raises them itself, a palisade first. */
+    startLevel: 0,
     maxLevel: 5,
+    /** Level 1 is a wooden palisade, built together with four wooden gates. */
+    palisade: { cost: { wood: 300 }, buildTimeMs: 1 * HOUR_MS } satisfies SharedBuildingDefinition,
+    /** From level 2 on the walls and gates are stone: level 2 costs this, each level above `levels.costGrowth` times more. */
     walls: { cost: { stone: 400, wood: 100 }, buildTimeMs: 3 * HOUR_MS } satisfies SharedBuildingDefinition,
     gate: { cost: { wood: 200, stone: 150, iron: 20 }, buildTimeMs: 2 * HOUR_MS } satisfies SharedBuildingDefinition,
   },
@@ -350,15 +353,6 @@ export const BALANCE = {
     /** An exiled house's men fight this much stronger in battles against the city that drove it out. */
     grudgeBonus: 0.25,
   },
-  camp: {
-    /** A camp's walls and gates stand at this level; raising the walls to the next one makes it a city. */
-    wallsLevel: 0,
-    /**
-     * Houses a camp needs before it can raise its walls. A lone exile who walled in at once was a free vassal
-     * for every city around: the simulations had it conquered every three days.
-     */
-    housesToGrow: 3,
-  },
   season: {
     durationMs: 8 * 7 * DAY_MS,
     /** A house's score counts one man sent into battle as this many units of production. */
@@ -426,6 +420,12 @@ export const BALANCE = {
     tributeIntervalMs: DAY_MS,
     /** Treasury goods per resource that each granary level keeps safe from loot and tribute. */
     granaryProtectionPerLevel: 200,
+    /**
+     * A settlement of fewer houses than this stays out of the war (M8): it can neither be attacked nor lead a
+     * campaign. In the simulations a lone exile's camp was otherwise conquered every three days by every city
+     * around, a free vassal for all of them; the same holds for anyone who founds a city alone.
+     */
+    minHouses: 3,
   },
 } as const;
 

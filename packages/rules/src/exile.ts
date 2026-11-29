@@ -34,11 +34,6 @@ export function exileTally(votes: readonly { houseId: string; choice: "yes" | "n
   return { ...weighted, yesHouses, noHouses, passed: weighted.passed && yesHouses > noHouses };
 }
 
-/** Whether a city is still a camp: one that has not raised its walls yet. */
-export function isCamp(wallsLevel: number): boolean {
-  return wallsLevel <= BALANCE.camp.wallsLevel;
-}
-
 /** The free site of the regional map nearest to `fromSite` (the lower site on a tie), or null when none is left. */
 export function nearestFreeSite(fromSite: number, taken: ReadonlySet<number>): number | null {
   const from = sitePosition(fromSite);
@@ -70,12 +65,10 @@ export function exileStores(resources: Readonly<Record<ResourceId, number>>): Re
   return result;
 }
 
-/** Whether a camp of `houses` houses may raise its walls and so grow into a city. */
-export function canGrow(houses: number): boolean {
-  return houses >= BALANCE.camp.housesToGrow;
-}
-
-/** A camp neither leads campaigns nor can be attacked: war begins once it has grown into a city. */
-export function canWage(wallsLevel: number): boolean {
-  return !isCamp(wallsLevel);
+/**
+ * Whether a settlement of `houses` houses takes part in the war: fewer than `BALANCE.war.minHouses` can neither
+ * attack nor be attacked, so nobody lives off conquering lone founders and exiles.
+ */
+export function canWage(houses: number): boolean {
+  return houses >= BALANCE.war.minHouses;
 }

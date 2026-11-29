@@ -21,6 +21,9 @@ beforeEach(async () => {
   a = await game.player("Rod Útočníků");
   b = await game.player("Rod Pomocníků");
   d = await game.player("Rod Obránců", targetCityId);
+  // Settlements of fewer houses stay out of the war (M8): fill both cities up with houses that have no men.
+  await game.fill(game.cityId, 1);
+  await game.fill(targetCityId, BALANCE.war.minHouses - 1);
 });
 
 afterEach(async () => {
@@ -50,7 +53,11 @@ async function propose(p: TestPlayer, action: Record<string, unknown>): Promise<
   return response.json().id;
 }
 
-const vote = (p: TestPlayer, id: string) => p.request("POST", `/api/council/proposals/${id}/vote`, { choice: "yes" });
+/** The player votes yes, after the houses without players in its city (fillers) do, so it closes the vote. */
+async function vote(p: TestPlayer, id: string) {
+  await game.fillersVote(p.house.cityId, id);
+  return p.request("POST", `/api/council/proposals/${id}/vote`, { choice: "yes" });
+}
 const pledge = (p: TestPlayer, campaignId: string, men: number) =>
   p.request("POST", `/api/war/campaigns/${campaignId}/contribution`, { men });
 
@@ -299,7 +306,7 @@ describe("joining", () => {
   it("lists the world's cities and joins the chosen one", async () => {
     const list = await get<{ id: string; houseCount: number }[]>(a, "/api/world/cities");
     expect(list.map((c) => c.id)).toEqual([game.cityId, targetCityId]);
-    expect(list.map((c) => c.houseCount)).toEqual([2, 1]);
+    expect(list.map((c) => c.houseCount)).toEqual([3, BALANCE.war.minHouses]);
     const e = await game.player("Rod Nových", targetCityId);
     expect(e.house.cityId).toBe(targetCityId);
   });
