@@ -163,6 +163,7 @@ Controls are at least 44 px tall, and the interface has to work at phone width.
 - **M5 World.** A regional map with several cities, founding cities, the season and its final ranking.
 - **M6 Balance and art.** Bots in `packages/sim`, full-season simulations, tuning `balance.ts`. Asset generation.
 - **M7 Influence and tempo** (agreed with the owner on 2026-11-29). A 14-day season (game time runs 4× faster). Each house's influence in its city (property and shares), council votes weighted by influence, NPC houses whose shares are traded on the market (the exchange), takeover of an NPC house, the town hall's effect, and a lord of the city with its costs and the opposition's conspiracy. Rules in `docs/game-design.md`.
-- **M8 Debts, territory and exiles.** Loans with collateral, the city map coloured by domains, exile from a city, camps that grow into cities, and the grudge of the exiled against the city that drove them out.
+- **M8 Less crowded map, debts, territory and exiles.** First (agreed 2026-11-29, the map looked too crowded): building sprites grow with their level (a small cottage at level 1 with a yard around it, the full plot at level 5). Then loans with collateral, the city map coloured by domains with neighbouring plots of one house drawn as one estate (a shared yard, a fence or low wall around it, paths), exile from a city, camps that grow into cities, and the grudge of the exiled against the city that drove them out.
+- **M9 City blocks.** A new city layout for new worlds: plots in blocks of 3×3 separated by narrow lanes (paved, lanterns, trees), the walled area enlarged from 16×16 to about 20×20 so there are still plots for 50 houses. Show it in the art preview before deciding the numbers.
 
 Start with M0.
